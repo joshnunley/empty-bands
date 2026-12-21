@@ -1,0 +1,150 @@
+MODULE Prices 3
+CHECK Prices proof Band.split_identity | propext Classical.choice Quot.sound
+CHECK Prices proof Band.split_minimum | propext Classical.choice Quot.sound
+CHECK Prices proof Band.harmonic | propext Classical.choice Quot.sound
+MODULE Dyadic 7
+CHECK Dyadic proof Band.normalized_mass | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.survives_drop | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.quarter_root | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.geometric_seven | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.geometric_thirteen | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.eighth_root | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.geom_bound | propext Classical.choice Quot.sound
+MODULE Drop 7
+CHECK Drop proof Band.Mass._proof_1 | propext
+CHECK Drop other Band.Mass | propext Classical.choice Quot.sound
+CHECK Drop proof Band.drop_below | propext Classical.choice Quot.sound
+CHECK Drop other Band.Drop | propext Classical.choice Quot.sound
+CHECK Drop proof Band.drop_height_loss | propext Classical.choice Quot.sound
+CHECK Drop proof Band.drop_loss | propext Classical.choice Quot.sound
+CHECK Drop proof Band.translate_loss | propext Classical.choice Quot.sound
+MODULE Profiles 40
+CHECK Profiles proof Band.Stage.hd | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.kernel_bound._simp_1_1 | propext
+CHECK Profiles proof Band.extension_loss | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.intf | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.kernel_bound._simp_1_5 | propext
+CHECK Profiles other Band.Stage | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.kernel_bound._simp_1_3 | propext
+CHECK Profiles proof Band.Stage.intg | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.decreasing | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.noConfusionType | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.mk.injEq | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.slope | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.mk.sizeOf_spec | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.mk._flat_ctor | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.mk | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.step | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.casesOn | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.mk.inj | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.mk.noConfusion | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.positive_mass | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.ctorIdx | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage._sizeOf_inst | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage._sizeOf_1 | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.cf | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.kernel_bound | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.kernel_bound._simp_1_2 | propext
+CHECK Profiles proof Band.kernel_bound._simp_1_7 | propext
+CHECK Profiles proof Band.kernel_bound._simp_1_6 | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.kernel_bound._simp_1_4 | propext
+CHECK Profiles other Band.Stage.noConfusion | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.recOn | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.drop_mass_antitone | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.rec | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.height | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.H | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.L | propext Classical.choice Quot.sound
+CHECK Profiles other Band.Stage.d | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.hL | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.kernel | propext Classical.choice Quot.sound
+CHECK Profiles proof Band.Stage.cg | propext Classical.choice Quot.sound
+MODULE Comparison 21
+CHECK Comparison other Band.Evolution.recOn | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.rec | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.below.heat | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.drop | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.below.casesOn | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Heat | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Dominates | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.heat | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.below.rec | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.below.start | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.below | propext Classical.choice Quot.sound
+CHECK Comparison proof Band.Evolution.brecOn | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.below.drop | propext Classical.choice Quot.sound
+CHECK Comparison proof Band.propagate_drop | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.casesOn | propext Classical.choice Quot.sound
+CHECK Comparison other Band.Evolution.start | propext Classical.choice Quot.sound
+CHECK Comparison proof Band.cut_comparison | propext Classical.choice Quot.sound
+CHECK Comparison proof Band.propagate | propext Classical.choice Quot.sound
+CHECK Comparison proof Band.initial_bound | propext Classical.choice Quot.sound
+CHECK Comparison proof Band.propagate_heat | propext Classical.choice Quot.sound
+MODULE Grid 5
+CHECK Grid proof Band.grid_upper | propext Classical.choice Quot.sound
+CHECK Grid proof Band.grid_profile | propext Classical.choice Quot.sound
+CHECK Grid proof Band.horizon | propext Classical.choice Quot.sound
+CHECK Grid proof Band.compare_masses | propext Classical.choice Quot.sound
+CHECK Grid proof Band.rounded_budget | propext Classical.choice Quot.sound
+MODULE Tail 3
+CHECK Tail proof Band.tail_mass | propext Classical.choice Quot.sound
+CHECK Tail proof Band.envelope_constants | propext Classical.choice Quot.sound
+CHECK Tail proof Band.finite_grid | propext Classical.choice Quot.sound
+MODULE Geometry 15
+CHECK Geometry proof Band.fresh_frame | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.tangent.eq_1 | propext Classical.choice Quot.sound
+CHECK Geometry other Band.tangent | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.gram.eq_1 | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.stack.eq_1 | propext Classical.choice Quot.sound
+CHECK Geometry other Band.Mat | propext Classical.choice Quot.sound
+CHECK Geometry other Band.Frame | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.fresh_mean | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.stack_gram | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.retract | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.tangent_gram | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.Frame.eq_1 | propext Classical.choice Quot.sound
+CHECK Geometry other Band.gram | propext Classical.choice Quot.sound
+CHECK Geometry other Band.stack | propext Classical.choice Quot.sound
+CHECK Geometry proof Band.orthogonal | propext Classical.choice Quot.sound
+MODULE Descent 6
+CHECK Descent proof Band.contraction | propext Classical.choice Quot.sound
+CHECK Descent proof Band.tangent_bound | propext Classical.choice Quot.sound
+CHECK Descent proof Band.repair | propext Classical.choice Quot.sound
+CHECK Descent other Band.energy | propext Classical.choice Quot.sound
+CHECK Descent proof Band.parallel_step | propext Classical.choice Quot.sound
+CHECK Descent proof Band.descent | propext Classical.choice Quot.sound
+MODULE Counting 7
+CHECK Counting proof Band.count_trials | propext Classical.choice Quot.sound
+CHECK Counting proof Band.trials.eq_1 | propext Classical.choice Quot.sound
+CHECK Counting proof Band.trials._proof_1 | propext
+CHECK Counting other Band.trials | propext Classical.choice Quot.sound
+CHECK Counting proof Band.outer_bound | propext Classical.choice Quot.sound
+CHECK Counting proof Band.union_estimate | propext Classical.choice Quot.sound
+CHECK Counting proof Band.outer_max | propext Classical.choice Quot.sound
+MODULE Survival 18
+CHECK Survival proof Band.tower.eq_def | propext Classical.choice Quot.sound
+CHECK Survival proof Band.tower.eq_1 | propext Classical.choice Quot.sound
+CHECK Survival proof Band.tower_pos | propext Classical.choice Quot.sound
+CHECK Survival proof Band.cannot_escape | propext Classical.choice Quot.sound
+CHECK Survival other Band.tower.match_1 |
+CHECK Survival proof _private.Survival.0.Band.tower.match_1.eq_1 |
+CHECK Survival other Band.tower._sunfold | propext Classical.choice Quot.sound
+CHECK Survival other Band.tower | propext Classical.choice Quot.sound
+CHECK Survival other Band.tower._f | propext Classical.choice Quot.sound
+CHECK Survival proof Band.tower.eq_2 | propext Classical.choice Quot.sound
+CHECK Survival proof Band.many_light | propext Classical.choice Quot.sound
+CHECK Survival other _private.Survival.0.Band.tower.match_1.splitter |
+CHECK Survival proof Band.tower_mono | propext Classical.choice Quot.sound
+CHECK Survival other Band.tower._unsafe_rec | propext Classical.choice Quot.sound
+CHECK Survival proof Band.survival_tower | propext Classical.choice Quot.sound
+CHECK Survival proof Band.expected_count | propext Classical.choice Quot.sound
+CHECK Survival proof Band.recovery_tower | propext Classical.choice Quot.sound
+CHECK Survival proof _private.Survival.0.Band.tower.match_1.eq_2 |
+MODULE Capacity 5
+CHECK Capacity proof Band.horizon_lower | propext Classical.choice Quot.sound
+CHECK Capacity proof Band.separated | propext Classical.choice Quot.sound
+CHECK Capacity proof Band.restricted_limit | propext Classical.choice Quot.sound
+CHECK Capacity proof Band.central_window | propext Classical.choice Quot.sound
+CHECK Capacity proof Band.unrestricted_leading | propext Classical.choice Quot.sound
+PASS 12 modules, 137 entries, 137 distinct names, 92 theorem entries

@@ -1,0 +1,44 @@
+Band.split_minimum reaches 2 project constants including itself
+    Band.split_minimum -> Band.split_identity
+    NO ROUTE to Band.separated
+Band.positive_mass reaches 28 project constants including itself
+    Band.positive_mass -> Band.normalized_mass
+    Band.positive_mass -> Band.normalized_mass -> Band.survives_drop
+    Band.positive_mass -> Band.normalized_mass -> Band.geometric_seven
+    Band.positive_mass -> Band.drop_loss
+    Band.positive_mass -> Band.drop_loss -> Band.translate_loss
+    Band.positive_mass -> Band.drop_mass_antitone -> Band.drop_below
+    NO ROUTE to Band.separated
+Band.extension_loss reaches 10 project constants including itself
+    Band.extension_loss -> Band.drop_height_loss
+    Band.extension_loss -> Band.drop_height_loss -> Band.translate_loss
+    Band.extension_loss -> Band.geometric_thirteen
+    NO ROUTE to Band.separated
+Band.finite_grid reaches 18 project constants including itself
+    Band.finite_grid -> Band.tail_mass
+    Band.finite_grid -> Band.horizon
+    Band.finite_grid -> Band.grid_upper
+    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.compare_masses
+    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.propagate
+    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison
+    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.initial_bound
+    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.propagate -> Band.propagate_heat
+    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.propagate -> Band.propagate_drop
+    NO ROUTE to Band.separated
+Band.tangent_bound reaches 9 project constants including itself
+    Band.tangent_bound -> Band.tangent_gram
+    Band.tangent_bound -> Band.tangent_gram -> Band.orthogonal
+    NO ROUTE to Band.separated
+Band.fresh_frame reaches 6 project constants including itself
+    Band.fresh_frame -> Band.stack_gram
+    NO ROUTE to Band.separated
+Band.union_estimate reaches 5 project constants including itself
+    Band.union_estimate -> Band.count_trials
+    NO ROUTE to Band.separated
+Band.outer_bound reaches 2 project constants including itself
+    Band.outer_bound -> Band.outer_max
+    NO ROUTE to Band.separated
+Band.survival_tower reaches 6 project constants including itself
+    Band.survival_tower -> Band.tower_mono
+    NO ROUTE to Band.separated
+Proof dependency routes passed.

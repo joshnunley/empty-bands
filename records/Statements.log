@@ -1,0 +1,295 @@
+Band.split_identity.{u_1} {ι : Type u_1} (s : Finset ι) (c v : ι → ℝ) (p x : ℝ) (hc : ∀ i ∈ s, 0 < c i)
+  (h : p * ∑ i ∈ s, c i = 1) (hx : ∑ i ∈ s, v i = x) :
+  ∑ i ∈ s, v i ^ 2 / c i - p * x ^ 2 = ∑ i ∈ s, (v i - p * c i * x) ^ 2 / c i
+'Band.split_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.split_minimum.{u_1} {ι : Type u_1} (s : Finset ι) (c : ι → ℝ) (p x : ℝ) (hc : ∀ i ∈ s, 0 < c i)
+  (h : p * ∑ i ∈ s, c i = 1) : IsLeast {y | ∃ v, ∑ i ∈ s, v i = x ∧ y = ∑ i ∈ s, v i ^ 2 / c i} (p * x ^ 2)
+'Band.split_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.harmonic {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) (ht' : t < 1) :
+  IsLeast (Set.range fun v => a * v ^ 2 / t + b * (1 - v) ^ 2 / (1 - t)) (1 / (t / a + (1 - t) / b))
+'Band.harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.geom_bound {r : ℝ} (hr : 0 ≤ r) (n : ℕ) : (1 - r) * ∑ j ∈ Finset.range n, r ^ j ≤ 1
+'Band.geom_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.quarter_root {r : ℝ} (he : r ^ 4 = 1 / 2) : r < 6 / 7
+'Band.quarter_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.eighth_root {r : ℝ} (he : r ^ 8 = 1 / 2) : r < 12 / 13
+'Band.eighth_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.geometric_seven {r : ℝ} (hr : 0 ≤ r) (he : r ^ 4 = 1 / 2) (n : ℕ) : ∑ j ∈ Finset.range n, r ^ j ≤ 7
+'Band.geometric_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.geometric_thirteen {r : ℝ} (hr : 0 ≤ r) (he : r ^ 8 = 1 / 2) (n : ℕ) : ∑ j ∈ Finset.range n, r ^ j ≤ 13
+'Band.geometric_thirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.survives_drop {M N a : ℝ} (hm : 0 < M) (hu : M ≤ 2 / 3) (ha : 0 ≤ a) (ha' : a ≤ 1) (loss : M - N ≤ M ^ 2 * a / 3) :
+  0 < N ∧ 1 / N ≤ 1 / M + 3 / 7 * a
+'Band.survives_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.normalized_mass {r : ℝ} (hr : 0 ≤ r) (he : r ^ 4 = 1 / 2) (M : ℕ → ℝ) (n : ℕ) (h0 : M 0 = 2 / 3)
+  (mono : ∀ i < n, M (i + 1) ≤ M i) (loss : ∀ i < n, M i - M (i + 1) ≤ M i ^ 2 * r ^ i / 3) {c : ℝ} (hc : 0 < c)
+  (hc' : c ≤ 1 + ∑ i ∈ Finset.range (n + 1), r ^ i) : 1 / 36 ≤ M n / c
+'Band.normalized_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Mass : (ℝ → ℝ) → ℝ :=
+fun f => 2 * ∫ (x : ℝ) in Set.Ioi 0, f x
+'Band.Mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Drop : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → Prop :=
+fun f g d =>
+  ∀ (x : ℝ), 0 ≤ x → ∃ z, 0 ≤ z ∧ g x = f (x + z) + z ^ 2 / d ∧ ∀ (y : ℝ), 0 ≤ y → g x ≤ f (x + y) + y ^ 2 / d
+'Band.Drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.drop_below {f g : ℝ → ℝ} {d : ℝ} (h : Band.Drop f g d) (x : ℝ) (hx : 0 ≤ x) : g x ≤ f x
+'Band.drop_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.translate_loss {f g : ℝ → ℝ} {H b : ℝ} (hb : 0 ≤ b) (hf : Continuous f) (hg : Continuous g)
+  (hif : MeasureTheory.Integrable f MeasureTheory.volume) (hig : MeasureTheory.Integrable g MeasureTheory.volume)
+  (hH : ∀ (x : ℝ), 0 ≤ x → f x ≤ H) (hl : ∀ (x : ℝ), 0 ≤ x → f (x + b) ≤ g x) : Band.Mass f - Band.Mass g ≤ 2 * H * b
+'Band.translate_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.drop_loss {f g : ℝ → ℝ} {d H L : ℝ} (hd : 0 < d) (hL : 0 ≤ L) (h : Band.Drop f g d) (hm : AntitoneOn f (Set.Ici 0))
+  (hf : Continuous f) (hg : Continuous g) (hif : MeasureTheory.Integrable f MeasureTheory.volume)
+  (hig : MeasureTheory.Integrable g MeasureTheory.volume) (hH : ∀ (x : ℝ), 0 ≤ x → f x ≤ H)
+  (hlip : ∀ (x z : ℝ), 0 ≤ x → 0 ≤ z → f x - f (x + z) ≤ L * z) : Band.Mass f - Band.Mass g ≤ 2 * H * (d * L)
+'Band.drop_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.drop_height_loss {f g : ℝ → ℝ} {d H : ℝ} (hd : 0 < d) (h : Band.Drop f g d) (hm : AntitoneOn f (Set.Ici 0))
+  (hf : Continuous f) (hg : Continuous g) (hif : MeasureTheory.Integrable f MeasureTheory.volume)
+  (hig : MeasureTheory.Integrable g MeasureTheory.volume) (hH : ∀ (x : ℝ), 0 ≤ x → f x ≤ H) (hn : ∀ (x : ℝ), 0 ≤ f x) :
+  Band.Mass f - Band.Mass g ≤ 2 * H * √(d * H)
+'Band.drop_height_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.drop_mass_antitone {f g : ℝ → ℝ} {d : ℝ} (h : Band.Drop f g d)
+  (hf : MeasureTheory.Integrable f MeasureTheory.volume) (hg : MeasureTheory.Integrable g MeasureTheory.volume) :
+  Band.Mass g ≤ Band.Mass f
+'Band.drop_mass_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Stage (f g : ℝ → ℝ) (a : ℝ) : Type
+number of parameters: 3
+fields:
+  Band.Stage.d : ℝ
+  Band.Stage.H : ℝ
+  Band.Stage.L : ℝ
+  Band.Stage.hd : 0 < self.d
+  Band.Stage.hL : 0 ≤ self.L
+  Band.Stage.step : Band.Drop f g self.d
+  Band.Stage.decreasing : AntitoneOn f (Set.Ici 0)
+  Band.Stage.cf : Continuous f
+  Band.Stage.cg : Continuous g
+  Band.Stage.intf : MeasureTheory.Integrable f MeasureTheory.volume
+  Band.Stage.intg : MeasureTheory.Integrable g MeasureTheory.volume
+  Band.Stage.height : ∀ (x : ℝ), 0 ≤ x → f x ≤ self.H
+  Band.Stage.slope : ∀ (x z : ℝ), 0 ≤ x → 0 ≤ z → f x - f (x + z) ≤ self.L * z
+  Band.Stage.kernel : 2 * self.H * (self.d * self.L) ≤ Band.Mass f ^ 2 * a / 3
+constructor:
+  Band.Stage.mk {f g : ℝ → ℝ} {a : ℝ} (d H L : ℝ) (hd : 0 < d) (hL : 0 ≤ L) (step : Band.Drop f g d)
+    (decreasing : AntitoneOn f (Set.Ici 0)) (cf : Continuous f) (cg : Continuous g)
+    (intf : MeasureTheory.Integrable f MeasureTheory.volume) (intg : MeasureTheory.Integrable g MeasureTheory.volume)
+    (height : ∀ (x : ℝ), 0 ≤ x → f x ≤ H) (slope : ∀ (x z : ℝ), 0 ≤ x → 0 ≤ z → f x - f (x + z) ≤ L * z)
+    (kernel : 2 * H * (d * L) ≤ Band.Mass f ^ 2 * a / 3) : Band.Stage f g a
+'Band.Stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.positive_mass {r : ℝ} (hr : 0 ≤ r) (he : r ^ 4 = 1 / 2) (f g : ℕ → ℝ → ℝ) (n : ℕ) (h0 : Band.Mass (f 0) = 2 / 3)
+  (step : (i : ℕ) → i < n → Band.Stage (f i) (g i) (r ^ i)) (heat : ∀ i < n, Band.Mass (f (i + 1)) = Band.Mass (g i))
+  {c : ℝ} (hc : 0 < c) (hc' : c ≤ 1 + ∑ i ∈ Finset.range (n + 1), r ^ i) : 1 / 36 ≤ Band.Mass (f n) / c
+'Band.positive_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.kernel_bound {H L d M h0 l0 d0 b : ℝ} (hh : 0 ≤ H) (hl : 0 ≤ L) (hd : 0 ≤ d) (hb : 0 < b)
+  (height : H ≤ h0 * M / b ^ 2) (lip : L ≤ l0 * M / b ^ 4) (jump : d ≤ d0 * b ^ 5) (coef : 2 * h0 * l0 * d0 ≤ 1 / 3) :
+  2 * H * (d * L) ≤ M ^ 2 * b⁻¹ / 3
+'Band.kernel_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.extension_loss {r q : ℝ} (hr : 0 ≤ r) (he : r ^ 8 = 1 / 2) (hq : 0 ≤ q) (f g : ℕ → ℝ → ℝ) (H d : ℕ → ℝ) (n : ℕ)
+  (step : ∀ i < n, Band.Drop (f i) (g i) (d i)) (heat : ∀ i < n, Band.Mass (f (i + 1)) = Band.Mass (g i))
+  (hd : ∀ i < n, 0 < d i) (hm : ∀ i < n, AntitoneOn (f i) (Set.Ici 0)) (cf : ∀ i < n, Continuous (f i))
+  (cg : ∀ i < n, Continuous (g i)) (fi : ∀ i < n, MeasureTheory.Integrable (f i) MeasureTheory.volume)
+  (gi : ∀ i < n, MeasureTheory.Integrable (g i) MeasureTheory.volume) (hH : ∀ i < n, ∀ (x : ℝ), 0 ≤ x → f i x ≤ H i)
+  (hn : ∀ i < n, ∀ (x : ℝ), 0 ≤ f i x) (env : ∀ i < n, 2 * H i * √(d i * H i) ≤ 46 * q * r ^ i) :
+  Band.Mass (f 0) - Band.Mass (f n) ≤ 598 * q
+'Band.extension_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Dominates : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun c e f g => ∀ (x : ℝ), f x ≤ c * g x + e
+'Band.Dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.propagate_drop {f g F G : ℝ → ℝ} {d c e : ℝ} (hd : 0 < d) (hc : 1 ≤ c) (h : Band.Dominates c e f g)
+  (hf : Band.Drop f F d) (hg : Band.Drop g G d) (hsF : ∀ (x : ℝ), F |x| = F x) (hsG : ∀ (x : ℝ), G |x| = G x) :
+  Band.Dominates c e F G
+'Band.propagate_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Heat : MeasureTheory.Measure ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun μ f F => ∀ (x : ℝ), MeasureTheory.Integrable (fun y => f (x + y)) μ ∧ F x = ∫ (y : ℝ), f (x + y) ∂μ
+'Band.Heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.propagate_heat {f g F G : ℝ → ℝ} {c e : ℝ} (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure μ]
+  (h : Band.Dominates c e f g) (hf : Band.Heat μ f F) (hg : Band.Heat μ g G) : Band.Dominates c e F G
+'Band.propagate_heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+inductive Band.Evolution : (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop
+number of parameters: 2
+constructors:
+Band.Evolution.start : ∀ {f g : ℝ → ℝ}, Band.Evolution f g f g
+Band.Evolution.heat : ∀ {f g u v U V : ℝ → ℝ},
+  Band.Evolution f g u v →
+    ∀ (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure μ],
+      Band.Heat μ u U → Band.Heat μ v V → Band.Evolution f g U V
+Band.Evolution.drop : ∀ {f g u v U V : ℝ → ℝ} {d : ℝ},
+  Band.Evolution f g u v →
+    0 < d →
+      Band.Drop u U d → Band.Drop v V d → (∀ (x : ℝ), U |x| = U x) → (∀ (x : ℝ), V |x| = V x) → Band.Evolution f g U V
+'Band.Evolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.propagate {c e : ℝ} {f g F G : ℝ → ℝ} (hc : 1 ≤ c) (h : Band.Dominates c e f g) (runs : Band.Evolution f g F G) :
+  Band.Dominates c e F G
+'Band.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.initial_bound {x y ε B P : ℝ} (he : 0 < ε) (hx : x ^ 2 ≤ B) (hy : y ^ 2 ≤ 2 * P) :
+  (x + y) ^ 2 ≤ (1 + ε) * B + 2 * (1 + ε⁻¹) * P
+'Band.initial_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.cut_comparison {ε P : ℝ} {f g F G x y : ℝ → ℝ} (he : 0 < ε) (bound : ∀ (t : ℝ), f t ≤ (x t + y t) ^ 2)
+  (fixed : ∀ (t : ℝ), x t ^ 2 ≤ g t) (residual : ∀ (t : ℝ), y t ^ 2 ≤ 2 * P) (runs : Band.Evolution f g F G) :
+  Band.Dominates (1 + ε) (2 * (1 + ε⁻¹) * P) F G
+'Band.cut_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.compare_masses {F G : ℝ → ℝ} {c e H B : ℝ} (hp : 0 < H) (hc : 0 ≤ c) (h : Band.Dominates c e F G)
+  (hg : ∀ (x : ℝ), 0 ≤ G x) (ig : MeasureTheory.Integrable G MeasureTheory.volume)
+  (fint : MeasureTheory.Integrable F MeasureTheory.volume) (hT : 2 * ∫ (x : ℝ) in Set.Ioi H, F x ≤ B) :
+  Band.Mass F ≤ c * Band.Mass G + 2 * H * e + B
+'Band.compare_masses' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.grid_profile {ε P H M R D T : ℝ} {f g F G x y : ℝ → ℝ} (he : 0 < ε) (hp : 0 < H)
+  (bound : ∀ (t : ℝ), f t ≤ (x t + y t) ^ 2) (fixed : ∀ (t : ℝ), x t ^ 2 ≤ g t) (residual : ∀ (t : ℝ), y t ^ 2 ≤ 2 * P)
+  (runs : Band.Evolution f g F G) (hg : ∀ (z : ℝ), 0 ≤ G z) (ig : MeasureTheory.Integrable G MeasureTheory.volume)
+  (fint : MeasureTheory.Integrable F MeasureTheory.volume) (hT : 2 * ∫ (t : ℝ) in Set.Ioi H, F t ≤ 32 * (1 + T) / H ^ 2)
+  (grid : Band.Mass G ≤ R * D * M) : Band.Mass F ≤ (1 + ε) * R * D * M + 4 * H * (1 + ε⁻¹) * P + 32 * (1 + T) / H ^ 2
+'Band.grid_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.grid_upper.{u_1} {ι : Type u_1} [Nonempty ι] {ε P H M R D T m : ℝ} (f g F G x y : ι → ℝ → ℝ) (he : 0 < ε)
+  (hp : 0 < H) (bound : ∀ (i : ι) (t : ℝ), f i t ≤ (x i t + y i t) ^ 2) (fixed : ∀ (i : ι) (t : ℝ), x i t ^ 2 ≤ g i t)
+  (residual : ∀ (i : ι) (t : ℝ), y i t ^ 2 ≤ 2 * P) (runs : ∀ (i : ι), Band.Evolution (f i) (g i) (F i) (G i))
+  (hg : ∀ (i : ι) (z : ℝ), 0 ≤ G i z) (ig : ∀ (i : ι), MeasureTheory.Integrable (G i) MeasureTheory.volume)
+  (fint : ∀ (i : ι), MeasureTheory.Integrable (F i) MeasureTheory.volume)
+  (hT : ∀ (i : ι), 2 * ∫ (t : ℝ) in Set.Ioi H, F i t ≤ 32 * (1 + T) / H ^ 2)
+  (grid : ∀ (i : ι), Band.Mass (G i) ≤ R * D * M) (limit : m ≤ ⨆ i, Band.Mass (F i)) :
+  m ≤ (1 + ε) * R * D * M + 4 * H * (1 + ε⁻¹) * P + 32 * (1 + T) / H ^ 2
+'Band.grid_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.horizon {q M m : ℝ} (hq : 0 ≤ q) (hm : m ≤ 8) (ext : ℕ → ℝ) (he : Filter.Tendsto ext Filter.atTop (nhds m))
+  (loss : ∀ (n : ℕ), M - 598 * q ≤ (1 + 8 * q) * ext n) : M - m ≤ 664 * q
+'Band.horizon' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.rounded_budget {a b R h ζ S : ℝ} (hb : 0 < b) (hh : 0 ≤ h) (ha : a * b ≤ R ^ 2) (w p z : ℝ) (base : w ≤ 1)
+  (time : p - w ≤ h * a) (levels : z - p ≤ S * ζ) : z ≤ 1 + h * R ^ 2 / b + S * ζ
+'Band.rounded_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.envelope_constants (u : ℕ → ℝ) (u2 : u 2 ≤ 2) (u4 : u 4 ≤ 10) (u6 : u 6 ≤ 76) (p : ∀ (i : ℕ), 0 ≤ u i)
+  (one : u 1 ^ 2 ≤ u 2) (three : u 3 ^ 2 ≤ u 2 * u 4) (five : u 5 ^ 2 ≤ u 4 * u 6) :
+  2 / 3 * u 3 + 2 * u 1 ≤ 8 ∧ 1 / 15 * u 5 + 2 / 3 * u 3 ≤ 32
+'Band.envelope_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.tail_mass {F : ℝ → ℝ} {T H : ℝ} (ht : 1 ≤ T) (hp : 0 < H) (nf : ∀ (x : ℝ), 0 ≤ F x)
+  (hf : MeasureTheory.Integrable F MeasureTheory.volume)
+  (hm : MeasureTheory.Integrable (fun x => x ^ 2 * F x) MeasureTheory.volume)
+  (moment : 2 * ∫ (x : ℝ) in Set.Ioi 0, x ^ 2 * F x ≤ 32 + 8 * (T - 1)) :
+  2 * ∫ (t : ℝ) in Set.Ioi H, F t ≤ 32 * (1 + T) / H ^ 2
+'Band.tail_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.finite_grid.{u_1} {ι : Type u_1} [Nonempty ι] {ε P H M R D T m q : ℝ} (f g F G x y : ι → ℝ → ℝ) (he : 0 < ε)
+  (hp : 0 < H) (ht : 1 ≤ T) (bound : ∀ (i : ι) (t : ℝ), f i t ≤ (x i t + y i t) ^ 2)
+  (fixed : ∀ (i : ι) (t : ℝ), x i t ^ 2 ≤ g i t) (residual : ∀ (i : ι) (t : ℝ), y i t ^ 2 ≤ 2 * P)
+  (runs : ∀ (i : ι), Band.Evolution (f i) (g i) (F i) (G i)) (hf : ∀ (i : ι) (z : ℝ), 0 ≤ F i z)
+  (hg : ∀ (i : ι) (z : ℝ), 0 ≤ G i z) (ig : ∀ (i : ι), MeasureTheory.Integrable (G i) MeasureTheory.volume)
+  (fi : ∀ (i : ι), MeasureTheory.Integrable (F i) MeasureTheory.volume)
+  (im : ∀ (i : ι), MeasureTheory.Integrable (fun t => t ^ 2 * F i t) MeasureTheory.volume)
+  (moment : ∀ (i : ι), 2 * ∫ (t : ℝ) in Set.Ioi 0, t ^ 2 * F i t ≤ 32 + 8 * (T - 1))
+  (grid : ∀ (i : ι), Band.Mass (G i) ≤ R * D * M) (limit : m ≤ ⨆ i, Band.Mass (F i)) (hq : 0 ≤ q) (hm : m ≤ 8)
+  (ext : ℕ → ℝ) (lim : Filter.Tendsto ext Filter.atTop (nhds m)) (loss : ∀ (n : ℕ), M - 598 * q ≤ (1 + 8 * q) * ext n) :
+  M - 664 * q ≤ m ∧ m ≤ (1 + ε) * R * D * M + 4 * H * (1 + ε⁻¹) * P + 32 * (1 + T) / H ^ 2
+'Band.finite_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Band.Mat : ℕ → ℕ → Type :=
+fun n r => Matrix (Fin n) (Fin r) ℝ
+'Band.Mat' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.gram : {n r : ℕ} → Band.Mat n r → Matrix (Fin r) (Fin r) ℝ :=
+fun {n r} X => Matrix.transpose X * X
+'Band.gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Frame : {d r : ℕ} → Band.Mat d r → Prop :=
+fun {d r} Q => Band.gram Q = 1
+'Band.Frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.tangent : {d r : ℕ} → Band.Mat d r → Band.Mat d r → Band.Mat d r :=
+fun {d r} Q G => G - Q * (Matrix.transpose Q * G)
+'Band.tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.orthogonal {d r : ℕ} {Q : Band.Mat d r} (h : Band.Frame Q) (G : Band.Mat d r) :
+  Matrix.transpose Q * Band.tangent Q G = 0
+'Band.orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.tangent_gram {d r : ℕ} {Q : Band.Mat d r} (h : Band.Frame Q) (G : Band.Mat d r) :
+  Band.gram (Band.tangent Q G) + Band.gram (Matrix.transpose Q * G) = Band.gram G
+'Band.tangent_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.retract {d r : ℕ} {Q : Band.Mat d r} (h : Band.Frame Q) (G : Band.Mat d r) (t : ℝ) (R : Band.Mat r r)
+  (root : Matrix.transpose R * (1 + (t * t) • Band.gram (Band.tangent Q G)) * R = 1) :
+  Band.Frame ((Q - t • Band.tangent Q G) * R)
+'Band.retract' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.stack : {r : ℕ} → {α β : Type} → Matrix α (Fin r) ℝ → Matrix β (Fin r) ℝ → Matrix (α ⊕ β) (Fin r) ℝ :=
+fun {r} {α β} A B => Matrix.of fun i j => Sum.elim (fun x => A x j) (fun x => B x j) i
+'Band.stack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.stack_gram {r : ℕ} {α β : Type} [Fintype α] [Fintype β] (A : Matrix α (Fin r) ℝ) (B : Matrix β (Fin r) ℝ) :
+  (Band.stack A B).transpose * Band.stack A B = A.transpose * A + B.transpose * B
+'Band.stack_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.fresh_frame {d m r : ℕ} {Q : Band.Mat d r} (h : Band.Frame Q) (V : Band.Mat m r) (P : Band.Mat r r) (s t : ℝ)
+  (hs : s ^ 2 + t ^ 2 = 1) (hp : Band.gram P = s ^ 2 • 1 - Band.gram V) :
+  have F := Band.stack (t • Q) (Band.stack V P);
+  F.transpose * F = 1
+'Band.fresh_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.fresh_mean {n k m r : ℕ} (B : Band.Mat n k) (E : Band.Mat n r) (W : Band.Mat m k) (R : Band.Mat k k)
+  (span : B * (Matrix.transpose B * E) = E) (inv : Band.gram W * R = 1) :
+  B * Matrix.transpose W * (W * R * (Matrix.transpose B * E)) = E
+'Band.fresh_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.energy : {d r : ℕ} → Band.Mat d r → ℝ :=
+fun {d r} M => (Band.gram M).trace
+'Band.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.tangent_bound {d r : ℕ} {Q : Band.Mat d r} (h : Band.Frame Q) (G : Band.Mat d r) {c e : ℝ}
+  (sparse : (c * e) ^ 2 ≤ Band.energy G) (removed : Band.energy (Matrix.transpose Q * G) ≤ (c * e / 2) ^ 2) :
+  (c / 2 * e) ^ 2 ≤ Band.energy (Band.tangent Q G)
+'Band.tangent_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.descent {e et t M L energyH dist : ℝ} (ht : 0 ≤ t) (step : t * (M + 4 * L ^ 2) ≤ 1) (energy_nonneg : 0 ≤ energyH)
+  (movement : dist ^ 2 ≤ 4 * t ^ 2 * energyH)
+  (taylor : et ^ 2 / 2 ≤ e ^ 2 / 2 - t * energyH + M * t ^ 2 * energyH / 2 + L ^ 2 * dist ^ 2 / 2) :
+  et ^ 2 ≤ e ^ 2 - t * energyH
+'Band.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.contraction {e et t c energyH q : ℝ} (he : 0 ≤ e) (hq : 0 ≤ q) (ht : 0 ≤ t) (lower : (c / 2 * e) ^ 2 ≤ energyH)
+  (rate : 1 - t * c ^ 2 / 4 ≤ q ^ 2) (desc : et ^ 2 ≤ e ^ 2 - t * energyH) : et ≤ q * e
+'Band.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.repair (E P : ℕ → ℝ) {b q C : ℝ} (hc : 0 ≤ C) (hq : 0 ≤ q) (hq1 : q < 1) (h0 : P 0 = 0) (nn : ∀ (i : ℕ), 0 ≤ E i)
+  (fits : C * E 0 ≤ (1 - q) * b) (update : ∀ (i : ℕ), P i ≤ b → E (i + 1) ≤ q * E i ∧ P (i + 1) ≤ P i + C * E i)
+  (k : ℕ) : P k ≤ b ∧ E k ≤ q ^ k * E 0 ∧ (1 - q) * P k + C * E k ≤ C * E 0
+'Band.repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.parallel_step {e et z δ a : ℝ} (he : 0 ≤ e) (ha1 : a ≤ 1) (main : z ^ 2 ≤ (1 - a) * e ^ 2) (change : δ ≤ a * e / 4)
+  (triangle : et ≤ z + δ) : et ≤ (1 - a / 4) * e
+'Band.parallel_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.trials : ℕ → ℕ → ℝ :=
+fun n d => ∑ j ∈ Finset.range (d + 1), 2 ^ j * ↑(n.choose j)
+'Band.trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.count_trials {d n : ℕ} (hp : 0 < d) (hn : d ≤ n) : Band.trials n d ≤ (2 * Real.exp 1 * ↑n / ↑d) ^ d
+'Band.count_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.union_estimate {d n : ℕ} (hp : 0 < d) (hn : d ≤ n) {p : ℝ} (pu : p ≤ 1) :
+  Band.trials n d * (1 - p) ^ (n - d) ≤ (2 * Real.exp 1 * ↑n / ↑d) ^ d * Real.exp (-↑(n - d) * p)
+'Band.union_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.outer_max {z c L : ℝ} (hz : 0 < z) (hc : 0 < c) (hL : 0 < L) :
+  Real.log L + Real.log z - c * L * z ≤ -1 - Real.log c
+'Band.outer_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.outer_bound {z c L K e : ℝ} (hz : 0 < z) (hc : 0 < c) (hL : 0 < L) (hk : e - Real.log c ≤ K) :
+  Real.log L - K + e + Real.log z - c * L * z ≤ -1
+'Band.outer_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.many_light.{u_1} {ι : Type u_1} (s : Finset ι) (a : ι → ℝ) (ha : ∀ (i : ι), 0 ≤ a i) {B : ℝ} (hb : 0 < B)
+  (energy : 2 * ∑ i ∈ s, a i ≤ ↑s.card * B) : s.card ≤ 2 * {i ∈ s | a i ≤ B}.card
+'Band.many_light' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.cannot_escape.{u_1} {ι : Type u_1} (s : Finset ι) (err : ι → ℝ) {a : ℝ} (ha : 0 < a)
+  (total : ∑ i ∈ s, err i ^ 2 < ↑s.card * (a / 2) ^ 2) : ∃ i ∈ s, |err i| < a / 2
+'Band.cannot_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.expected_count {n p q N prob : ℝ} (hp : 0 < p) (hn : 0 ≤ n) (hN : n * p / 2 ≤ N) (prob0 : 0 ≤ prob)
+  (lower : 4 * q / p ≤ prob) : 2 * n * q ≤ N * prob
+'Band.expected_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.tower : ℕ → ℝ :=
+fun x => Nat.brecOn x Band.tower._f
+'Band.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.tower_pos (i : ℕ) : 0 < Band.tower i
+'Band.tower_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.tower_mono : Monotone Band.tower
+'Band.tower_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.survival_tower {C : ℝ} {k : ℕ} (hc : 1 ≤ C) (hk : 4 * C ≤ Band.tower k) (p : ℕ → ℝ) (h0 : p 0 = 1)
+  (rec : ∀ (j : ℕ), p (j + 1) = Real.exp (-C / p j)) (i : ℕ) : 0 < p i ∧ 2 * C / p i ≤ Band.tower (k + i)
+'Band.survival_tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.recovery_tower {k : ℕ} (hk : 4 ≤ Band.tower k) (u : ℕ → ℝ) (hu : Band.tower k ^ 4 ≤ u 0)
+  (rec : ∀ (j : ℕ), u (j + 1) = Real.exp √(u j)) (i : ℕ) : Band.tower (k + i) ^ 4 ≤ u i
+'Band.recovery_tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.horizon_lower.{u_1} {A : Type u_1} (M : A → ℝ) (m : ℝ) (w : A) (hw : 1 / 36 ≤ M w) (top : ∀ (i : A), M i ≤ m) :
+  1 / 36 ≤ m
+'Band.horizon_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.unrestricted_leading {y L l E : ℕ → ℝ} (hL : Filter.Tendsto (fun i => l i / L i) Filter.atTop (nhds 0))
+  (hE : Filter.Tendsto (fun i => E i / L i) Filter.atTop (nhds 0)) (hp : ∀ᶠ (i : ℕ) in Filter.atTop, 0 < L i)
+  (bounds : ∀ᶠ (i : ℕ) in Filter.atTop, y i = L i + l i + E i) :
+  Filter.Tendsto (fun i => y i / L i) Filter.atTop (nhds 1)
+'Band.unrestricted_leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.restricted_limit {a p height : ℕ → ℝ} {b m : ℝ} (hb : 0 < b) (hm : 1 / 36 ≤ m)
+  (ha : ∀ᶠ (i : ℕ) in Filter.atTop, 0 < a i)
+  (mass : Filter.Tendsto (fun i => height i / a i) Filter.atTop (nhds (m * b)))
+  (small : Filter.Tendsto (fun i => p i / a i) Filter.atTop (nhds (2 * b))) :
+  Filter.Tendsto (fun i => p i * (height i)⁻¹) Filter.atTop (nhds (2 / m))
+'Band.restricted_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.separated {all stable p L : ℕ → ℝ} {m : ℝ} (hm : 1 / 36 ≤ m)
+  (hs : Filter.Tendsto (fun i => p i * stable i) Filter.atTop (nhds (2 / m)))
+  (hu : Filter.Tendsto (fun i => p i * all i / L i) Filter.atTop (nhds 1)) (pos : ∀ᶠ (i : ℕ) in Filter.atTop, 0 < p i) :
+  Filter.Tendsto (fun i => all i / stable i / L i) Filter.atTop (nhds (m / 2))
+'Band.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.central_window {L m γ : ℝ} {b p : ℕ → ℝ} (lim : Filter.Tendsto (fun i => p i / (2 * b i)) Filter.atTop (nhds γ))
+  (h : ∀ (i : ℕ) (η : ℝ), 0 < η → (m * p i - η) / (2 * b i) ≤ L) : m * γ ≤ L
+'Band.central_window' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -19,62 +19,76 @@ import Outside
 import Coarse
 import Necessity
 import Attained
+import Geometry
+import Descent
+import Shrink
+import Patch
+import TameEvent
+import RowCorrection
+import Smooth
+import Pursue
+import Moments
+import Energy
+import Dims
+import Stable
+import Nudge
+import NearPlan
+import FirmPlan
+import PlanSeeds
 import Counting
-import Survival
-import Thinning
-import Survivors
-import RoundFit
-import RoundBound
-import RoundCount
 import FirstMoment
 import DirectionLaw
 import PairBand
 import SecondMoment
 import SearchCapacity
 import SearchLimit
-import RoundFail
+import Success
+import Cut
+import StableBand
+import Sway
 import Excess
-import Geometry
-import Descent
-import Shrink
-import Patch
-import TameEvent
 import Columns
 import Renew
-import RowCorrection
-import Pursue
 import Stage
+import FullNear
 import Chain
 import CostBound
 import Blocks
+import Survival
 import Phase
+import Calm
+import Thinning
+import Survivors
+import RoundFit
+import RoundBound
+import RoundCount
+import RoundFail
 import Growth
 import Learn
 import LearnChain
+import Move
 import Reserve
-import Moments
-import Energy
 import Settle
 import Start
-import Dims
 import RowRounds
-import Success
-import BandRounds
+import Stages
 import Permute
 import Lists
-import Bounded
-import Compact
-import Smooth
-import Stable
-import Cut
-import Horizon
-import GridBound
 import Partner
 import Guide
-import ListFail
+import Bounded
 import Seeded
+import Tags
+import CalmStart
+import CalmRounds
+import BandRounds
+import Compact
+import Horizon
+import GridBound
+import ListFail
+import ListFit
 import SmallMargin
-import StableBand
+import StableCapacity
 import StableLists
 import Wide
 
@@ -324,150 +338,6 @@ import Wide
 #print axioms Band.Seen
 #check @Band.attained
 #print axioms Band.attained
-/-! ### Counting -/
-
-#print Band.trials
-#print axioms Band.trials
-#check @Band.count_trials
-#print axioms Band.count_trials
-#check @Band.union_estimate
-#print axioms Band.union_estimate
-#check @Band.outer_max
-#print axioms Band.outer_max
-#check @Band.outer_bound
-#print axioms Band.outer_bound
-/-! ### Survival -/
-
-#check @Band.many_light
-#print axioms Band.many_light
-#check @Band.cannot_escape
-#print axioms Band.cannot_escape
-#check @Band.expected_count
-#print axioms Band.expected_count
-#print Band.tower
-#print axioms Band.tower
-#check @Band.tower_pos
-#print axioms Band.tower_pos
-#check @Band.tower_mono
-#print axioms Band.tower_mono
-#check @Band.survival_tower
-#print axioms Band.survival_tower
-#check @Band.recovery_tower
-#print axioms Band.recovery_tower
-/-! ### Thinning -/
-
-/-! ### Survivors -/
-
-#print Band.block
-#print axioms Band.block
-#print Band.share
-#print axioms Band.share
-#print Band.alive
-#print axioms Band.alive
-#print Band.shift
-#print axioms Band.shift
-#check @Band.alive_prob
-#print axioms Band.alive_prob
-/-! ### RoundFit -/
-
-#check @Band.some_near
-#print axioms Band.some_near
-/-! ### RoundBound -/
-
-/-! ### RoundCount -/
-
-#print Band.rest
-#print axioms Band.rest
-#check @Band.rounds_bound
-#print axioms Band.rounds_bound
-/-! ### FirstMoment -/
-
-#print Band.sample
-#print axioms Band.sample
-#print Band.Feasible
-#print axioms Band.Feasible
-#print Band.band
-#print axioms Band.band
-#print Band.point
-#print axioms Band.point
-#print Band.signs
-#print axioms Band.signs
-#check @Band.active
-#print axioms Band.active
-#check @Band.first_moment
-#print axioms Band.first_moment
-/-! ### DirectionLaw -/
-
-#print Band.cosine
-#print axioms Band.cosine
-#print Band.coords
-#print axioms Band.coords
-#print Band.size
-#print axioms Band.size
-#check @Band.angle_law
-#print axioms Band.angle_law
-/-! ### PairBand -/
-
-#print Band.both
-#print axioms Band.both
-#print Band.shifted
-#print axioms Band.shifted
-#check @Band.both_moderate
-#print axioms Band.both_moderate
-#print Band.far
-#print axioms Band.far
-#check @Band.both_parallel
-#print axioms Band.both_parallel
-#check @Band.both_small
-#print axioms Band.both_small
-/-! ### SecondMoment -/
-
-#print Band.out
-#print axioms Band.out
-#print Band.Good
-#print axioms Band.Good
-#check @Band.second_moment_bound
-#print axioms Band.second_moment_bound
-/-! ### SearchCapacity -/
-
-#print Band.lev
-#print axioms Band.lev
-#print Band.lead
-#print axioms Band.lead
-#print Band.edge
-#print axioms Band.edge
-/-! ### SearchLimit -/
-
-#print Band.Proportional
-#print axioms Band.Proportional
-#print Band.success
-#print axioms Band.success
-#check @Band.search_lower
-#print axioms Band.search_lower
-#check @Band.search_upper
-#print axioms Band.search_upper
-#print Band.IsSearchCapacity
-#print axioms Band.IsSearchCapacity
-#check @Band.search_capacity
-#print axioms Band.search_capacity
-/-! ### RoundFail -/
-
-#print Band.logStar
-#print axioms Band.logStar
-#check @Band.logStar_least
-#print axioms Band.logStar_least
-#check @Band.rounds_near
-#print axioms Band.rounds_near
-#check @Band.rounds_fail
-#print axioms Band.rounds_fail
-/-! ### Excess -/
-
-#print Band.excess
-#print axioms Band.excess
-#check @Band.excess_markov
-#print axioms Band.excess_markov
-#check @Band.excess_cheb
-#print axioms Band.excess_cheb
 /-! ### Geometry -/
 
 #print Band.Mat
@@ -548,6 +418,252 @@ import Wide
 #print axioms Band.ext0
 #check @Band.tame_event
 #print axioms Band.tame_event
+/-! ### RowCorrection -/
+
+#print Band.correct
+#print axioms Band.correct
+#print Band.Corrects
+#print axioms Band.Corrects
+#print Band.Ready
+#print axioms Band.Ready
+#print Band.Prepares
+#print axioms Band.Prepares
+#check @Band.correction_ready
+#print axioms Band.correction_ready
+#check @Band.row_correction
+#print axioms Band.row_correction
+/-! ### Smooth -/
+
+#print Band.slope
+#print axioms Band.slope
+#check @Band.fix_dist
+#print axioms Band.fix_dist
+#check @Band.runs_close
+#print axioms Band.runs_close
+/-! ### Pursue -/
+
+#print Band.recent
+#print axioms Band.recent
+#print Band.frameAt
+#print axioms Band.frameAt
+#print Band.follow
+#print axioms Band.follow
+#print Band.Trail
+#print axioms Band.Trail
+#check @Band.follow_output
+#print axioms Band.follow_output
+/-! ### Moments -/
+
+#print Band.beyond
+#print axioms Band.beyond
+/-! ### Energy -/
+
+#check @Band.rows_attained
+#print axioms Band.rows_attained
+/-! ### Dims -/
+
+#check @Band.split_dims
+#print axioms Band.split_dims
+/-! ### Stable -/
+
+#print Band.blur
+#print axioms Band.blur
+#check @Band.blur_law
+#print axioms Band.blur_law
+#print Band.drift
+#print axioms Band.drift
+#print Band.trial
+#print axioms Band.trial
+#print Band.jolt
+#print axioms Band.jolt
+#print Band.Stable
+#print axioms Band.Stable
+#print Band.Steady
+#print axioms Band.Steady
+#check @Band.stable_of_steady
+#print axioms Band.stable_of_steady
+#check @Band.steady_of_stable
+#print axioms Band.steady_of_stable
+#print Band.Admits
+#print axioms Band.Admits
+#check @Band.correct_steady
+#print axioms Band.correct_steady
+#check @Band.stable_correction
+#print axioms Band.stable_correction
+/-! ### Nudge -/
+
+#print Band.nm
+#print axioms Band.nm
+#print Band.past
+#print axioms Band.past
+#print Band.Big
+#print axioms Band.Big
+/-! ### NearPlan -/
+
+#print Band.rawL
+#print axioms Band.rawL
+#print Band.rawR
+#print axioms Band.rawR
+#print Band.Firm
+#print axioms Band.Firm
+#check @Band.dirs_near
+#print axioms Band.dirs_near
+#check @Band.finish_near
+#print axioms Band.finish_near
+/-! ### FirmPlan -/
+
+#check @Band.firm_track
+#print axioms Band.firm_track
+#check @Band.firm_uniform
+#print axioms Band.firm_uniform
+/-! ### PlanSeeds -/
+
+#check @Band.typical_seeds
+#print axioms Band.typical_seeds
+#check @Band.good_seeds
+#print axioms Band.good_seeds
+#check @Band.plan_run
+#print axioms Band.plan_run
+/-! ### Counting -/
+
+#print Band.trials
+#print axioms Band.trials
+#check @Band.count_trials
+#print axioms Band.count_trials
+#check @Band.union_estimate
+#print axioms Band.union_estimate
+#check @Band.outer_max
+#print axioms Band.outer_max
+#check @Band.outer_bound
+#print axioms Band.outer_bound
+/-! ### FirstMoment -/
+
+#print Band.sample
+#print axioms Band.sample
+#print Band.Feasible
+#print axioms Band.Feasible
+#print Band.band
+#print axioms Band.band
+#print Band.point
+#print axioms Band.point
+#print Band.signs
+#print axioms Band.signs
+#check @Band.active
+#print axioms Band.active
+#check @Band.first_moment
+#print axioms Band.first_moment
+/-! ### DirectionLaw -/
+
+#print Band.cosine
+#print axioms Band.cosine
+#print Band.coords
+#print axioms Band.coords
+#print Band.size
+#print axioms Band.size
+#check @Band.angle_law
+#print axioms Band.angle_law
+/-! ### PairBand -/
+
+#print Band.both
+#print axioms Band.both
+#print Band.shifted
+#print axioms Band.shifted
+#check @Band.both_moderate
+#print axioms Band.both_moderate
+#print Band.far
+#print axioms Band.far
+#check @Band.both_parallel
+#print axioms Band.both_parallel
+#check @Band.both_small
+#print axioms Band.both_small
+/-! ### SecondMoment -/
+
+#print Band.out
+#print axioms Band.out
+#print Band.Good
+#print axioms Band.Good
+#check @Band.second_moment_bound
+#print axioms Band.second_moment_bound
+/-! ### SearchCapacity -/
+
+#print Band.lev
+#print axioms Band.lev
+#print Band.lead
+#print axioms Band.lead
+#print Band.edge
+#print axioms Band.edge
+/-! ### SearchLimit -/
+
+#print Band.Proportional
+#print axioms Band.Proportional
+#print Band.success
+#print axioms Band.success
+#check @Band.search_lower
+#print axioms Band.search_lower
+#check @Band.search_upper
+#print axioms Band.search_upper
+#print Band.IsSearchCapacity
+#print axioms Band.IsSearchCapacity
+#check @Band.search_capacity
+#print axioms Band.search_capacity
+/-! ### Success -/
+
+#print Band.clear
+#print axioms Band.clear
+#print Band.targets
+#print axioms Band.targets
+#check @Band.products_succeed
+#print axioms Band.products_succeed
+#check @Band.price_formula
+#print axioms Band.price_formula
+#print Band.IsProductCapacity
+#print axioms Band.IsProductCapacity
+#check @Band.product_capacity
+#print axioms Band.product_capacity
+/-! ### Cut -/
+
+#print Band.evade
+#print axioms Band.evade
+#print Band.evades
+#print axioms Band.evades
+#print Band.hits
+#print axioms Band.hits
+/-! ### StableBand -/
+
+#print Band.Search
+#print axioms Band.Search
+#print Band.Search.law
+#print axioms Band.Search.law
+#print Band.Search.rows
+#print axioms Band.Search.rows
+#print Band.Search.Approaches
+#print axioms Band.Search.Approaches
+#check @Band.rows_steady
+#print axioms Band.rows_steady
+/-! ### Sway -/
+
+#check @Band.big_event
+#print axioms Band.big_event
+#print Band.Calm
+#print axioms Band.Calm
+#check @Band.calm_through
+#print axioms Band.calm_through
+#check @Band.plan_calm
+#print axioms Band.plan_calm
+#check @Band.products_calm
+#print axioms Band.products_calm
+#print Band.Search.ofRun
+#print axioms Band.Search.ofRun
+#check @Band.region_stable
+#print axioms Band.region_stable
+/-! ### Excess -/
+
+#print Band.excess
+#print axioms Band.excess
+#check @Band.excess_markov
+#print axioms Band.excess_markov
+#check @Band.excess_cheb
+#print axioms Band.excess_cheb
 /-! ### Columns -/
 
 #check @Band.fresh_bound
@@ -576,32 +692,6 @@ import Wide
 #print axioms Band.loud
 #check @Band.renew_prob
 #print axioms Band.renew_prob
-/-! ### RowCorrection -/
-
-#print Band.correct
-#print axioms Band.correct
-#print Band.Corrects
-#print axioms Band.Corrects
-#print Band.Ready
-#print axioms Band.Ready
-#print Band.Prepares
-#print axioms Band.Prepares
-#check @Band.correction_ready
-#print axioms Band.correction_ready
-#check @Band.row_correction
-#print axioms Band.row_correction
-/-! ### Pursue -/
-
-#print Band.recent
-#print axioms Band.recent
-#print Band.frameAt
-#print axioms Band.frameAt
-#print Band.follow
-#print axioms Band.follow
-#print Band.Trail
-#print axioms Band.Trail
-#check @Band.follow_output
-#print axioms Band.follow_output
 /-! ### Stage -/
 
 #print Band.State
@@ -614,6 +704,12 @@ import Wide
 #print axioms Band.piece
 #print Band.next
 #print axioms Band.next
+/-! ### FullNear -/
+
+#print Band.inits
+#print axioms Band.inits
+#check @Band.full_near
+#print axioms Band.full_near
 /-! ### Chain -/
 
 #print Band.Near
@@ -646,6 +742,24 @@ import Wide
 #print axioms Band.slot
 #print Band.locate
 #print axioms Band.locate
+/-! ### Survival -/
+
+#check @Band.many_light
+#print axioms Band.many_light
+#check @Band.cannot_escape
+#print axioms Band.cannot_escape
+#check @Band.expected_count
+#print axioms Band.expected_count
+#print Band.tower
+#print axioms Band.tower
+#check @Band.tower_pos
+#print axioms Band.tower_pos
+#check @Band.tower_mono
+#print axioms Band.tower_mono
+#check @Band.survival_tower
+#print axioms Band.survival_tower
+#check @Band.recovery_tower
+#print axioms Band.recovery_tower
 /-! ### Phase -/
 
 #print Band.level
@@ -666,6 +780,48 @@ import Wide
 #print axioms Band.fade
 #check @Band.loss_le
 #print axioms Band.loss_le
+/-! ### Calm -/
+
+#print Band.Fair
+#print axioms Band.Fair
+#check @Band.next_calm
+#print axioms Band.next_calm
+/-! ### Thinning -/
+
+/-! ### Survivors -/
+
+#print Band.block
+#print axioms Band.block
+#print Band.share
+#print axioms Band.share
+#print Band.alive
+#print axioms Band.alive
+#print Band.shift
+#print axioms Band.shift
+#check @Band.alive_prob
+#print axioms Band.alive_prob
+/-! ### RoundFit -/
+
+#check @Band.some_near
+#print axioms Band.some_near
+/-! ### RoundBound -/
+
+/-! ### RoundCount -/
+
+#print Band.rest
+#print axioms Band.rest
+#check @Band.rounds_bound
+#print axioms Band.rounds_bound
+/-! ### RoundFail -/
+
+#print Band.logStar
+#print axioms Band.logStar
+#check @Band.logStar_least
+#print axioms Band.logStar_least
+#check @Band.rounds_near
+#print axioms Band.rounds_near
+#check @Band.rounds_fail
+#print axioms Band.rounds_fail
 /-! ### Growth -/
 
 /-! ### Learn -/
@@ -694,6 +850,12 @@ import Wide
 #print axioms Band.redo
 #check @Band.learn_redo
 #print axioms Band.learn_redo
+/-! ### Move -/
+
+#check @Band.phase_move
+#print axioms Band.phase_move
+#check @Band.phase_near
+#print axioms Band.phase_near
 /-! ### Reserve -/
 
 #print Band.seed
@@ -706,32 +868,14 @@ import Wide
 #print axioms Band.one_phase
 #check @Band.two_phases
 #print axioms Band.two_phases
-/-! ### Moments -/
-
-#print Band.beyond
-#print axioms Band.beyond
-/-! ### Energy -/
-
-#check @Band.rows_attained
-#print axioms Band.rows_attained
 /-! ### Settle -/
 
-#check @Band.settle
-#print axioms Band.settle
 /-! ### Start -/
 
-#check @Band.start_any
-#print axioms Band.start_any
-/-! ### Dims -/
-
-#check @Band.split_dims
-#print axioms Band.split_dims
 /-! ### RowRounds -/
 
-#print Band.Fits
-#print axioms Band.Fits
-#print Band.Chosen
-#print axioms Band.Chosen
+#print Band.Reaches
+#print axioms Band.Reaches
 #check @Band.fit_rounds
 #print axioms Band.fit_rounds
 #check @Band.fit_short
@@ -742,26 +886,14 @@ import Wide
 #print axioms Band.cap
 #check @Band.one_size
 #print axioms Band.one_size
-#check @Band.rows_rounds
-#print axioms Band.rows_rounds
-/-! ### Success -/
+#check @Band.one_each
+#print axioms Band.one_each
+/-! ### Stages -/
 
-#print Band.clear
-#print axioms Band.clear
-#print Band.targets
-#print axioms Band.targets
-#check @Band.products_succeed
-#print axioms Band.products_succeed
-#check @Band.price_formula
-#print axioms Band.price_formula
-#print Band.IsProductCapacity
-#print axioms Band.IsProductCapacity
-#check @Band.product_capacity
-#print axioms Band.product_capacity
-/-! ### BandRounds -/
-
-#check @Band.rounds_suffice
-#print axioms Band.rounds_suffice
+#print Band.Stages
+#print axioms Band.Stages
+#check @Band.Stages.calm
+#print axioms Band.Stages.calm
 /-! ### Permute -/
 
 #print Band.times
@@ -778,14 +910,60 @@ import Wide
 #print axioms Band.exists_lists
 #check @Band.exists_targets
 #print axioms Band.exists_targets
+/-! ### Partner -/
+
+#print Band.tagged
+#print axioms Band.tagged
+#print Band.tagLaw
+#print axioms Band.tagLaw
+/-! ### Guide -/
+
+#check @Band.exists_guides
+#print axioms Band.exists_guides
 /-! ### Bounded -/
 
 #print Band.Winf
 #print axioms Band.Winf
 #check @Band.Winf_rows_iff
 #print axioms Band.Winf_rows_iff
-#check @Band.lists_fit
-#print axioms Band.lists_fit
+#check @Band.near_lists
+#print axioms Band.near_lists
+/-! ### Seeded -/
+
+#print Band.reorder
+#print axioms Band.reorder
+#print Band.Typical
+#print axioms Band.Typical
+#check @Band.partner_fixed
+#print axioms Band.partner_fixed
+#check @Band.fresh_typical
+#print axioms Band.fresh_typical
+/-! ### Tags -/
+
+#check @Band.fixed_typical
+#print axioms Band.fixed_typical
+/-! ### CalmStart -/
+
+#print Band.Aims
+#print axioms Band.Aims
+#print Band.Starts
+#print axioms Band.Starts
+#check @Band.starts_aims
+#print axioms Band.starts_aims
+/-! ### CalmRounds -/
+
+#check @Band.Stages.late
+#print axioms Band.Stages.late
+#check @Band.rounds_calm
+#print axioms Band.rounds_calm
+/-! ### BandRounds -/
+
+#check @Band.starts_band
+#print axioms Band.starts_band
+#check @Band.rounds_suffice
+#print axioms Band.rounds_suffice
+#check @Band.both_restrictions
+#print axioms Band.both_restrictions
 /-! ### Compact -/
 
 #print Band.root
@@ -794,48 +972,6 @@ import Wide
 #print axioms Band.limit_coupling
 #check @Band.limit_matched
 #print axioms Band.limit_matched
-/-! ### Smooth -/
-
-#print Band.slope
-#print axioms Band.slope
-#check @Band.fix_dist
-#print axioms Band.fix_dist
-#check @Band.runs_close
-#print axioms Band.runs_close
-/-! ### Stable -/
-
-#print Band.blur
-#print axioms Band.blur
-#check @Band.blur_law
-#print axioms Band.blur_law
-#print Band.drift
-#print axioms Band.drift
-#print Band.trial
-#print axioms Band.trial
-#print Band.jolt
-#print axioms Band.jolt
-#print Band.Stable
-#print axioms Band.Stable
-#print Band.Steady
-#print axioms Band.Steady
-#check @Band.stable_of_steady
-#print axioms Band.stable_of_steady
-#check @Band.steady_of_stable
-#print axioms Band.steady_of_stable
-#print Band.Admits
-#print axioms Band.Admits
-#check @Band.correct_steady
-#print axioms Band.correct_steady
-#check @Band.stable_correction
-#print axioms Band.stable_correction
-/-! ### Cut -/
-
-#print Band.evade
-#print axioms Band.evade
-#print Band.evades
-#print axioms Band.evades
-#print Band.hits
-#print axioms Band.hits
 /-! ### Horizon -/
 
 #print Band.raise
@@ -860,16 +996,6 @@ import Wide
 #print axioms Band.gridMass_greatest
 #check @Band.grid_bounds
 #print axioms Band.grid_bounds
-/-! ### Partner -/
-
-#print Band.tagged
-#print axioms Band.tagged
-#print Band.tagLaw
-#print axioms Band.tagLaw
-/-! ### Guide -/
-
-#check @Band.exists_guides
-#print axioms Band.exists_guides
 /-! ### ListFail -/
 
 #check @Band.exists_nearest
@@ -882,38 +1008,22 @@ import Wide
 #print axioms Band.lists_fail
 #check @Band.lists_rounds
 #print axioms Band.lists_rounds
-/-! ### Seeded -/
+/-! ### ListFit -/
 
-#print Band.reorder
-#print axioms Band.reorder
-#check @Band.partner_targets
-#print axioms Band.partner_targets
+#check @Band.starts_lists
+#print axioms Band.starts_lists
+#check @Band.lists_fit
+#print axioms Band.lists_fit
+#check @Band.lists_both
+#print axioms Band.lists_both
 /-! ### SmallMargin -/
 
 #check @Band.small_margin
 #print axioms Band.small_margin
-/-! ### StableBand -/
+/-! ### StableCapacity -/
 
-#print Band.Search
-#print axioms Band.Search
-#print Band.Search.law
-#print axioms Band.Search.law
-#print Band.Search.rows
-#print axioms Band.Search.rows
-#print Band.Search.Approaches
-#print axioms Band.Search.Approaches
-#check @Band.rows_steady
-#print axioms Band.rows_steady
-#check @Band.evades_steady
-#print axioms Band.evades_steady
-#print Band.StableRegion
-#print axioms Band.StableRegion
-#print Band.Search.corrected
-#print axioms Band.Search.corrected
-#check @Band.stable_rows
-#print axioms Band.stable_rows
-#check @Band.stable_succeed
-#print axioms Band.stable_succeed
+#print Band.StableConfined
+#print axioms Band.StableConfined
 #check @Band.stable_fail
 #print axioms Band.stable_fail
 #print Band.IsStableCapacity
@@ -922,8 +1032,6 @@ import Wide
 #print axioms Band.stable_capacity
 /-! ### StableLists -/
 
-#print Band.Search.padded
-#print axioms Band.Search.padded
 #check @Band.stable_lists_fit
 #print axioms Band.stable_lists_fit
 #check @Band.stable_lists_fail

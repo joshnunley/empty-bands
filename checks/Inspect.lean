@@ -19,62 +19,76 @@ import Outside
 import Coarse
 import Necessity
 import Attained
+import Geometry
+import Descent
+import Shrink
+import Patch
+import TameEvent
+import RowCorrection
+import Smooth
+import Pursue
+import Moments
+import Energy
+import Dims
+import Stable
+import Nudge
+import NearPlan
+import FirmPlan
+import PlanSeeds
 import Counting
-import Survival
-import Thinning
-import Survivors
-import RoundFit
-import RoundBound
-import RoundCount
 import FirstMoment
 import DirectionLaw
 import PairBand
 import SecondMoment
 import SearchCapacity
 import SearchLimit
-import RoundFail
+import Success
+import Cut
+import StableBand
+import Sway
 import Excess
-import Geometry
-import Descent
-import Shrink
-import Patch
-import TameEvent
 import Columns
 import Renew
-import RowCorrection
-import Pursue
 import Stage
+import FullNear
 import Chain
 import CostBound
 import Blocks
+import Survival
 import Phase
+import Calm
+import Thinning
+import Survivors
+import RoundFit
+import RoundBound
+import RoundCount
+import RoundFail
 import Growth
 import Learn
 import LearnChain
+import Move
 import Reserve
-import Moments
-import Energy
 import Settle
 import Start
-import Dims
 import RowRounds
-import Success
-import BandRounds
+import Stages
 import Permute
 import Lists
-import Bounded
-import Compact
-import Smooth
-import Stable
-import Cut
-import Horizon
-import GridBound
 import Partner
 import Guide
-import ListFail
+import Bounded
 import Seeded
+import Tags
+import CalmStart
+import CalmRounds
+import BandRounds
+import Compact
+import Horizon
+import GridBound
+import ListFail
+import ListFit
 import SmallMargin
-import StableBand
+import StableCapacity
 import StableLists
 import Wide
 import Lean
@@ -104,62 +118,76 @@ def wanted : List Name := [
   `Coarse,
   `Necessity,
   `Attained,
+  `Geometry,
+  `Descent,
+  `Shrink,
+  `Patch,
+  `TameEvent,
+  `RowCorrection,
+  `Smooth,
+  `Pursue,
+  `Moments,
+  `Energy,
+  `Dims,
+  `Stable,
+  `Nudge,
+  `NearPlan,
+  `FirmPlan,
+  `PlanSeeds,
   `Counting,
-  `Survival,
-  `Thinning,
-  `Survivors,
-  `RoundFit,
-  `RoundBound,
-  `RoundCount,
   `FirstMoment,
   `DirectionLaw,
   `PairBand,
   `SecondMoment,
   `SearchCapacity,
   `SearchLimit,
-  `RoundFail,
+  `Success,
+  `Cut,
+  `StableBand,
+  `Sway,
   `Excess,
-  `Geometry,
-  `Descent,
-  `Shrink,
-  `Patch,
-  `TameEvent,
   `Columns,
   `Renew,
-  `RowCorrection,
-  `Pursue,
   `Stage,
+  `FullNear,
   `Chain,
   `CostBound,
   `Blocks,
+  `Survival,
   `Phase,
+  `Calm,
+  `Thinning,
+  `Survivors,
+  `RoundFit,
+  `RoundBound,
+  `RoundCount,
+  `RoundFail,
   `Growth,
   `Learn,
   `LearnChain,
+  `Move,
   `Reserve,
-  `Moments,
-  `Energy,
   `Settle,
   `Start,
-  `Dims,
   `RowRounds,
-  `Success,
-  `BandRounds,
+  `Stages,
   `Permute,
   `Lists,
-  `Bounded,
-  `Compact,
-  `Smooth,
-  `Stable,
-  `Cut,
-  `Horizon,
-  `GridBound,
   `Partner,
   `Guide,
-  `ListFail,
+  `Bounded,
   `Seeded,
+  `Tags,
+  `CalmStart,
+  `CalmRounds,
+  `BandRounds,
+  `Compact,
+  `Horizon,
+  `GridBound,
+  `ListFail,
+  `ListFit,
   `SmallMargin,
-  `StableBand,
+  `StableCapacity,
   `StableLists,
   `Wide]
 

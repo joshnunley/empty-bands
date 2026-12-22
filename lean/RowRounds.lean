@@ -11,36 +11,29 @@ open scoped ENNReal Matrix.Norms.Frobenius
 namespace Band
 open Access Access.Exposure
 
-/-- What the finished frame satisfies: its rows are within `a` of targets chosen from rows `U` whose
-law is near `ν`. -/
-def Fits {n r : ℕ} (ν : Measure (Fin r → ℝ)) (T : Mat n r → Mat n r) (ε a : ℝ) (Y : Mat n r) :
-    Prop := ∃ U, W2 (rowLaw U) ν < ENNReal.ofReal ε ∧ ∀ i j, |Y i j - T U i j| ≤ a
-
-/-- The targets of the first procedure come from rows `U` with a law near `ν`. -/
-def Chosen {n r : ℕ} (ν : Measure (Fin r → ℝ)) (T : Mat n r → Mat n r) (ε : ℝ) (Y : Mat n r) :
-    Prop := ∃ U, W2 (rowLaw U) ν < ENNReal.ofReal ε ∧ Y = T U
+/-- All entries of `Y` are within `a` of targets which satisfy `good`. -/
+def Reaches {n r : ℕ} (good : Mat n r → Prop) (a : ℝ) (Y : Mat n r) : Prop :=
+  ∃ G, good G ∧ ∀ i j, |Y i j - G i j| ≤ a
 
 section finite
 variable {n d d₀ r w : ℕ}
 
-lemma fits_of {t e a M ε : ℝ} {k : ℕ} {ν : Measure (Fin r → ℝ)} {T : Mat n r → Mat n r}
-    {x : State n d r} (h : Begun t e M (Chosen ν T ε) x) (ht : 0 ≤ t) (hta : t ≤ a / 2)
-    (he : e = (tower k)⁻¹) (hend : √n ≤ a / 2 * tower k) : Fits ν T ε a x.2.1 := by
-  obtain ⟨⟨U, hU, hY⟩, hn⟩ := h
+lemma reaches_of {t e a M : ℝ} {k : ℕ} {good : Mat n r → Prop}
+    {x : State n d r} (h : Begun t e M good x) (ht : 0 ≤ t) (hta : t ≤ a / 2)
+    (he : e = (tower k)⁻¹) (hend : √n ≤ a / 2 * tower k) : Reaches good a x.2.1 := by
+  obtain ⟨hU, hn⟩ := h
   have hT0 := tower_pos k
-  refine ⟨U, hU, fun i j => ?_⟩
+  refine ⟨_, hU, fun i j => ?_⟩
   have h1 := near_rows (η := a / 2) hn ht (by linarith) (by
     have h2 : √n * e ≤ a / 2 := by
       rw [he, ← div_eq_mul_inv, div_le_iff₀ hT0]; exact hend
     calc (n : ℝ) * e ^ 2 = (√n * e) ^ 2 := by rw [mul_pow, sq_sqrt (Nat.cast_nonneg _)]
       _ ≤ _ := pow_le_pow_left₀ (mul_nonneg (sqrt_nonneg _) (by rw [he]; positivity)) h2 2) i j
-  rw [← hY]
   linarith
 
 /-- The two phases with all sizes chosen, for one matrix. -/
 theorem fit_rounds (h : d₀ ≤ d) {F : Mat n d₀ → State n d₀ r} {m : ℕ} (hFl : Learn r m F)
-    (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 = X * (F X).1) {T : Mat n r → Mat n r}
-    {ν : Measure (Fin r → ℝ)} {ε : ℝ} (hd : 0 < d) (hr : 0 < r)
+    (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 = X * (F X).1) {good : Mat n r → Prop} (hd : 0 < d) (hr : 0 < r)
     (hrw : r ≤ w) {D J J' k : ℕ} (hD : d₀ + D + w ≤ d) (hJ : 8 * r * 2 ^ J ≤ D)
     (hJ' : 8 * r * 2 ^ J' ≤ w) {t₀ τ M L B L' B' : ℝ} (ht₀ : 0 ≤ t₀) (hτ : 0 < τ)
     (hτ1 : t₀ + τ + τ ≤ 1) (hM : 1 ≤ M)
@@ -50,41 +43,43 @@ theorem fit_rounds (h : d₀ ≤ d) {F : Mat n d₀ → State n d₀ r} {m : ℕ
     (hB2' : 3 * M * L' ≤ B') (hB3' : 768 * L' ≤ B' * τ ^ 2) (hkB' : B' ^ 2 ≤ tower (k + J))
     {a : ℝ} (hτa : t₀ + τ + τ ≤ a / 2) (hend : √n ≤ a / 2 * tower (k + J + J')) :
     ∃ P' : Procedure Unit n d w r,
-      gmat (Fin n) (Fin d) {X | ¬ Fits ν T ε a (X * P'.output (m + 1 + J + 1) () X)} ≤
-        4 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M (Chosen ν T ε) (F X)} +
-          2 * loss n r D k J τ L + loss n r w (k + J) J' τ L' := by
-  obtain ⟨G, hG, hfr, hp⟩ := two_phases h (good := Chosen ν T ε) hFl hFr hd hr hrw hD hJ ht₀ hτ
+      gmat (Fin n) (Fin d) {X | ¬ Reaches good a (X * P'.output (m + 1 + J + 1) () X)} ≤
+        4 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M good (F X)} +
+          2 * loss n r D k J τ L + loss n r w (k + J) J' τ L' ∧
+      ∀ X, ‖P'.output (m + 1 + J + 1) () X - (phase (seed h F) hd d₀ D k t₀ τ L J X).1‖ ≤
+        4 * √r * (√L' / B') := by
+  obtain ⟨G, hG, hfr, hp, hmove⟩ := two_phases h (good := good) hFl hFr hd hr hrw hD hJ ht₀ hτ
     hτ1 hL hM hLn hB1 hB2 hB3 (fun j _ => tower_steps hk hkB j) hJ' hL' hLn' hB1' hB2' hB3'
     fun j _ => tower_steps (by omega) hkB' j
   obtain ⟨P', hP'⟩ := (hG.map measurable_fst).procedure fun X => (hfr X).1
-  refine ⟨P', (measure_mono fun X hX => ?_).trans hp⟩
+  refine ⟨P', (measure_mono fun X hX => ?_).trans hp, fun X => by rw [hP' X]; exact hmove X⟩
   intro h2
   refine hX ?_
   rw [hP' X, ← (hfr X).2]
-  exact fits_of h2 (by linarith) hτa rfl hend
+  exact reaches_of h2 (by linarith) hτa rfl hend
 
 /-- The first phase alone, which is enough when the requests are narrow. -/
 theorem fit_short (h : d₀ ≤ d) {F : Mat n d₀ → State n d₀ r} {m : ℕ} (hFl : Learn r m F)
-    (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 = X * (F X).1) {T : Mat n r → Mat n r}
-    {ν : Measure (Fin r → ℝ)} {ε : ℝ} (hd : 0 < d) (hr : 0 < r)
+    (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 = X * (F X).1) {good : Mat n r → Prop} (hd : 0 < d) (hr : 0 < r)
     (hrw : r ≤ w) {D J k : ℕ} (hD : d₀ + D ≤ d) (hJ : 8 * r * 2 ^ J ≤ D)
     {t₀ τ M L B : ℝ} (ht₀ : 0 ≤ t₀) (hτ : 0 < τ) (hτ1 : t₀ + τ ≤ 1) (hM : 1 ≤ M)
     (hL : 0 < L) (hLn : 16 * n * r ≤ L * (ratio * D)) (hB1 : 5 ≤ B) (hB2 : 3 * M * L ≤ B)
     (hB3 : 768 * L ≤ B * τ ^ 2) (hk : 20 ≤ k) (hkB : B ^ 2 ≤ tower k)
     {a : ℝ} (hτa : t₀ + τ ≤ a / 2) (hend : √n ≤ a / 2 * tower (k + J)) :
     ∃ P' : Procedure Unit n d w r,
-      gmat (Fin n) (Fin d) {X | ¬ Fits ν T ε a (X * P'.output (m + 1 + J + 1) () X)} ≤
-        2 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M (Chosen ν T ε) (F X)} +
-          loss n r D k J τ L := by
-  obtain ⟨G, S, hG, -, -, hfr, hp⟩ := one_phase h (good := Chosen ν T ε) hFl hFr hd hr hrw hD hJ
+      gmat (Fin n) (Fin d) {X | ¬ Reaches good a (X * P'.output (m + 1 + J + 1) () X)} ≤
+        2 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M good (F X)} +
+          loss n r D k J τ L ∧
+      ∀ X, P'.output (m + 1 + J + 1) () X = (phase (seed h F) hd d₀ D k t₀ τ L J X).1 := by
+  obtain ⟨G, S, hG, -, -, hfr, hp, hphase⟩ := one_phase h (good := good) hFl hFr hd hr hrw hD hJ
     ht₀ hτ hτ1 hL hM hLn hB1 hB2 hB3 (fun j _ => tower_steps hk hkB j)
   obtain ⟨P', hP'⟩ := ((hG.mono (Nat.le_succ _)).map measurable_fst).procedure
     fun X => (hfr X).1
-  refine ⟨P', (measure_mono fun X hX => ?_).trans hp⟩
+  refine ⟨P', (measure_mono fun X hX => ?_).trans hp, fun X => by rw [hP' X, hphase]⟩
   intro h2
   refine hX ?_
   rw [hP' X, ← (hfr X).2.1]
-  exact fits_of h2 (by linarith) hτa rfl hend
+  exact reaches_of h2 (by linarith) hτa rfl hend
 
 end finite
 
@@ -208,12 +203,12 @@ lemma loss_small {n r D k J J₀ : ℕ} (hn : 0 < n) (hr : 0 < r) (hJ : 8 * r * 
 
 /-- The bound for one matrix, when the number of points is large. -/
 theorem one_size {n d d₀ w r D : ℕ} {F : Mat n d₀ → State n d₀ r} {m : ℕ} (hFl : Learn r m F)
-    (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 = X * (F X).1) {T : Mat n r → Mat n r} {ν : Measure (Fin r → ℝ)} {ε : ℝ} (hd : 0 < d)
+    (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 = X * (F X).1) {good : Mat n r → Prop} (hd : 0 < d)
     (hn : 0 < n) (hr : 0 < r) (hrw : r ≤ w) (hD1 : d₀ + D + w ≤ d) {t₀ τ M c a η A : ℝ}
     (ht₀ : 0 ≤ t₀) (hτ0 : 0 < τ) (hτ1 : t₀ + τ + τ ≤ 1) (hM : 1 ≤ M) (hc₁0 : 0 < c) (hD2 : c * n ≤ D) {b J₀ : ℕ} (hb20 : 20 ≤ b)
     (hbB : cap M τ (16 * r / (ratio * c)) ^ 2 ≤ tower b) (hτa : t₀ + τ + τ ≤ a / 2) (hη : 0 < η)
     (hA0 : 0 < A) (hA1 : 1 / A = η / 24 / r)
-    (h1 : gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err b 0) M (Chosen ν T ε) (F X)} ≤
+    (h1 : gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err b 0) M good (F X)} ≤
       ENNReal.ofReal (η / 16))
     (h2 : fade n b J₀ ≤ η / 24 / r) (hJ₀ : 136 * exp (-tower (b + J₀)) ≤ η / 24 / r)
     (hn1 : (1 : ℝ) ≤ n) (hx1 : (1 : ℝ) ≤ n / w)
@@ -221,8 +216,11 @@ theorem one_size {n d d₀ w r D : ℕ} {F : Mat n d₀ → State n d₀ r} {m :
     (h4 : ∀ b : ℕ, (cap M τ (16 * r / ratio) * (n / w)) ^ 2 ≤ tower (b + (logStar (n / w) + 2)) ∧
       exp (-tower (b + (logStar (n / w) + 2))) ≤ η / 24 / r / 136)
     (h5 : √(n : ℝ) ≤ a / 2 * exp √n) :
-    ∃ P' : Procedure Unit n d w r, gmat (Fin n) (Fin d) {X | ¬ Fits ν T ε a
-      (X * P'.output (logStar (n / w) + (m + 4)) () X)} ≤ ENNReal.ofReal η := by
+    ∃ P' : Procedure Unit n d w r, gmat (Fin n) (Fin d) {X | ¬ Reaches good a
+      (X * P'.output (logStar (n / w) + (m + 4)) () X)} ≤ ENNReal.ofReal η ∧
+      ∀ (h : d₀ ≤ d) X, ‖P'.output (logStar (n / w) + (m + 4)) () X - (phase (seed h F) hd d₀ D b t₀ τ
+        (16 * r / (ratio * c)) (logStar (n / w) + 2) X).1‖ ≤
+          4 * √r * (√(16 * r / ratio * (n / w)) / (cap M τ (16 * r / ratio) * (n / w))) := by
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hw1 : (1 : ℝ) ≤ w := by exact_mod_cast hr.trans_le hrw
@@ -272,12 +270,12 @@ theorem one_size {n d d₀ w r D : ℕ} {F : Mat n d₀ → State n d₀ r} {m :
           _ ≤ _ := tower_mono (by omega)
       have ha : 0 ≤ a / 2 := by linarith
       gcongr)
-    obtain ⟨P', hP'⟩ := fit_rounds (n := n) (d := d) (d₀ := d₀) (w := w) (by omega) hFl
-      hFr (T := T) (ν := ν) (ε := ε) hd hr hrw hD1 hJD hJw ht₀ hτ0 hτ1 hM hL0 hLn hB1 hB2 hB3 hb20 hbB
+    obtain ⟨P', hP', hmove⟩ := fit_rounds (n := n) (d := d) (d₀ := d₀) (w := w) (by omega) hFl
+      hFr (good := good) hd hr hrw hD1 hJD hJw ht₀ hτ0 hτ1 hM hL0 hLn hB1 hB2 hB3 hb20 hbB
       hlx q4 q1 q2 q3 (h4 b).1 hτa hend
-    rw [ek] at hP'
+    rw [ek] at hP' hmove
     exact ⟨P', hP'.trans (four_small hη h1 hloss
-      (hloss'.trans (ENNReal.ofReal_le_ofReal (by linarith))))⟩
+      (hloss'.trans (ENNReal.ofReal_le_ofReal (by linarith)))), fun _ => hmove⟩
   · have hend : √(n : ℝ) ≤ a / 2 * tower (b + J) := h5.trans (by
       have : exp √(n : ℝ) ≤ tower (b + J) := by
         refine le_trans (exp_le_exp.2 ?_) (top_exp x b)
@@ -286,77 +284,42 @@ theorem one_size {n d d₀ w r D : ℕ} {F : Mat n d₀ → State n d₀ r} {m :
           _ = n := hsq
       have ha : 0 ≤ a / 2 := by linarith
       gcongr)
-    obtain ⟨P', hP'⟩ := fit_short (n := n) (d := d) (d₀ := d₀) (w := w) (by omega) hFl
-      hFr (T := T) (ν := ν) (ε := ε) hd hr hrw (by omega) hJD ht₀ hτ0 (by linarith) hM hL0 hLn hB1 hB2
+    obtain ⟨P', hP', hmove⟩ := fit_short (n := n) (d := d) (d₀ := d₀) (w := w) (by omega) hFl
+      hFr (good := good) hd hr hrw (by omega) hJD ht₀ hτ0 (by linarith) hM hL0 hLn hB1 hB2
       hB3 hb20 hbB (a := a) (by linarith) hend
-    rw [ek] at hP'
+    rw [ek] at hP' hmove
     refine ⟨P', hP'.trans (le_trans ?_ (four_small hη h1 hloss
-      (zero_le (a := ENNReal.ofReal (η / 4)))))⟩
+      (zero_le (a := ENNReal.ofReal (η / 4))))), fun _ X => ?_⟩
+    swap
+    · rw [hmove X, sub_self, norm_zero]
+      have := (cap_spec hM hτ0 (show 0 < 16 * r / ratio by positivity)).1
+      positivity
     rw [add_zero]
     refine add_le_add ?_ ?_
     · gcongr; norm_num
     · exact le_mul_of_one_le_left (by positivity) (by norm_num)
 
-/-- **Rounds, upper bound for all rows.** For a law in the region at `u` and targets close
-to the rows, some procedures of width `w = o(n)` and `log* (n / w) + C` rounds bring every
-row within `a` of its target, with probability tending to one. -/
-theorem rows_rounds {r : ℕ} (hr : 0 < r) {u : ℝ} (hu' : 0 < u) {n d w : ℕ → ℕ}
-    (h : Growing n d u) (hrd : ∀ k, r ≤ d k) (hrw : ∀ k, r ≤ w k)
-    (hw : Tendsto (fun k => (w k / n k : ℝ)) atTop (𝓝 0)) {ν : Measure (Fin r → ℝ)}
-    (hν : ν ∈ region r u) {T : ∀ k, Mat (n k) r → Mat (n k) r} (hT : ∀ k, Measurable (T k))
-    (hclose : ∀ δ > 0, ∃ ε > 0, ∀ᶠ k in atTop, ∀ M : Mat (n k) r,
-      W2 (rowLaw M) ν < ENNReal.ofReal ε → ‖M - T k M‖ ≤ δ * √(n k))
-    {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
-    ∃ (C : ℕ) (P : ∀ k, Procedure Unit (n k) (d k) (w k) r),
-      Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ¬ Fits ν (T k) ε a
-        (X * (P k).output (logStar (n k / w k) + C) () X)}) atTop (𝓝 0) := by
+/-- For large sizes one procedure has a small failure probability, and its frame is close to the one
+after the first phase. -/
+theorem one_each {n d d₀ w D : ℕ → ℕ} {r m b : ℕ} {t₀ τ M c a : ℝ} (hr : 0 < r)
+    (hdk : ∀ k, 0 < d k) (hdd : ∀ k, d₀ k ≤ d k) (hn0 : ∀ k, 0 < n k) (hrw : ∀ k, r ≤ w k)
+    {F : ∀ k, Mat (n k) (d₀ k) → State (n k) (d₀ k) r} (hFl : ∀ k, Learn r m (F k))
+    (hFr : ∀ k X, Frame (F k X).1 ∧ (F k X).2.1 = X * (F k X).1) {good : ∀ k, Mat (n k) r → Prop}
+    (hP₀ : Tendsto (fun k => gmat (Fin (n k)) (Fin (d₀ k)) {X | ¬ Begun t₀ (err b 0) M (good k)
+      (F k X)}) atTop (𝓝 0))
+    (hdims : ∀ᶠ k in atTop, d₀ k + D k + w k ≤ d k ∧ c * n k ≤ D k)
+    (hn : Tendsto (fun k => (n k : ℝ)) atTop atTop)
+    (hx : Tendsto (fun k => (n k / w k : ℝ)) atTop atTop) (ht₀ : 0 ≤ t₀) (hτ0 : 0 < τ)
+    (hτ1 : t₀ + τ + τ ≤ 1) (hM : 1 ≤ M) (hc : 0 < c) (hb20 : 20 ≤ b)
+    (hbB : cap M τ (16 * r / (ratio * c)) ^ 2 ≤ tower b) (hτa : t₀ + τ + τ ≤ a / 2) {η : ℝ}
+    (hη : 0 < η) : ∀ᶠ k in atTop, ∃ P : Procedure Unit (n k) (d k) (w k) r,
+      gmat (Fin (n k)) (Fin (d k)) {X | ¬ Reaches (good k) a
+        (X * P.output (logStar (n k / w k) + (m + 4)) () X)} ≤ ENNReal.ofReal η ∧
+      ∀ X, ‖P.output (logStar (n k / w k) + (m + 4)) () X - (phase (seed (hdd k) (F k)) (hdk k)
+        (d₀ k) (D k) b t₀ τ (16 * r / (ratio * c)) (logStar (n k / w k) + 2) X).1‖ ≤
+          4 * √r * (√(16 * r / ratio * (n k / w k)) / (cap M τ (16 * r / ratio) * (n k / w k))) := by
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
-  -- the tolerances
-  set τ := min (a / 8) (1 / 4) with hτ
-  have hτ0 : 0 < τ := lt_min (by positivity) (by norm_num)
-  have hτ1 : τ + τ + τ ≤ 1 := by linarith [min_le_right (a / 8) (1 / 4 : ℝ)]
-  have hτa : τ + τ + τ ≤ a / 2 := by linarith [min_le_left (a / 8) (1 / 4 : ℝ)]
-  obtain ⟨M, u₀, hM, hu₀, hu, hstart⟩ := start_any hu' hν hT hclose hτ0 hε
-  -- the share of the columns which is kept for the first phase
-  set β := 1 - (u₀ / u) ^ 2 with hβ
-  have hq1 : (u₀ / u) ^ 2 < 1 :=
-    pow_lt_one₀ (by positivity) ((div_lt_one hu').2 hu) (by norm_num)
-  have hβ0 : 0 < β := by linarith
-  have hβu : (1 - β) * u ^ 2 = u₀ ^ 2 := by rw [hβ]; field_simp; ring
-  obtain ⟨hgrow, hdims⟩ := split_dims (r := r) hu₀ hu' hβ0 hβu h hw
-  set D : ℕ → ℕ := fun k => ⌊β * d k⌋₊ with hDdef
-  set d₀ : ℕ → ℕ := fun k => max r (d k - D k - w k) with hd₀
-  have hn := growing_points h hu'
-  have hn0 : ∀ k, (0 : ℝ) < n k := fun k => by exact_mod_cast h.pos k
-  have hw0 : ∀ k, (0 : ℝ) < w k := fun k => by exact_mod_cast hr.trans_le (hrw k)
-  have hx : Tendsto (fun k => (n k / w k : ℝ)) atTop atTop := by
-    have h1 : Tendsto (fun k => (w k / n k : ℝ)) atTop (𝓝[>] 0) :=
-      tendsto_nhdsWithin_iff.2 ⟨hw, Eventually.of_forall fun k => div_pos (hw0 k) (hn0 k)⟩
-    exact h1.inv_tendsto_nhdsGT_zero.congr fun k => by simp
-  -- the constants
-  have hρ := ratio_pos
-  set c₁ := β * u ^ 2 / 2 with hc₁
-  have hc₁0 : 0 < c₁ := by positivity
-  set L := 16 * r / (ratio * c₁) with hLdef
-  have hL0 : 0 < L := by positivity
-  set B := cap M τ L with hB
-  obtain ⟨hB1, hB2, hB3⟩ := cap_spec hM hτ0 hL0
-  obtain ⟨b, hb20, hbB⟩ : ∃ b : ℕ, 20 ≤ b ∧ B ^ 2 ≤ tower b := by
-    obtain ⟨b, hb⟩ := exists_nat_ge (B ^ 2)
-    exact ⟨max 20 b, le_max_left _ _, hb.trans (((by linarith [tower_index b] :
-      (b : ℝ) ≤ tower b)).trans (tower_mono (le_max_right _ _)))⟩
-  obtain ⟨m, F, hFl, hFr, hP₀⟩ := hstart d₀ hgrow (fun k => le_max_left _ _) (err b 0)
-    (inv_pos.2 (tower_pos _))
-  -- the constants of the second phase, in units of `n / w`
-  set l := 16 * r / ratio with hl
-  have hl0 : 0 < l := by positivity
-  set B₂ := cap M τ l with hB₂
-  refine ⟨m + 4, ?_⟩
-  refine choose_sequence (A := fun k => Procedure Unit (n k) (d k) (w k) r)
-    (f := fun k P => gmat (Fin (n k)) (Fin (d k)) {X | ¬ Fits ν (T k) ε a
-      (X * P.output (logStar (n k / w k) + (m + 4)) () X)})
-    (fun k => still (n k) (w k) (hrd k)) fun η hη => ?_
-  -- choose the level after which the first phase has a small loss
+  have ha : 0 < a := by linarith
   obtain ⟨J₀, hJ₀⟩ : ∃ J₀ : ℕ, 136 * exp (-tower (b + J₀)) ≤ η / 24 / r := by
     have h1 : Tendsto (fun j : ℕ => 136 * exp (-(j : ℝ))) atTop (𝓝 (136 * 0)) :=
       (tendsto_exp_neg_atTop_nhds_zero.comp tendsto_natCast_atTop_atTop).const_mul 136
@@ -373,14 +336,14 @@ theorem rows_rounds {r : ℕ} (hr : 0 < r) {u : ℝ} (hu' : 0 < u) {n d w : ℕ 
   have hA1 : 1 / A = η / 24 / r := by rw [hA]; field_simp
   have ev1 := (growing_fail hP₀ (show 0 < η / 16 by positivity))
   have ev2 := (fade_small b J₀ hn).eventually (ge_mem_nhds (show 0 < η / 24 / r by positivity))
-  have ev3 := hn.eventually (logStar_small (K := (2 * A * r + 8 * r) / min c₁ 1) (by positivity))
-  have ev4 := hx.eventually (tower_top (K := B₂) (η := η / 24 / r / 136) (by positivity))
+  have ev3 := hn.eventually (logStar_small (K := (2 * A * r + 8 * r) / min c 1) (by positivity))
+  have ev4 := hx.eventually (tower_top (K := cap M τ (16 * r / ratio)) (η := η / 24 / r / 136) (by positivity))
   have ev5 := hn.eventually (sqrt_exp (c := a / 2) (by positivity))
   filter_upwards [hdims, ev1, ev2, ev3, ev4, ev5, hn.eventually_ge_atTop 1,
     hx.eventually_ge_atTop 1] with k hdim h1 h2 h3 h4 h5 hn1 hx1
-  have hdk : 0 < d k := hr.trans_le (hrd k)
-  obtain ⟨P', hP'⟩ := one_size (d₀ := d₀ k) (hFl k) (hFr k) (T := T k) (ν := ν) (ε := ε) hdk (h.pos k) hr
-    (hrw k) hdim.1 hτ0.le hτ0 hτ1 hM hc₁0 hdim.2 hb20 hbB hτa hη hA0 hA1 h1 h2 hJ₀ hn1 hx1 h3 h4 h5
-  exact ⟨P', hP'⟩
+  obtain ⟨P', hP', hmove⟩ := one_size (d₀ := d₀ k) (hFl k) (hFr k) (good := good k) (hdk k)
+    (hn0 k) hr (hrw k) hdim.1 ht₀ hτ0 hτ1 hM hc hdim.2 hb20 hbB hτa hη hA0 hA1 h1 h2 hJ₀
+    hn1 hx1 h3 h4 h5
+  exact ⟨P', hP', hmove (hdd k)⟩
 
 end Band

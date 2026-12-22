@@ -134,28 +134,6 @@ lemma even_schedule (n : ℕ) : Schedule (n + 1 + 1) (even n) where
       push_cast
       rw [div_self hN.ne', sub_self]
 
-/-- The last increment of the grid schedule vanishes. -/
-lemma even_last (n : ℕ) : ∀ᵐ p ∂(inputs (n + 1 + 1) (even n)),
-    ∑ j, p.2 j 0 = walk (n + 1) p := by
-  have h1 := coord_law (even_schedule n) (Fin.last (n + 1))
-  have h2 : (even n ((Fin.last (n + 1) : Fin (n + 1 + 1)) + 1) - even n (Fin.last (n + 1))) 0 0 =
-      0 := by
-    have hN : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    rw [Matrix.sub_apply]
-    simp only [Fin.val_last]
-    rw [even_apply n le_rfl]
-    simp only [even]
-    rw [if_neg (by omega)]
-    push_cast
-    rw [div_self hN.ne']; simp
-  rw [h2, gauss, Real.toNNReal_zero, gaussianReal_zero_var] at h1
-  have h3 : ∀ᵐ x ∂((inputs (n + 1 + 1) (even n)).map fun p => p.2 (Fin.last (n + 1)) 0),
-      x = 0 := by rw [h1, ae_dirac_eq]; rfl
-  filter_upwards [ae_of_ae_map (by fun_prop) h3] with p hp
-  rw [walk, Finset.sum_range, Fin.sum_univ_castSucc, hp, add_zero]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [dif_pos (by omega)]; rfl
-
 /-! ### Dilation -/
 
 lemma dilate_sq {θ s u x y : ℝ} (hθ : 0 ≤ θ) (hs : 0 < s) (hu : θ + (1 + θ) * s = u) :

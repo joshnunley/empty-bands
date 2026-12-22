@@ -45,6 +45,8 @@ import BandRounds
 import ListFail
 import Wide
 import StableBand
+import StableCapacity
+import ListFit
 import StableLists
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
@@ -94,12 +96,19 @@ def tests : List (Name × List Name × List Name) :=
    (`Band.small_margin, [`Band.peak_tendsto, `Band.limitMass_ge], [`Band.product_capacity]),
    (`Band.rounds_fail, [`Band.rounds_bound, `Band.alive_prob, `Band.some_near, `Band.tower_index],
       [`Band.answer_le, `Band.row_correction, `Band.attained]),
-   (`Band.rows_rounds, [`Band.phase_prob, `Band.chain_frame, `Band.learn_chain, `Band.learn_redo,
-      `Band.Learn.procedure, `Band.loss_le, `Band.settle, `Access.products_attained],
+   (`Band.rounds_calm, [`Band.phase_prob, `Band.chain_frame, `Band.learn_chain, `Band.learn_redo,
+      `Band.Learn.procedure, `Band.loss_le, `Band.Stages.calm, `Band.phase_move],
       [`Band.row_correction, `Band.attained]),
-   (`Band.rounds_suffice, [`Band.rows_rounds, `Band.attained],
-      [`Band.row_correction, `Band.rounds_fail]),
-   (`Band.lists_fit, [`Band.rows_rounds, `Band.exists_lists, `Band.perm_cost, `Access.empirical_ae],
+   (`Band.products_calm, [`Band.plan_run, `Band.firm_uniform, `Access.plan_exists],
+      [`Band.next_calm, `Band.row_correction, `Access.products_attained]),
+   (`Band.starts_aims, [`Band.products_calm, `Band.correct_steady, `Band.patch_all,
+      `Band.fixed_typical], [`Band.next_calm, `Band.attained]),
+   (`Band.rounds_suffice, [`Band.rounds_calm, `Band.starts_aims, `Band.products_calm,
+      `Band.few_hits, `Band.attained], [`Band.row_correction, `Band.rounds_fail]),
+   (`Band.both_restrictions, [`Band.rounds_suffice, `Band.stable_of_steady],
+      [`Band.product_capacity, `Band.row_correction]),
+   (`Band.lists_fit, [`Band.rounds_calm, `Band.starts_aims, `Band.partner_fixed,
+      `Band.exists_guides, `Band.exists_lists, `Band.perm_cost, `Access.empirical_ae],
       [`Band.row_correction, `Band.attained]),
    (`Band.lists_fail, [`Band.limit_coupling, `Band.confined_lists, `Access.products_confined],
       [`Band.row_correction, `Band.lists_fit]),
@@ -111,11 +120,10 @@ def tests : List (Name × List Name × List Name) :=
       [`Band.row_correction, `Access.products_confined]),
    (`Band.stable_correction, [`Band.runs_close, `Band.fix_dist, `Band.blur_law, `Band.tame_event],
       [`Band.attained, `Access.products_attained]),
-   (`Band.stable_capacity, [`Band.stable_correction, `Band.attained, `Band.confined_fail,
-      `Band.few_hits, `Band.rows_steady], [`Access.products_attained, `Access.products_confined]),
-   (`Band.stable_lists_fit, [`Band.stable_correction, `Band.partner_targets, `Band.exists_guides,
-      `Band.exists_lists, `Band.rows_steady],
-      [`Access.products_attained, `Access.products_confined, `Band.lists_fit]),
+   (`Band.stable_capacity, [`Band.both_restrictions, `Band.confined_fail],
+      [`Access.products_confined]),
+   (`Band.region_stable, [`Band.products_calm, `Band.stable_of_steady],
+      [`Access.products_confined, `Band.next_calm]),
    (`Band.stable_lists_fail, [`Band.confined_lists, `Band.limit_coupling],
       [`Band.row_correction, `Access.products_confined]),
    (`Band.fresh_frame, [`Band.stack_gram], [`Band.product_capacity]),

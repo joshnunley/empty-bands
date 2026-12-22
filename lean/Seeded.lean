@@ -127,11 +127,21 @@ lemma match_near {n r : ℕ} (hn : 0 < n) {A B : Mat n r} {μ : Measure (Fin r �
   obtain ⟨τ, hτ⟩ := exists_perm hn A B h4
   exact (sum_dot_le (by positivity)).1 ((hσ τ).trans hτ)
 
-/-- **Stable targets.** Let `ν'` and `ν` be laws at distance below `e` and `Z` lists with laws
+/-- The array `M` is typical for the uniform entries `U`: its row law is near `ν'`, also jointly with
+the entries. -/
+def Typical {n r : ℕ} (U : Fin n → I) (ν' : Measure (Fin r → ℝ)) (δ : ℝ) (M : Mat n r) : Prop :=
+  W2 (rowLaw M) ν' < ENNReal.ofReal δ ∧
+    W2 (rowLaw (tagged M U)) (tagLaw ν') < ENNReal.ofReal δ
+
+lemma Typical.mono {n r : ℕ} {U : Fin n → I} {ν' : Measure (Fin r → ℝ)} {δ δ' : ℝ} {M : Mat n r}
+    (h : Typical U ν' δ M) (hd : δ ≤ δ') : Typical U ν' δ' M :=
+  ⟨h.1.trans_le (ENNReal.ofReal_le_ofReal hd), h.2.trans_le (ENNReal.ofReal_le_ofReal hd)⟩
+
+/-- **Targets from lists.** Let `ν'` and `ν` be laws at distance below `e` and `Z` lists with laws
 tending to `ν`. There are rearrangements of `Z`, chosen from an array `M` and uniform entries, that
-are within `e` of `M` in mean square when the row law of `M` is near `ν'`, and that change little
+are within `e` of `M` in mean square when `M` is typical for the entries, and that change little
 when `M` changes little. -/
-theorem partner_targets {r : ℕ} {ν' ν : Measure (Fin r → ℝ)} [IsProbabilityMeasure ν']
+theorem partner_fixed {r : ℕ} {ν' ν : Measure (Fin r → ℝ)} [IsProbabilityMeasure ν']
     [IsProbabilityMeasure ν] (h1 : ∫⁻ x, ENNReal.ofReal (x ⬝ᵥ x) ∂ν' ≠ ∞)
     (h2 : ∫⁻ x, ENNReal.ofReal (x ⬝ᵥ x) ∂ν ≠ ∞) {e : ℝ} (he : W2 ν' ν < ENNReal.ofReal e)
     {n : ℕ → ℕ} (hn0 : ∀ k, 0 < n k) (hn : Tendsto n atTop atTop) {Z : ∀ k, Mat (n k) r}
@@ -139,12 +149,9 @@ theorem partner_targets {r : ℕ} {ν' ν : Measure (Fin r → ℝ)} [IsProbabil
     ∃ T : ∀ k, (Fin (n k) → I) → Mat (n k) r → Mat (n k) r,
       (∀ k, Measurable fun x : (Fin (n k) → I) × Mat (n k) r => T k x.1 x.2) ∧
       (∀ k U M, ∃ σ : Equiv.Perm (Fin (n k)), T k U M = reorder (Z k) σ) ∧
-      (∀ θ : ℝ≥0∞, 0 < θ → ∃ δ > 0, ∀ᶠ k in atTop, ∀ M : Mat (n k) r,
-        W2 (rowLaw M) ν' < ENNReal.ofReal δ →
-          seeds (n k) {U | ¬ ‖M - T k U M‖ ≤ e * √(n k)} ≤ θ) ∧
-      (∀ ε > 0, ∀ θ : ℝ≥0∞, 0 < θ → ∃ δ > 0, ∀ᶠ k in atTop, ∀ M M' : Mat (n k) r,
-        W2 (rowLaw M) ν' < ENNReal.ofReal δ → ‖M - M'‖ ≤ δ * √(n k) →
-          seeds (n k) {U | ε * √(n k) ≤ ‖T k U M - T k U M'‖} ≤ θ) := by
+      (∃ δ > 0, ∀ᶠ k in atTop, ∀ U M, Typical U ν' δ M → ‖M - T k U M‖ ≤ e * √(n k)) ∧
+      (∀ ε > 0, ∃ δ > 0, ∀ᶠ k in atTop, ∀ U M M', Typical U ν' δ M → Typical U ν' δ M' →
+        ‖M - M'‖ ≤ δ * √(n k) → ‖T k U M - T k U M'‖ < ε * √(n k)) := by
   -- the coupling and the partner function
   obtain ⟨e₀, he₀, hW, he₁⟩ := ENNReal.lt_iff_exists_real_btwn.1 he
   have he0 : 0 < e₀ := ENNReal.ofReal_pos.1 (bot_le.trans_lt hW)
@@ -179,7 +186,7 @@ theorem partner_targets {r : ℕ} {ν' ν : Measure (Fin r → ℝ)} [IsProbabil
     rw [← hFγ, lintegral_map (by unfold dotProduct; fun_prop) hpm,
       ← ofReal_integral_eq_lintegral_ofReal k2 (Eventually.of_forall fun p => dot_nonneg' _)] at k3
     exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).1 k3
-  obtain ⟨z, z1, z2, z3, z4, z5, z6⟩ := exists_guides hF m1 m2 hcost
+  obtain ⟨z, z1, z2, z3, z4, z5, -⟩ := exists_guides hF m1 m2 hcost
   let x : ∀ m, Mat m r := fun m i => (z m i).1
   let v : ∀ m, Fin m → I := fun m i => (z m i).2
   let y : ∀ m, Mat m r := fun m i => F (z m i)
@@ -198,31 +205,19 @@ theorem partner_targets {r : ℕ} {ν' ν : Measure (Fin r → ℝ)} [IsProbabil
     exact match_near (hn0 k) (hζ k (y (n k))) hδ hδ k1 k2
   have hTy : ∀ k U M, ‖reorder (y (n k)) (σ (n k) (tagged M U)) - T k U M‖ =
       ‖y (n k) - reorder (Z k) (α k)‖ := fun k U M => norm_perm (y (n k) - reorder (Z k) (α k)) _
-  have hgood : ∀ δ > 0, ∀ᶠ k in atTop, ∀ M : Mat (n k) r, W2 (rowLaw M) ν' < ENNReal.ofReal δ →
-      seeds (n k) {U | ¬ ‖tagged M U - reorder (B (n k)) (σ (n k) (tagged M U))‖ ≤
-        4 * δ * √(n k)} ≤ ENNReal.ofReal δ := by
+  have hgood : ∀ δ > 0, ∀ᶠ k in atTop, ∀ U (M : Mat (n k) r), Typical U ν' δ M →
+      ‖tagged M U - reorder (B (n k)) (σ (n k) (tagged M U))‖ ≤ 2 * δ * √(n k) := by
     intro δ hδ
-    filter_upwards [hn.eventually (z1 δ hδ), hn.eventually (z2 δ hδ), hn.eventually (z6 δ hδ)]
-      with k k1 k2 k3 M hM
-    refine (measure_mono fun U hU => ?_).trans (fresh_law (hn0 k) hδ k1 hM k3)
-    by_contra hno
-    refine hU ?_
-    rw [show 4 * δ = 3 * δ + δ by ring]
-    exact match_near (hn0 k) (hσ (n k) (tagged M U)) (by positivity) hδ (not_le.1 hno) k2
-  refine ⟨T, fun k => ?_, fun k U M => ⟨(σ (n k) (tagged M U)).trans (α k), rfl⟩,
-    fun θ hθ => ?_, fun ε hε θ hθ => ?_⟩
+    filter_upwards [hn.eventually (z2 δ hδ)] with k k2 U M hM
+    rw [two_mul]
+    exact match_near (hn0 k) (hσ (n k) (tagged M U)) hδ hδ hM.2 k2
+  refine ⟨T, fun k => ?_, fun k U M => ⟨(σ (n k) (tagged M U)).trans (α k), rfl⟩, ?_, fun ε hε => ?_⟩
   · exact (hσm (n k) r (reorder (Z k) (α k))).comp (measurable_tagged.comp measurable_swap)
-  · obtain ⟨t, -, ht0, htθ⟩ := ENNReal.lt_iff_exists_real_btwn.1 hθ
-    have ht : 0 < t := ENNReal.ofReal_pos.1 ht0
-    have hd : 0 < min t ((e - e₀) / 6) := lt_min ht (by linarith)
+  · have hd : 0 < (e - e₀) / 6 := by linarith
     refine ⟨_, hd, ?_⟩
-    filter_upwards [hgood _ hd, hzy _ hd, hn.eventually z4] with k k1 k2 k3 M hM
-    refine le_trans (measure_mono fun U hU => ?_) ((k1 M hM).trans
-      ((ENNReal.ofReal_le_ofReal (min_le_left _ _)).trans htθ.le))
-    intro k4
-    refine hU ?_
+    filter_upwards [hgood _ hd, hzy _ hd, hn.eventually z4] with k k1 k2 k3 U M hM
     have k5 : ‖M - reorder (x (n k)) (σ (n k) (tagged M U))‖ ≤ _ :=
-      (tagged_le M _ U fun i => v (n k) (σ (n k) (tagged M U) i)).trans k4
+      (tagged_le M _ U fun i => v (n k) (σ (n k) (tagged M U) i)).trans (k1 U M hM)
     have k6 : ‖reorder (x (n k)) (σ (n k) (tagged M U)) -
         reorder (y (n k)) (σ (n k) (tagged M U))‖ ≤ e₀ * √(n k) :=
       (norm_perm (x (n k) - y (n k)) _).trans_le ((sum_dot_le he₀).1 k3)
@@ -231,77 +226,79 @@ theorem partner_targets {r : ℕ} {ν' ν : Measure (Fin r → ℝ)} [IsProbabil
         (reorder (x (n k)) (σ (n k) (tagged M U)) - reorder (y (n k)) (σ (n k) (tagged M U))) +
         (reorder (y (n k)) (σ (n k) (tagged M U)) - T k U M) := by abel
     rw [k8]
-    have k9 : min t ((e - e₀) / 6) * √(n k) ≤ (e - e₀) / 6 * √(n k) :=
-      mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.sqrt_nonneg _)
+    have k9 : 0 ≤ (e - e₀) / 6 * √(n k) := by positivity
     refine (norm_add_le _ _).trans ((add_le_add (norm_add_le _ _) le_rfl).trans ?_)
     linarith
-  · obtain ⟨t, -, ht0, htθ⟩ := ENNReal.lt_iff_exists_real_btwn.1 hθ
-    have ht : 0 < t := ENNReal.ofReal_pos.1 ht0
-    obtain ⟨K, hK, hz5⟩ := z5 (ε ^ 2 / 8) (by positivity)
-    obtain ⟨δ, hδ, d1, d2, d3⟩ : ∃ δ > 0, 4 * δ ≤ t ∧ 16 * δ ≤ ε ∧ K * (17 * δ) ^ 2 ≤ ε ^ 2 / 8 := by
-      refine ⟨min (t / 4) (min (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1))))), by positivity, ?_, ?_, ?_⟩
-      · have := min_le_left (t / 4) (min (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1)))))
+  · obtain ⟨K, hK, hz5⟩ := z5 (ε ^ 2 / 8) (by positivity)
+    obtain ⟨δ, hδ, d2, d3⟩ : ∃ δ > 0, 16 * δ ≤ ε ∧ K * (17 * δ) ^ 2 ≤ ε ^ 2 / 8 := by
+      refine ⟨min (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1)))), by positivity, ?_, ?_⟩
+      · have := min_le_left (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1))))
         linarith
-      · have := (min_le_right (t / 4) (min (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1)))))).trans
-          (min_le_left _ _)
-        linarith
-      · set δ := min (t / 4) (min (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1))))) with hδ
+      · set δ := min (ε / 16) (min 1 (ε ^ 2 / (2312 * (K + 1)))) with hδ
         have k0 : 0 ≤ δ := by positivity
-        have k1 : δ ≤ 1 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-        have k2 : δ ≤ ε ^ 2 / (2312 * (K + 1)) :=
-          (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+        have k1 : δ ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+        have k2 : δ ≤ ε ^ 2 / (2312 * (K + 1)) := (min_le_right _ _).trans (min_le_right _ _)
         rw [le_div_iff₀ (by positivity)] at k2
         nlinarith [mul_nonneg hK k0, mul_nonneg (mul_nonneg hK k0) (sub_nonneg.2 k1)]
     refine ⟨δ, hδ, ?_⟩
-    filter_upwards [hgood (2 * δ) (by positivity), hzy δ hδ, hn.eventually hz5]
-      with k k1 k2 k3 M M' hM hMM
+    filter_upwards [hgood δ hδ, hzy δ hδ, hn.eventually hz5]
+      with k k1 k2 k3 U M M' hM hM' hMM
     have hq : 0 < √(n k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn0 k)
-    have hMp := rowLaw_prob (hn0 k) M
-    have hM1 : W2 (rowLaw M) ν' < ENNReal.ofReal (2 * δ) :=
-      hM.trans_le (ENNReal.ofReal_le_ofReal (by linarith))
-    have hM2 : W2 (rowLaw M') ν' < ENNReal.ofReal (2 * δ) := by
-      refine (W2_triangle _ (rowLaw M) _).trans_lt ?_
-      rw [two_mul, ENNReal.ofReal_add hδ.le hδ.le, W2_symm]
-      have k4 := W2_rows (hn0 k) hδ.le ((sum_dot_le hδ.le).2 hMM)
-      exact ENNReal.add_lt_add_of_le_of_lt (ne_top_of_le_ne_top ENNReal.ofReal_ne_top k4) k4 hM
-    have k5 := (measure_union_le _ _).trans (add_le_add (k1 M hM1) (k1 M' hM2))
-    refine le_trans (measure_mono fun U hU => ?_) (k5.trans ?_)
-    · by_contra hno
-      simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hno
-      obtain ⟨j1, j2⟩ := hno
-      set p := σ (n k) (tagged M U) with hp
-      set q := σ (n k) (tagged M' U) with hq'
-      have j3 : ‖reorder (B (n k)) p - reorder (B (n k)) q‖ ≤ 17 * δ * √(n k) := by
-        have j4 : reorder (B (n k)) p - reorder (B (n k)) q =
-            (tagged M U - tagged M' U) - (tagged M U - reorder (B (n k)) p) +
-              (tagged M' U - reorder (B (n k)) q) := by abel
-        rw [j4]
-        refine (norm_add_le _ _).trans ((add_le_add (norm_sub_le _ _) le_rfl).trans ?_)
-        rw [tagged_sub]
-        linarith
-      have j5 : ‖reorder (y (n k)) p - reorder (y (n k)) q‖ ^ 2 ≤
-          n k * (ε ^ 2 / 8) + K * ‖reorder (B (n k)) p - reorder (B (n k)) q‖ ^ 2 := by
-        rw [← sum_dot, ← sum_dot]
-        exact k3 p q
-      have j6 : ‖reorder (y (n k)) p - reorder (y (n k)) q‖ ≤ ε / 2 * √(n k) := by
-        refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 (j5.trans ?_)
-        have j7 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) j3 2) hK
-        have j8 : √(n k : ℝ) ^ 2 = n k := Real.sq_sqrt (Nat.cast_nonneg _)
-        rw [mul_pow, j8] at j7
-        rw [mul_pow, j8]
-        have j9 := mul_le_mul_of_nonneg_right d3 (Nat.cast_nonneg (α := ℝ) (n k))
-        linarith
-      have j7 := (hTy k U M).trans_le k2
-      have j8 := (hTy k U M').trans_le k2
-      have j9 : T k U M - T k U M' = (reorder (y (n k)) p - reorder (y (n k)) q) -
-          (reorder (y (n k)) p - T k U M) + (reorder (y (n k)) q - T k U M') := by abel
-      have hU : ε * √(n k) ≤ ‖T k U M - T k U M'‖ := hU
-      rw [j9] at hU
-      have h7 := hU.trans ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl))
-      have h8 := mul_le_mul_of_nonneg_right d2 hq.le
-      have h9 := mul_pos hε hq
+    have j1 := k1 U M hM
+    have j2 := k1 U M' hM'
+    set p := σ (n k) (tagged M U) with hp
+    set q := σ (n k) (tagged M' U) with hq'
+    have j3 : ‖reorder (B (n k)) p - reorder (B (n k)) q‖ ≤ 17 * δ * √(n k) := by
+      have j4 : reorder (B (n k)) p - reorder (B (n k)) q =
+          (tagged M U - tagged M' U) - (tagged M U - reorder (B (n k)) p) +
+            (tagged M' U - reorder (B (n k)) q) := by abel
+      rw [j4]
+      refine (norm_add_le _ _).trans ((add_le_add (norm_sub_le _ _) le_rfl).trans ?_)
+      rw [tagged_sub]
+      have : 0 < δ * √(n k) := by positivity
       linarith
-    · rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-      exact (ENNReal.ofReal_le_ofReal (by linarith)).trans htθ.le
+    have j5 : ‖reorder (y (n k)) p - reorder (y (n k)) q‖ ^ 2 ≤
+        n k * (ε ^ 2 / 8) + K * ‖reorder (B (n k)) p - reorder (B (n k)) q‖ ^ 2 := by
+      rw [← sum_dot, ← sum_dot]
+      exact k3 p q
+    have j6 : ‖reorder (y (n k)) p - reorder (y (n k)) q‖ ≤ ε / 2 * √(n k) := by
+      refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 (j5.trans ?_)
+      have j7 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) j3 2) hK
+      have j8 : √(n k : ℝ) ^ 2 = n k := Real.sq_sqrt (Nat.cast_nonneg _)
+      rw [mul_pow, j8] at j7
+      rw [mul_pow, j8]
+      have j9 := mul_le_mul_of_nonneg_right d3 (Nat.cast_nonneg (α := ℝ) (n k))
+      linarith
+    have j7 := (hTy k U M).trans_le k2
+    have j8 := (hTy k U M').trans_le k2
+    have j9 : T k U M - T k U M' = (reorder (y (n k)) p - reorder (y (n k)) q) -
+        (reorder (y (n k)) p - T k U M) + (reorder (y (n k)) q - T k U M') := by abel
+    rw [j9]
+    refine lt_of_le_of_lt ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)) ?_
+    have h8 := mul_le_mul_of_nonneg_right d2 hq.le
+    have h9 := mul_pos hε hq
+    linarith
+
+/-- New uniform entries make an array with nearly the right row law typical with high probability,
+uniformly in the array. -/
+theorem fresh_typical {r : ℕ} {ν' : Measure (Fin r → ℝ)} [IsProbabilityMeasure ν']
+    (h1 : ∫⁻ x, ENNReal.ofReal (x ⬝ᵥ x) ∂ν' ≠ ∞) {δ : ℝ} (hδ : 0 < δ) {θ : ℝ≥0∞} (hθ : 0 < θ) :
+    ∃ ε > 0, ∀ᶠ m in atTop, ∀ M : Mat m r, W2 (rowLaw M) ν' < ENNReal.ofReal ε →
+      seeds m {U | ¬ Typical U ν' δ M} ≤ θ := by
+  have m1 : MemLp (fun x => x) 2 ν' := memLp_of_len measurable_id h1
+  obtain ⟨z, z1, -, -, -, -, z6⟩ := exists_guides (F := fun p => p.1) measurable_fst m1
+    (m1.comp_measurePreserving measurePreserving_fst) (show ∫ p : (Fin r → ℝ) × I,
+      (p.1 - p.1) ⬝ᵥ (p.1 - p.1) ∂(ν'.prod volume) < 1 by simp)
+  obtain ⟨t, -, ht0, htθ⟩ := ENNReal.lt_iff_exists_real_btwn.1 hθ
+  have ht : 0 < t := ENNReal.ofReal_pos.1 ht0
+  have hd : 0 < min t (δ / 3) := lt_min ht (by positivity)
+  refine ⟨_, hd, ?_⟩
+  filter_upwards [z1 _ hd, z6 _ hd, eventually_gt_atTop 0] with m k1 k3 hm M hM
+  refine le_trans (measure_mono fun U hU => ?_) ((fresh_law hm hd k1 hM k3).trans
+    ((ENNReal.ofReal_le_ofReal (min_le_left _ _)).trans htθ.le))
+  by_contra hno
+  have h3 := min_le_right t (δ / 3)
+  exact hU ⟨hM.trans_le (ENNReal.ofReal_le_ofReal (by linarith)),
+    (not_le.1 hno).trans_le (ENNReal.ofReal_le_ofReal (by linarith))⟩
 
 end Band

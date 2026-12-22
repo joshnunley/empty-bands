@@ -124,20 +124,14 @@ theorem Winf_rows_iff (hn : 0 < n) {A B : Mat n r} {c : ℝ} (hc : 0 ≤ c) :
 
 end lists
 
-/-- **Theorem 3, upper bound.** For lists `Y` with laws tending to `ν` and every tolerance above
-the least distance `W∞` between `ν` and the region, some procedures of width `w = o(n)` with
-`log* (n / w) + C` rounds bring all rows within the tolerance of the list. -/
-theorem lists_fit {r : ℕ} (hr : 0 < r) {u : ℝ} (hu : 0 < u) {n d w : ℕ → ℕ}
-    (h : Growing n d u) (hrd : ∀ k, r ≤ d k) (hrw : ∀ k, r ≤ w k)
-    (hw : Tendsto (fun k => (w k / n k : ℝ)) atTop (𝓝 0)) {ν : Measure (Fin r → ℝ)}
-    [IsProbabilityMeasure ν] {Y : ∀ k, Mat (n k) r}
+/-- Lists within a smaller tolerance of the given ones, whose laws tend to a law of the region. -/
+theorem near_lists {r : ℕ} {u : ℝ} (hu : 0 < u) {n d : ℕ → ℕ} (h : Growing n d u)
+    {ν : Measure (Fin r → ℝ)} [IsProbabilityMeasure ν] {Y : ∀ k, Mat (n k) r}
     (hY : Tendsto (fun k => W2 (rowLaw (Y k)) ν) atTop (𝓝 0)) {c : ℝ}
     (hc : ⨅ μ ∈ region r u, Winf μ ν < ENNReal.ofReal c) :
-    ∃ (C : ℕ) (P : ∀ k, Procedure Unit (n k) (d k) (w k) r),
-      Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ¬ Winf (rowLaw (X *
-        (P k).output (logStar (n k / w k) + C) () X)) (rowLaw (Y k)) ≤ ENNReal.ofReal c})
-        atTop (𝓝 0) := by
-  have hr' : (0 : ℝ) < r := by exact_mod_cast hr
+    ∃ c' < c, ∃ μ ∈ region r u, ∃ Z : ∀ k, Mat (n k) r,
+      (∀ k i, √((Z k i - Y k i) ⬝ᵥ (Z k i - Y k i)) ≤ c') ∧
+      Tendsto (fun k => W2 (rowLaw (Z k)) μ) atTop (𝓝 0) := by
   obtain ⟨c', hc'0, hc1, hc2⟩ := ENNReal.lt_iff_exists_real_btwn.1 hc
   have hc0 : 0 < c := ENNReal.ofReal_pos.1 (bot_le.trans_lt hc2)
   have hcc : c' < c := (ENNReal.ofReal_lt_ofReal_iff hc0).1 hc2
@@ -162,29 +156,31 @@ theorem lists_fit {r : ℕ} (hr : 0 < r) {u : ℝ} (hu : 0 < u) {n d w : ℕ →
   have hn : Tendsto n atTop atTop := tendsto_natCast_atTop_iff.1 (growing_points h hu)
   obtain ⟨Z, hZ1, hZ2⟩ := exists_lists h3 m1 m2 h.pos hn (Y := Y) (by rwa [h2])
   rw [h1] at hZ2
-  obtain ⟨T, hT, hTp, hTc⟩ := exists_targets h.pos hZ2
-  have ha : 0 < (c - c') / √r := div_pos (by linarith) (Real.sqrt_pos.2 hr')
-  obtain ⟨C, P, hP⟩ := rows_rounds hr hu h hrd hrw hw hμ hT hTc ha one_pos
-  refine ⟨C, P, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hP
-    (fun _ => bot_le) fun k => measure_mono fun X hX => ?_⟩
-  rintro ⟨U, -, hU⟩
-  refine hX ?_
-  set A := X * (P k).output (logStar (n k / w k) + C) () X with hA
-  obtain ⟨σ, hσ⟩ := hTp k U
+  exact ⟨c', hcc, μ, hμ, Z, hZ1, hZ2⟩
+
+/-- Entries within `(c - c') / √r` of a rearrangement of `Z`, whose rows are within `c'` of those of
+`Y`. -/
+lemma Winf_entries {n r : ℕ} {A G Z Y : Mat n r} {c c' : ℝ} (hcc : c' < c)
+    (hZ : ∀ i, √((Z i - Y i) ⬝ᵥ (Z i - Y i)) ≤ c') (σ : Equiv.Perm (Fin n))
+    (hσ : ∀ i, G i = Z (σ i)) (hA : ∀ i j, |A i j - G i j| ≤ (c - c') / √r) :
+    Winf (rowLaw A) (rowLaw Y) ≤ ENNReal.ofReal c := by
   refine Winf_rows σ fun i => ?_
-  have e1 : A i - Y k (σ i) = (A i - T k U i) + (Z k (σ i) - Y k (σ i)) := by rw [hσ i]; abel
+  have e1 : A i - Y (σ i) = (A i - G i) + (Z (σ i) - Y (σ i)) := by rw [hσ i]; abel
   rw [e1]
   refine (len_add_le _ _).trans ?_
-  have e2 : √((A i - T k U i) ⬝ᵥ (A i - T k U i)) ≤ c - c' := by
+  have e2 : √((A i - G i) ⬝ᵥ (A i - G i)) ≤ c - c' := by
     refine Real.sqrt_le_iff.2 ⟨by linarith, ?_⟩
-    calc (A i - T k U i) ⬝ᵥ (A i - T k U i) ≤ ∑ _j : Fin r, ((c - c') / √r) ^ 2 := by
+    rcases Nat.eq_zero_or_pos r with rfl | hr
+    · simp [dotProduct, sq_nonneg]
+    have hr' : (0 : ℝ) < r := by exact_mod_cast hr
+    calc (A i - G i) ⬝ᵥ (A i - G i) ≤ ∑ _j : Fin r, ((c - c') / √r) ^ 2 := by
           refine Finset.sum_le_sum fun j _ => ?_
           rw [Pi.sub_apply, ← sq, ← sq_abs]
-          exact pow_le_pow_left₀ (abs_nonneg _) (hU i j) 2
+          exact pow_le_pow_left₀ (abs_nonneg _) (hA i j) 2
       _ = (c - c') ^ 2 := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, div_pow,
             Real.sq_sqrt hr'.le]
           field_simp
-  linarith [hZ1 k (σ i)]
+  linarith [hZ (σ i)]
 
 end Band

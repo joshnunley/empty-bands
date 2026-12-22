@@ -10,11 +10,12 @@ Verification companion to Joshua Nunley's paper. A hyperplane through the origin
 |---|---|---|
 | Theorem 1, equation (3), unrestricted search | `search_lower`, `search_upper`, `search_capacity` | Proved for any number that is the capacity. That the capacity exists is an input from the projection pursuit paper. |
 | Theorem 1, equation (4), matrix products | `product_capacity`, `small_margin` | Proved for procedures that use matrix products with a total of $o(d)$ columns. |
-| Theorem 1, equation (4), stable procedures | `stable_capacity`, `stable_fail`, `stable_succeed` | Proved from the two facts about stable procedures that the paper takes from the projection-access paper. The hypothesis `StableRegion` states them. |
+| Theorem 1, equation (4), stable procedures | `stable_capacity`, `stable_fail` | Success below the capacity is proved. Failure above it is proved from the theorem of the projection-access paper that confines the row laws of stable procedures. The hypothesis `StableConfined` states it. |
+| Theorem 1, one procedure for both restrictions | `both_restrictions` | Proved, by procedures without a seed. |
 | Theorem 1, equation (4), scalar queries | `confined_fail`, `product_capacity` | Success below the capacity is proved, by matrix products. Failure above it follows from the confinement theorem of the projection-access paper, which is a hypothesis of `confined_fail`. |
-| Theorem 2, number of rounds | `rounds_suffice`, `rounds_fail` | Proved for the band, with rounds of width $w=o(n)$. The noise stability of the procedures is not proved. |
-| Theorem 3, matrix products | `lists_fit`, `lists_fail`, `lists_rounds`, `exists_nearest` | Proved, with $\log^*(n/w)+O(1)$ rounds and the converse. The noise stability of these procedures is not proved. |
-| Theorem 3, stable procedures | `stable_lists_fit`, `stable_lists_fail` | Both bounds are proved from the two facts in `StableRegion`. |
+| Theorem 2, number of rounds | `rounds_suffice`, `rounds_fail` | Proved for the band, with rounds of width $w=o(n)$. The procedures are proved to be noise-stable. |
+| Theorem 3, upper bound | `lists_fit`, `lists_both` | Proved. One procedure without a seed is noise-stable, uses $o(d)$ columns, and can use $\log^*(n/w)+O(1)$ rounds. |
+| Theorem 3, lower bounds | `lists_fail`, `lists_rounds`, `stable_lists_fail`, `exists_nearest` | Proved for matrix products, with the number of rounds for bounded lists. Proved for stable procedures from `StableConfined`. |
 | Theorem 3, unrestricted search | `search_fit`, `search_apart` | Proved from two facts of the projection pursuit paper that the statements display as hypotheses. |
 | Lemma 4, correction on the frame | `row_correction`, `stable_correction` | Proved, including noise stability. |
 | Proposition 5, price formula | `price_formula` | Proved for the restricted model. |
@@ -38,4 +39,4 @@ The verifier compiles the projection-access modules and the modules of this pape
 
 No external calculation supplies a premise of a Lean theorem. Proposition 6 encloses the constant $\mathfrak m$ by a finite calculation, and Lean proves the enclosure. Neither the paper nor this tree carries out that calculation. The files in [records](records) are outputs from proof checking.
 
-Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics, Lean proofs, verification programs and documentation.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics, Lean proofs, verification programs and documentation. Claude (Anthropic) formalized the results in Lean (87 of 93 modules), working from the written proofs by Codex, which also wrote the remaining modules.

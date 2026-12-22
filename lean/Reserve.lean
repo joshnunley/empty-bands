@@ -1,10 +1,11 @@
 import LearnChain
+import Move
 
 /-! A starting procedure on some columns, followed by corrections on reserved columns. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Matrix Real
-open scoped ENNReal
+open scoped ENNReal Matrix.Norms.Frobenius
 namespace Band
 open Access Access.Exposure
 
@@ -120,7 +121,8 @@ theorem one_phase (hFl : Learn r m F) (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 
       (∀ c ∈ S, (c : ℕ) < d₀ + D) ∧
       (∀ X, Frame (G X).1 ∧ (G X).2.1 = X * (G X).1 ∧ ∀ c, c ∉ S → ∀ k, (G X).1 c k = 0) ∧
       gmat (Fin n) (Fin d) {X | ¬ Begun (t₀ + τ) (err (k + J) 0) M good (G X)} ≤
-        2 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M good (F X)} + loss n r D k J τ L := by
+        2 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M good (F X)} + loss n r D k J τ L ∧
+      G = phase (seed h F) hd d₀ D k t₀ τ L J := by
   set F' : Mat n d → State n d r := seed h F with hFdef
   have hF' := learn_seed (w := w) h hFl hrw
   have hJ' : ∀ j < J, r ≤ halves D j := fun j hj => (slot_ge hr hJ hj).1
@@ -131,7 +133,7 @@ theorem one_phase (hFl : Learn r m F) (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1 
   refine ⟨phase F' hd d₀ D k t₀ τ L J, used (firsts d d₀) (fun j => locate hd d₀ D r j) J,
     (learn_chain hrw hF' _ _ _ J).map measurable_fst, chain_dep (seed_dep h) J,
     used_lt hd hr hD hJ' hS le_rfl, fun X => chain_frame hdis hs1 (seed_frame h hFr X).1
-      (seed_frame h hFr X).2 (seed_off h X) le_rfl, ?_⟩
+      (seed_frame h hFr X).2 (seed_off h X) le_rfl, ?_, rfl⟩
   have h1 := phase_prob (F := F') hF'.measurable (seed_dep h) hd hr hS hD hJ (k := k) ht₀ hτ hτ1
     hL hM hLn hB1 hB2 hB3 hTo
   have he : err (k + J) 0 = err k J := by simp [err]
@@ -169,8 +171,9 @@ theorem two_phases (hFl : Learn r m F) (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1
       (∀ X, Frame (G X).1 ∧ (G X).2.1 = X * (G X).1) ∧
       gmat (Fin n) (Fin d) {X | ¬ Begun (t₀ + τ + τ) (err (k + J) J') M good (G X)} ≤
         4 * gmat (Fin n) (Fin d₀) {X | ¬ Begun t₀ (err k 0) M good (F X)} +
-          2 * loss n r D k J τ L + loss n r w (k + J) J' τ L' := by
-  obtain ⟨F', S, hF, hdep, hS, hfr, hp⟩ := one_phase h (good := good) hFl hFr hd hr hrw
+          2 * loss n r D k J τ L + loss n r w (k + J) J' τ L' ∧
+      ∀ X, ‖(G X).1 - (phase (seed h F) hd d₀ D k t₀ τ L J X).1‖ ≤ 4 * √r * (√L' / B') := by
+  obtain ⟨F', S, hF, hdep, hS, hfr, hp, hphase⟩ := one_phase h (good := good) hFl hFr hd hr hrw
     (by omega) hJ ht₀ hτ (by linarith) hL hM hLn hB1 hB2 hB3 hTo
   have hhalf : ∀ j < J', r ≤ halves w j := fun j hj => (slot_ge hr hJ' hj).1
   have hdis := locate_new hd (o := d₀ + D) (D := w) hr hD hhalf hS
@@ -191,7 +194,7 @@ theorem two_phases (hFl : Learn r m F) (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1
     exact ⟨⟨halves w j + (q * (slot w r j + 1) + l), by omega⟩, Fin.ext (by
       rw [h1]; simp only [c]; omega)⟩
   refine ⟨phase F' hd (d₀ + D) w (k + J) (t₀ + τ) τ L' J', learn_redo le_rfl hF _ _ _ c hc hin,
-    fun X => ?_, ?_⟩
+    fun X => ?_, ?_, fun X => ?_⟩
   · obtain ⟨f1, f2, f3⟩ := hfr X
     have := chain_frame (θ := fun j => level (t₀ + τ) τ j + rise τ j / 2) hdis hs1 f1 f2 f3 le_rfl
     exact ⟨this.1, this.2.1⟩
@@ -212,6 +215,14 @@ theorem two_phases (hFl : Learn r m F) (hFr : ∀ X, Frame (F X).1 ∧ (F X).2.1
     · have h4 : (4 : ℝ≥0∞) = 2 + 2 := by norm_num
       rw [h4, add_mul, two_mul (loss n r D k J τ L)]
       abel
+  · obtain ⟨f1, f2, f3⟩ := hfr X
+    have h1 := phase_move (J := J') hd hr hS hD hJ' hτ hL' hM hB1' hB2' hB3' hTo' f1 f2 f3 (j := 0)
+      (i := J') (t₀ := t₀ + τ) (by omega)
+    rw [zero_add] at h1
+    rw [← hphase]
+    refine h1.trans (mul_le_of_le_one_right (by positivity) ?_)
+    have : (0 : ℝ) < (1 / 2) ^ J' := by positivity
+    rw [pow_zero]; linarith
 
 end run
 

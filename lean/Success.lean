@@ -139,7 +139,7 @@ lemma Proportional.growing {n d : ℕ → ℕ} {α : ℝ} (hα : 0 < α) (hp : �
   rw [← one_div] at h1
   exact h1.congr fun k => by rw [inv_div]
 
-lemma measurable_clears {n d : ℕ} (a : ℝ) (m : ℕ) (P : Procedure Unit n d 1 1) :
+lemma measurable_clears {n d w : ℕ} (a : ℝ) (m : ℕ) (P : Procedure Unit n d w 1) :
     MeasurableSet {X : Mat n d | Clears a (X * P.output m () X)} := by
   have h : Measurable fun X : Mat n d => X * P.output m () X :=
     measurable_mmul measurable_id (P.measurable_output m measurable_const measurable_id)

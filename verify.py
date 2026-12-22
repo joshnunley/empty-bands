@@ -22,7 +22,7 @@ BINARY = {"mathlib", "Qq", "aesop", "batteries", "plausible", "proofwidgets",
 SOURCE = "ProjectionAccess"
 TRUST = {"propext", "Classical.choice", "Quot.sound"}
 LOGS = ["Statements", "Routes", "Inspect", "Kernel"]
-ROUTES = 24
+ROUTES = 27
 
 
 def need(test, reason):
@@ -215,7 +215,8 @@ def negative_build(out, env):
             ("Geometry", "s^2+t^2 = 1", "s^2+t^2 = 2"),
             ("Success", "↔ peak (1 / a ^ 2) ≤ u ^ 2", "↔ peak (1 / a ^ 2) < u ^ 2"),
             ("SmallMargin", "(𝓝 (2 / limitMass)) :=", "(𝓝 (1 / limitMass)) :="),
-            ("BandRounds", "(hcap : α < 1 / peak (1 / a ^ 2))", "(hcap : 1 / peak (1 / a ^ 2) < α)"),
+            ("BandRounds", "(hcap : α < 1 / peak (1 / a ^ 2))\n    {n d w",
+             "(hcap : 1 / peak (1 / a ^ 2) < α)\n    {n d w"),
             ("Bounded", "(hc : ⨅ μ ∈ region r u, Winf μ ν < ENNReal.ofReal c)",
              "(hc : ENNReal.ofReal c < ⨅ μ ∈ region r u, Winf μ ν)")]:
         orig = (LEAN/(mod+".lean")).read_text()

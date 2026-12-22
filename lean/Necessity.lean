@@ -22,9 +22,6 @@ lemma inside_nonneg (a x : ℝ) : 0 ≤ inside a x := sq_nonneg _
 
 lemma inside_cont (a : ℝ) : Continuous (inside a) := by unfold inside; fun_prop
 
-lemma inside_le_sq {a : ℝ} (ha : 0 ≤ a) (x : ℝ) : inside a x ≤ a ^ 2 :=
-  pow_le_pow_left₀ (le_max_right _ _) (max_le (by linarith [abs_nonneg x]) ha) 2
-
 /-- A law near one outside the band is mostly outside. -/
 lemma inside_small {a ε : ℝ} (hε : 0 < ε) {ν ν' : Measure (Fin 1 → ℝ)}
     (h : ∀ᵐ x ∂ν, a ≤ |x 0|) (hW : W2 ν ν' < ENNReal.ofReal ε) :

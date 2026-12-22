@@ -65,27 +65,52 @@ Band.rounds_fail reaches 415 project constants including itself
     NO ROUTE to Band.answer_le
     NO ROUTE to Band.row_correction
     NO ROUTE to Band.attained
-Band.rows_rounds reaches 1390 project constants including itself
-    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.phase_prob
-    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.chain_frame
-    Band.rows_rounds -> Band.one_size -> Band.fit_short -> Band.one_phase -> Band.learn_chain
-    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.learn_redo
-    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.Learn.procedure
-    Band.rows_rounds -> Band.one_size -> Band.loss_small -> Band.loss_le
-    Band.rows_rounds -> Band.start_any -> Band.settle
-    Band.rows_rounds -> Band.start_any -> Access.products_attained
+Band.rounds_calm reaches 605 project constants including itself
+    Band.rounds_calm -> Band.one_each -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.phase_prob
+    Band.rounds_calm -> Band.Stages.late -> Band.phase_move -> Band.chain_frame
+    Band.rounds_calm -> Band.one_each -> Band.one_size -> Band.fit_short -> Band.one_phase -> Band.learn_chain
+    Band.rounds_calm -> Band.one_each -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.learn_redo
+    Band.rounds_calm -> Band.one_each -> Band.one_size -> Band.fit_rounds -> Band.Learn.procedure
+    Band.rounds_calm -> Band.one_each -> Band.one_size -> Band.loss_small -> Band.loss_le
+    Band.rounds_calm -> Band.Stages.late -> Band.Stages.calm
+    Band.rounds_calm -> Band.Stages.late -> Band.phase_move
     NO ROUTE to Band.row_correction
     NO ROUTE to Band.attained
-Band.rounds_suffice reaches 1885 project constants including itself
-    Band.rounds_suffice -> Band.rows_rounds
+Band.products_calm reaches 1032 project constants including itself
+    Band.products_calm -> Band.plan_calm -> Band.plan_run
+    Band.products_calm -> Band.plan_calm -> Band.plan_run -> Band.firm_uniform
+    Band.products_calm -> Access.plan_exists
+    NO ROUTE to Band.next_calm
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Access.products_attained
+Band.starts_aims reaches 1324 project constants including itself
+    Band.starts_aims -> Band.products_calm
+    Band.starts_aims -> Band.correct_steady
+    Band.starts_aims -> Band.correction_ready -> Band.patch_all
+    Band.starts_aims -> Band.fixed_typical
+    NO ROUTE to Band.next_calm
+    NO ROUTE to Band.attained
+Band.rounds_suffice reaches 2230 project constants including itself
+    Band.rounds_suffice -> Band.rounds_calm
+    Band.rounds_suffice -> Band.starts_band -> Band.starts_aims
+    Band.rounds_suffice -> Band.starts_band -> Band.starts_aims -> Band.products_calm
+    Band.rounds_suffice -> Band.starts_band -> Band.evades_even -> Band.few_hits
     Band.rounds_suffice -> Band.strict_law -> Band.attained
     NO ROUTE to Band.row_correction
     NO ROUTE to Band.rounds_fail
-Band.lists_fit reaches 1428 project constants including itself
-    Band.lists_fit -> Band.rows_rounds
-    Band.lists_fit -> Band.exists_lists
-    Band.lists_fit -> Band.exists_lists -> Band.exists_perm -> Band.perm_cost
-    Band.lists_fit -> Band.exists_lists -> Access.empirical_ae
+Band.both_restrictions reaches 2233 project constants including itself
+    Band.both_restrictions -> Band.rounds_suffice
+    Band.both_restrictions -> Band.rounds_suffice -> Band.stable_of_steady
+    NO ROUTE to Band.product_capacity
+    NO ROUTE to Band.row_correction
+Band.lists_fit reaches 1746 project constants including itself
+    Band.lists_fit -> Band.rounds_calm
+    Band.lists_fit -> Band.starts_lists -> Band.starts_aims
+    Band.lists_fit -> Band.starts_lists -> Band.partner_fixed
+    Band.lists_fit -> Band.starts_lists -> Band.partner_fixed -> Band.exists_guides
+    Band.lists_fit -> Band.near_lists -> Band.exists_lists
+    Band.lists_fit -> Band.near_lists -> Band.exists_lists -> Band.exists_perm -> Band.perm_cost
+    Band.lists_fit -> Band.near_lists -> Band.exists_lists -> Access.empirical_ae
     NO ROUTE to Band.row_correction
     NO ROUTE to Band.attained
 Band.lists_fail reaches 741 project constants including itself
@@ -116,24 +141,16 @@ Band.stable_correction reaches 225 project constants including itself
     Band.stable_correction -> Band.correction_ready -> Band.tame_event
     NO ROUTE to Band.attained
     NO ROUTE to Access.products_attained
-Band.stable_capacity reaches 939 project constants including itself
-    Band.stable_capacity -> Band.stable_succeed -> Band.stable_rows -> Band.stable_correction
-    Band.stable_capacity -> Band.stable_succeed -> Band.larger_band -> Band.attained
+Band.stable_capacity reaches 2297 project constants including itself
+    Band.stable_capacity -> Band.both_restrictions
     Band.stable_capacity -> Band.stable_fail -> Band.confined_fail
-    Band.stable_capacity -> Band.stable_succeed -> Band.evades_steady -> Band.few_hits
-    Band.stable_capacity -> Band.stable_succeed -> Band.rows_steady
-    NO ROUTE to Access.products_attained
     NO ROUTE to Access.products_confined
-Band.stable_lists_fit reaches 459 project constants including itself
-    Band.stable_lists_fit -> Band.stable_rows -> Band.stable_correction
-    Band.stable_lists_fit -> Band.partner_targets
-    Band.stable_lists_fit -> Band.partner_targets -> Band.exists_guides
-    Band.stable_lists_fit -> Band.exists_lists
-    Band.stable_lists_fit -> Band.targets_steady -> Band.rows_steady
-    NO ROUTE to Access.products_attained
+Band.region_stable reaches 1057 project constants including itself
+    Band.region_stable -> Band.products_calm
+    Band.region_stable -> Band.stable_of_steady
     NO ROUTE to Access.products_confined
-    NO ROUTE to Band.lists_fit
-Band.stable_lists_fail reaches 112 project constants including itself
+    NO ROUTE to Band.next_calm
+Band.stable_lists_fail reaches 111 project constants including itself
     Band.stable_lists_fail -> Band.confined_lists
     Band.stable_lists_fail -> Band.confined_lists -> Band.lists_apart -> Band.limit_matched -> Band.limit_coupling
     NO ROUTE to Band.row_correction

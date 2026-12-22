@@ -60,9 +60,15 @@ import Dims
 import RowRounds
 import Success
 import BandRounds
+import Permute
+import Lists
+import Bounded
+import Compact
 import Horizon
 import GridBound
+import ListFail
 import SmallMargin
+import Wide
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
 projection-access modules and Mathlib, and list the axioms that are reached. -/
@@ -131,9 +137,15 @@ def wanted : List Name := [
   `RowRounds,
   `Success,
   `BandRounds,
+  `Permute,
+  `Lists,
+  `Bounded,
+  `Compact,
   `Horizon,
   `GridBound,
-  `SmallMargin]
+  `ListFail,
+  `SmallMargin,
+  `Wide]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
 

@@ -80,6 +80,35 @@ lemma energy_small {ν : Measure (Fin r → ℝ)} (hν : ∫⁻ x, ENNReal.ofRea
 
 end rows
 
+/-- A bound that holds for all sizes with the right ratio gives probability tending to zero. -/
+lemma vanish_of_exp {u κ : ℝ} (hu : 0 < u) (hκ : 0 < κ) {n d : ℕ → ℕ} (h : Growing n d u)
+    {B : ∀ n d : ℕ, Set (Mat n d)}
+    (hB : ∀ n d : ℕ, 0 < n → u ^ 2 / 2 * n ≤ d → d ≤ 2 * u ^ 2 * n →
+      gmat (Fin n) (Fin d) (B n d) ≤ ENNReal.ofReal (2 * Real.exp (-(κ * n)))) :
+    Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) (B (n k) (d k))) atTop (𝓝 0) := by
+  have hratio : Tendsto (fun k => (d k / n k : ℝ)) atTop (𝓝 (u ^ 2)) := by
+    refine (h.ratio.pow 2).congr fun k => Real.sq_sqrt (by positivity)
+  have hdim : ∀ᶠ k in atTop, u ^ 2 / 2 * n k ≤ d k ∧ (d k : ℝ) ≤ 2 * u ^ 2 * n k := by
+    have hu2 : 0 < u ^ 2 := by positivity
+    filter_upwards [hratio.eventually (le_mem_nhds (show u ^ 2 / 2 < u ^ 2 by linarith)),
+      hratio.eventually (ge_mem_nhds (show u ^ 2 < 2 * u ^ 2 by linarith))] with k h1 h2
+    have hn : (0 : ℝ) < n k := by exact_mod_cast h.pos k
+    exact ⟨(le_div_iff₀ hn).1 h1, (div_le_iff₀ hn).1 h2⟩
+  have hnlarge : Tendsto (fun k => (n k : ℝ)) atTop atTop := by
+    have hdl : Tendsto (fun k => (d k : ℝ) / (2 * u ^ 2)) atTop atTop :=
+      (tendsto_natCast_atTop_atTop.comp h.large).atTop_div_const (by positivity)
+    refine tendsto_atTop_mono' _ ?_ hdl
+    filter_upwards [hdim] with k hk
+    rw [div_le_iff₀ (by positivity)]; linarith [hk.2]
+  have hsmall : Tendsto (fun k => ENNReal.ofReal (2 * Real.exp (-(κ * n k)))) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun k => 2 * Real.exp (-(κ * n k))) atTop (𝓝 (2 * 0)) :=
+      ((Real.tendsto_exp_neg_atTop_nhds_zero.comp (hnlarge.const_mul_atTop hκ))).const_mul 2
+    simpa using ENNReal.tendsto_ofReal h1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsmall
+    (Eventually.of_forall fun _ => bot_le) ?_
+  filter_upwards [hdim] with k hk
+  exact hB (n k) (d k) (h.pos k) hk.1 hk.2
+
 /-- **Fitting every row.** Let `T` choose targets that are close in mean square to any array with
 row law near `ν`. If `ν` is in the region, procedures with `O(log n)` products of width `r` return
 rows within `2 a` of their targets, with probability tending to one. -/
@@ -114,30 +143,9 @@ theorem rows_attained {r : ℕ} {u : ℝ} (hu : 0 < u) {n d : ℕ → ℕ} (h : 
           (Real.log (n k) + 1) := by linarith [hlog k, h1.le]
       _ = _ := by ring
   · -- the correction works on most matrices
-    have hratio : Tendsto (fun k => (d k / n k : ℝ)) atTop (𝓝 (u ^ 2)) := by
-      refine (h.ratio.pow 2).congr fun k => Real.sq_sqrt (by positivity)
-    have hdim : ∀ᶠ k in atTop, u ^ 2 / 2 * n k ≤ d k ∧ (d k : ℝ) ≤ 2 * u ^ 2 * n k := by
-      have hu2 : 0 < u ^ 2 := by positivity
-      filter_upwards [hratio.eventually (le_mem_nhds (show u ^ 2 / 2 < u ^ 2 by linarith)),
-        hratio.eventually (ge_mem_nhds (show u ^ 2 < 2 * u ^ 2 by linarith))] with k h1 h2
-      have hn : (0 : ℝ) < n k := by exact_mod_cast h.pos k
-      exact ⟨(le_div_iff₀ hn).1 h1, (div_le_iff₀ hn).1 h2⟩
-    have hnlarge : Tendsto (fun k => (n k : ℝ)) atTop atTop := by
-      have hdl : Tendsto (fun k => (d k : ℝ) / (2 * u ^ 2)) atTop atTop :=
-        (tendsto_natCast_atTop_atTop.comp h.large).atTop_div_const (by positivity)
-      refine tendsto_atTop_mono' _ ?_ hdl
-      filter_upwards [hdim] with k hk
-      rw [div_le_iff₀ (by positivity)]; linarith [hk.2]
-    have hsmall : Tendsto (fun k => ENNReal.ofReal (2 * Real.exp (-(κ * n k)))) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun k => 2 * Real.exp (-(κ * n k))) atTop (𝓝 (2 * 0)) :=
-        ((Real.tendsto_exp_neg_atTop_nhds_zero.comp (hnlarge.const_mul_atTop hκ))).const_mul 2
-      simpa using ENNReal.tendsto_ofReal h1
     have hbad : Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
-        {X | ¬ ∀ r, Corrects X r a η c₀ δ γ C K}) atTop (𝓝 0) := by
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsmall
-        (Eventually.of_forall fun _ => bot_le) ?_
-      filter_upwards [hdim] with k hk
-      exact hprob (n k) (d k) (h.pos k) hk.1 hk.2
+        {X | ¬ ∀ r, Corrects X r a η c₀ δ γ C K}) atTop (𝓝 0) :=
+      vanish_of_exp hu hκ h (B := fun n d => {X | ¬ ∀ r, Corrects X r a η c₀ δ γ C K}) hprob
     have hsum := hP.add hbad
     rw [add_zero] at hsum
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum

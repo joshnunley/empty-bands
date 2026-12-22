@@ -492,6 +492,25 @@ fun {J} S D m q p => (fun l x => Band.lump m q (↑l) p, fun l x => Band.mark S 
 def Band.Clears : {n : ℕ} → ℝ → Matrix (Fin n) (Fin 1) ℝ → Prop :=
 fun {n} a Y => ∀ (i : Fin n), a ≤ |Y i 0|
 'Band.Clears' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Confined.{u_1} : {r : ℕ} →
+  {n : ℕ → ℕ} →
+    {Ω : ℕ → Type u_1} →
+      [inst : (k : ℕ) → MeasurableSpace (Ω k)] →
+        ((k : ℕ) → MeasureTheory.Measure (Ω k)) → ((k : ℕ) → Ω k → Matrix (Fin (n k)) (Fin r) ℝ) → ℝ → Prop :=
+fun {r} {n} {Ω} [(k : ℕ) → MeasurableSpace (Ω k)] μ A u =>
+  ∀ ε > 0,
+    Filter.Tendsto (fun k => (μ k) {x | ENNReal.ofReal ε ≤ Access.distW2 (Access.rowLaw (A k x)) (Access.region r u)})
+      Filter.atTop (nhds 0)
+'Band.Confined' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.confined_fail : ∀ {a u : ℝ},
+  0 < a →
+    u ^ 2 < Band.peak (1 / a ^ 2) →
+      ∀ {n : ℕ → ℕ},
+        (∀ (k : ℕ), 0 < n k) →
+          ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)}
+            {A : (k : ℕ) → Ω k → Matrix (Fin (n k)) (Fin 1) ℝ},
+            Band.Confined μ A u → Filter.Tendsto (fun k => (μ k) {x | Band.Clears a (A k x)}) Filter.atTop (nhds 0)
+'Band.confined_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.products_fail : ∀ {a u : ℝ},
   0 < a →
     u ^ 2 < Band.peak (1 / a ^ 2) →
@@ -1923,6 +1942,127 @@ fun a c =>
                           {X | Band.Clears a (X * (P k).output (Band.logStar (↑(n k) / ↑(w k)) + C) () X)})
                       Filter.atTop (nhds 1)
 'Band.rounds_suffice' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.times.{u_1} : {E : Type u_1} → [DecidableEq E] → {n : ℕ} → (Fin n → E) → Fin n → ℝ :=
+fun {E} [DecidableEq E] {n} B i => ↑{j | B j = B i}.card
+'Band.times' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.spread : {n r : ℕ} →
+  [DecidableEq (Fin r → ℝ)] →
+    MeasureTheory.Measure ((Fin r → ℝ) × (Fin r → ℝ)) → Band.Mat n r → Band.Mat n r → Matrix (Fin n) (Fin n) ℝ :=
+fun {n r} [DecidableEq (Fin r → ℝ)] γ A B i j =>
+  ↑n * (γ.real {(A i, B j)} / Band.times (fun j => B j) j) / Band.times (fun i => A i) i
+'Band.spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.perm_cost : ∀ {n r : ℕ},
+  0 < n →
+    ∀ (A B : Band.Mat n r) [inst : DecidableEq (Fin r → ℝ)] {γ : MeasureTheory.Measure ((Fin r → ℝ) × (Fin r → ℝ))},
+      MeasureTheory.Measure.map Prod.fst γ = Access.rowLaw A →
+        MeasureTheory.Measure.map Prod.snd γ = Access.rowLaw B →
+          ∀ (f : (Fin r → ℝ) × (Fin r → ℝ) → ℝ),
+            ∃ σ,
+              ∑ i, f (A i, B (σ i)) ≤
+                ↑n *
+                  ∑ p ∈ Finset.image (fun i => A i) Finset.univ ×ˢ Finset.image (fun j => B j) Finset.univ,
+                    γ.real {p} * f p
+'Band.perm_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.exists_perm : ∀ {n r : ℕ},
+  0 < n →
+    ∀ (A B : Band.Mat n r) {e : ℝ},
+      Access.W2 (Access.rowLaw A) (Access.rowLaw B) < ENNReal.ofReal e →
+        ∃ σ, ∑ i, (A i - B (σ i)) ⬝ᵥ (A i - B (σ i)) ≤ ↑n * e ^ 2
+'Band.exists_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.exists_lists : ∀ {r : ℕ} {π : MeasureTheory.Measure ((Fin r → ℝ) × (Fin r → ℝ))}
+  [MeasureTheory.IsProbabilityMeasure π] {c : ℝ},
+  (∀ᵐ (p : (Fin r → ℝ) × (Fin r → ℝ)) ∂π, √((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ≤ c) →
+    MeasureTheory.MemLp Prod.fst 2 π →
+      MeasureTheory.MemLp Prod.snd 2 π →
+        ∀ {n : ℕ → ℕ},
+          (∀ (k : ℕ), 0 < n k) →
+            Filter.Tendsto n Filter.atTop Filter.atTop →
+              ∀ {Y : (k : ℕ) → Band.Mat (n k) r},
+                Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) (MeasureTheory.Measure.map Prod.snd π))
+                    Filter.atTop (nhds 0) →
+                  ∃ Z,
+                    (∀ (k : ℕ) (i : Fin (n k)), √((Z k i - Y k i) ⬝ᵥ (Z k i - Y k i)) ≤ c) ∧
+                      Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Z k)) (MeasureTheory.Measure.map Prod.fst π))
+                        Filter.atTop (nhds 0)
+'Band.exists_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.exists_targets : ∀ {r : ℕ} {μ : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure μ]
+  {n : ℕ → ℕ},
+  (∀ (k : ℕ), 0 < n k) →
+    ∀ {Z : (k : ℕ) → Band.Mat (n k) r},
+      Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Z k)) μ) Filter.atTop (nhds 0) →
+        ∃ T,
+          (∀ (k : ℕ), Measurable (T k)) ∧
+            (∀ (k : ℕ) (U : Band.Mat (n k) r), ∃ σ, ∀ (i : Fin (n k)), T k U i = Z k (σ i)) ∧
+              ∀ δ > 0,
+                ∃ ε > 0,
+                  ∀ᶠ (k : ℕ) in Filter.atTop,
+                    ∀ (M : Band.Mat (n k) r),
+                      Access.W2 (Access.rowLaw M) μ < ENNReal.ofReal ε → ‖M - T k M‖ ≤ δ * √↑(n k)
+'Band.exists_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Winf : {r : ℕ} → MeasureTheory.Measure (Fin r → ℝ) → MeasureTheory.Measure (Fin r → ℝ) → ENNReal :=
+fun {r} μ ν =>
+  ⨅ γ ∈ {γ | MeasureTheory.Measure.map Prod.fst γ = μ ∧ MeasureTheory.Measure.map Prod.snd γ = ν},
+    essSup (fun p => Access.elen (p.1 - p.2)) γ
+'Band.Winf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Winf_rows_iff : ∀ {n r : ℕ},
+  0 < n →
+    ∀ {A B : Band.Mat n r} {c : ℝ},
+      0 ≤ c →
+        (Band.Winf (Access.rowLaw A) (Access.rowLaw B) ≤ ENNReal.ofReal c ↔
+          ∃ σ, ∀ (i : Fin n), √((A i - B (σ i)) ⬝ᵥ (A i - B (σ i))) ≤ c)
+'Band.Winf_rows_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.lists_fit : ∀ {r : ℕ},
+  0 < r →
+    ∀ {u : ℝ},
+      0 < u →
+        ∀ {n d w : ℕ → ℕ},
+          Access.Growing n d u →
+            (∀ (k : ℕ), r ≤ d k) →
+              (∀ (k : ℕ), r ≤ w k) →
+                Filter.Tendsto (fun k => ↑(w k) / ↑(n k)) Filter.atTop (nhds 0) →
+                  ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+                    {Y : (k : ℕ) → Band.Mat (n k) r},
+                    Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+                      ∀ {c : ℝ},
+                        ⨅ μ ∈ Access.region r u, Band.Winf μ ν < ENNReal.ofReal c →
+                          ∃ C P,
+                            Filter.Tendsto
+                              (fun k =>
+                                (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                  {X |
+                                    ¬Band.Winf
+                                          (Access.rowLaw (X * (P k).output (Band.logStar (↑(n k) / ↑(w k)) + C) () X))
+                                          (Access.rowLaw (Y k)) ≤
+                                        ENNReal.ofReal c})
+                              Filter.atTop (nhds 0)
+'Band.lists_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.root : {r : ℕ} → MeasureTheory.Measure (Fin r → ℝ) → ENNReal :=
+fun {r} μ => (∫⁻ (x : Fin r → ℝ), Access.elen x ^ 2 ∂μ) ^ (1 / 2)
+'Band.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.limit_coupling : ∀ {r : ℕ} {ν : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)},
+  ∫⁻ (x : Fin r → ℝ), ENNReal.ofReal (x ⬝ᵥ x) ∂↑ν ≠ ⊤ →
+    ∀ {γ : ℕ → MeasureTheory.ProbabilityMeasure ((Fin r → ℝ) × (Fin r → ℝ))} {c : ℝ},
+      (∀ (k : ℕ), Access.W2 (MeasureTheory.Measure.map Prod.snd ↑(γ k)) ↑ν < ENNReal.ofReal (1 / (↑k + 1))) →
+        (∀ (k : ℕ), ∀ᵐ (p : (Fin r → ℝ) × (Fin r → ℝ)) ∂↑(γ k), √((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ≤ c + 1 / (↑k + 1)) →
+          ∃ ρ,
+            Filter.Tendsto γ (↑(Filter.hyperfilter ℕ)) (nhds ρ) ∧
+              MeasureTheory.Measure.map Prod.snd ↑ρ = ↑ν ∧
+                (∀ᵐ (p : (Fin r → ℝ) × (Fin r → ℝ)) ∂↑ρ, √((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ≤ c) ∧
+                  ∀ δ > 0,
+                    ∀ᶠ (k : ℕ) in ↑(Filter.hyperfilter ℕ),
+                      Access.W2 (MeasureTheory.Measure.map Prod.fst ↑(γ k)) (MeasureTheory.Measure.map Prod.fst ↑ρ) ≤
+                        ENNReal.ofReal δ
+'Band.limit_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.limit_matched : ∀ {r : ℕ} {ν : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)} {u : ℝ},
+  ∫⁻ (x : Fin r → ℝ), ENNReal.ofReal (x ⬝ᵥ x) ∂↑ν ≠ ⊤ →
+    ∀ {γ : ℕ → MeasureTheory.ProbabilityMeasure ((Fin r → ℝ) × (Fin r → ℝ))} {c : ℝ},
+      (∀ (k : ℕ),
+          Access.distW2 (MeasureTheory.Measure.map Prod.fst ↑(γ k)) (Access.region r u) <
+            ENNReal.ofReal (1 / (↑k + 1))) →
+        (∀ (k : ℕ), Access.W2 (MeasureTheory.Measure.map Prod.snd ↑(γ k)) ↑ν < ENNReal.ofReal (1 / (↑k + 1))) →
+          (∀ (k : ℕ), ∀ᵐ (p : (Fin r → ℝ) × (Fin r → ℝ)) ∂↑(γ k), √((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ≤ c + 1 / (↑k + 1)) →
+            ∃ μ ∈ Access.region r u, Band.Winf μ ↑ν ≤ ENNReal.ofReal c
+'Band.limit_matched' depends on axioms: [propext, Classical.choice, Quot.sound]
 def Band.raise : ℝ → List (ℝ × ℝ) → List (ℝ × ℝ) :=
 fun a L => List.map (fun s => (s.1, s.2 + a)) L
 'Band.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1973,6 +2113,125 @@ fun S N u => sSup (Band.gridMasses S N u)
                         (1 + ε) * R * D * Band.gridMass S N (ζ / D) + 4 * H * (1 + ε⁻¹) * Band.upper (b ^ (-(1 / 4))) +
                           32 * (1 + T) / H ^ 2
 'Band.grid_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.exists_nearest : ∀ {r : ℕ} {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν] {u : ℝ},
+  ∫⁻ (x : Fin r → ℝ), ENNReal.ofReal (x ⬝ᵥ x) ∂ν ≠ ⊤ →
+    ⨅ μ ∈ Access.region r u, Band.Winf μ ν ≠ ⊤ →
+      ∃ μ ∈ Access.region r u, Band.Winf μ ν = ⨅ μ ∈ Access.region r u, Band.Winf μ ν
+'Band.exists_nearest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.lists_apart : ∀ {r : ℕ} {n : ℕ → ℕ},
+  (∀ (k : ℕ), 0 < n k) →
+    ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν] {u : ℝ}
+      {Y : (k : ℕ) → Band.Mat (n k) r},
+      Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+        ∀ {c : ℝ},
+          0 ≤ c →
+            ENNReal.ofReal c < ⨅ μ ∈ Access.region r u, Band.Winf μ ν →
+              ∃ ε > 0,
+                ∀ᶠ (k : ℕ) in Filter.atTop,
+                  ∀ (A : Band.Mat (n k) r),
+                    Band.Winf (Access.rowLaw A) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c →
+                      ENNReal.ofReal ε ≤ Access.distW2 (Access.rowLaw A) (Access.region r u)
+'Band.lists_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.confined_lists : ∀ {r : ℕ} {u : ℝ} {n : ℕ → ℕ},
+  (∀ (k : ℕ), 0 < n k) →
+    ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)}
+      {A : (k : ℕ) → Ω k → Band.Mat (n k) r},
+      Band.Confined μ A u →
+        ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+          {Y : (k : ℕ) → Band.Mat (n k) r},
+          Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+            ∀ {c : ℝ},
+              0 ≤ c →
+                ENNReal.ofReal c < ⨅ μ ∈ Access.region r u, Band.Winf μ ν →
+                  Filter.Tendsto
+                    (fun k => (μ k) {x | Band.Winf (Access.rowLaw (A k x)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                    Filter.atTop (nhds 0)
+'Band.confined_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.lists_fail : ∀ {r : ℕ} {u : ℝ} {n d : ℕ → ℕ},
+  Access.Growing n d u →
+    ∀ {m w : ℕ → ℕ},
+      Filter.Tendsto (fun k => (↑(m k) + 1) * (↑(w k) + 1) / ↑(d k)) Filter.atTop (nhds 0) →
+        ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+          [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+          (P : (k : ℕ) → Access.Procedure (Ω k) (n k) (d k) (w k) r) {ν : MeasureTheory.Measure (Fin r → ℝ)}
+          [MeasureTheory.IsProbabilityMeasure ν] {Y : (k : ℕ) → Band.Mat (n k) r},
+          Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+            ∀ {c : ℝ},
+              0 ≤ c →
+                ENNReal.ofReal c < ⨅ μ ∈ Access.region r u, Band.Winf μ ν →
+                  Filter.Tendsto
+                    (fun k =>
+                      ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                        {x | Band.Winf ((P k).fitted (m k) x) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                    Filter.atTop (nhds 0)
+'Band.lists_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.lists_rounds : ∀ {α : ℝ} {r : ℕ},
+  0 < r →
+    0 < α →
+      ∀ (R c : ℝ),
+        ∃ C,
+          ∀ (n d w m : ℕ → ℕ),
+            (∀ (k : ℕ), 0 < n k) →
+              Band.Proportional Filter.atTop n d α →
+                Filter.Tendsto (fun k => ↑(w k) / ↑(n k)) Filter.atTop (nhds 0) →
+                  (∀ᶠ (k : ℕ) in Filter.atTop, m k + C ≤ Band.logStar (↑(n k) / ↑(w k))) →
+                    ∀ (Ω : ℕ → Type u_1) [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+                      (μ : (k : ℕ) → MeasureTheory.Measure (Ω k)) [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                      (P : (k : ℕ) → Access.Procedure (Ω k) (n k) (d k) (w k) r) (Y : (k : ℕ) → Band.Mat (n k) r),
+                      (∀ (k : ℕ) (i : Fin (n k)) (j : Fin r), |Y k i j| ≤ R) →
+                        Filter.Tendsto
+                          (fun k =>
+                            ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                              {x | Band.Winf ((P k).fitted (m k) x) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                          Filter.atTop (nhds 0)
+'Band.lists_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 Band.small_margin : Filter.Tendsto (fun a => Band.band a * (1 / Band.peak (1 / a ^ 2))) (nhdsWithin 0 (Set.Ioi 0))
   (nhds (2 / Band.limitMass))
 'Band.small_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.rowProb : {r n : ℕ} → 0 < n → Band.Mat n r → MeasureTheory.ProbabilityMeasure (Fin r → ℝ) :=
+fun {r n} hn Y => ⟨Access.rowLaw Y, ⋯⟩
+'Band.rowProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.search_apart : ∀ {r : ℕ} {𝓤 : Set (MeasureTheory.Measure (Fin r → ℝ))} {n d : ℕ → ℕ} (hn : ∀ (k : ℕ), 0 < n k),
+  (∀ (k : ℕ), r ≤ d k) →
+    ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {X : (k : ℕ) → Ω → Band.Mat (n k) (d k)},
+      (∀ᵐ (ω : Ω) ∂P,
+          ∀ (Q : (k : ℕ) → Band.Mat (d k) r),
+            (∀ (k : ℕ), Band.Frame (Q k)) →
+              ∀ (μ : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)),
+                (MapClusterPt μ Filter.atTop fun k => Band.rowProb ⋯ (X k ω * Q k)) → ↑μ ∈ 𝓤) →
+        ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+          {Y : (k : ℕ) → Band.Mat (n k) r},
+          Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+            ∀ {c : ℝ},
+              0 ≤ c →
+                ENNReal.ofReal c < ⨅ μ ∈ 𝓤, Band.Winf μ ν →
+                  ∀ᵐ (ω : Ω) ∂P,
+                    ∀ᶠ (k : ℕ) in Filter.atTop,
+                      ∀ (Q : Band.Mat (d k) r),
+                        Band.Frame Q → ¬Band.Winf (Access.rowLaw (X k ω * Q)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c
+'Band.search_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.search_fit : ∀ {r : ℕ} {𝓤 : Set (MeasureTheory.Measure (Fin r → ℝ))} {u : ℝ},
+  0 < u →
+    ∀ {n d : ℕ → ℕ},
+      Access.Growing n d u →
+        (∀ μ ∈ 𝓤,
+            ∀ ε > 0,
+              Filter.Tendsto
+                (fun k =>
+                  (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                    {X | ¬∃ Q, Band.Frame Q ∧ Access.W2 (Access.rowLaw (X * Q)) μ < ENNReal.ofReal ε})
+                Filter.atTop (nhds 0)) →
+          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+            {Y : (k : ℕ) → Band.Mat (n k) r},
+            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+              ∀ {c : ℝ},
+                ⨅ μ ∈ 𝓤, Band.Winf μ ν < ENNReal.ofReal c →
+                  Filter.Tendsto
+                    (fun k =>
+                      (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                        {X |
+                          ¬∃ Q,
+                              Band.Frame Q ∧
+                                Band.Winf (Access.rowLaw (X * Q)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                    Filter.atTop (nhds 0)
+'Band.search_fit' depends on axioms: [propext, Classical.choice, Quot.sound]

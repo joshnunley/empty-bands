@@ -732,10 +732,11 @@ CHECK Coarse proof Band.mark_before
 CHECK Coarse proof Band.coarse_memLp
 CHECK Coarse proof Band.coarse_meas
 CHECK Coarse proof Band.lump_sum._proof_1_1
-MODULE Necessity 13
+MODULE Necessity 15
 CHECK Necessity proof Band.inside_small
 CHECK Necessity proof Band.Clears.law
 CHECK Necessity proof Band.inside_le_sq
+CHECK Necessity other Band.Confined
 CHECK Necessity proof Band.inside_small._simp_1_1
 CHECK Necessity proof Band.Clears._proof_1
 CHECK Necessity proof Band.products_fail
@@ -744,6 +745,7 @@ CHECK Necessity proof Band.inside_le
 CHECK Necessity proof Band.region_far._simp_1_2
 CHECK Necessity proof Access.region.eq_1
 CHECK Necessity proof Band.region_far
+CHECK Necessity proof Band.confined_fail
 CHECK Necessity other Band.Clears
 CHECK Necessity proof Band.inside_nonneg
 MODULE Attained 39
@@ -1649,7 +1651,7 @@ CHECK Moments proof Band.len_eq
 CHECK Moments other Band.beyond
 CHECK Moments proof Band.dot_le_beyond
 CHECK Moments proof Band.region_moment
-MODULE Energy 8
+MODULE Energy 9
 CHECK Energy proof Band.rows_attained._simp_1_3
 CHECK Energy proof Band.energy_small
 CHECK Energy proof Band.rows_attained._simp_1_1
@@ -1657,6 +1659,7 @@ CHECK Energy proof Band.energy_small._simp_1_1
 CHECK Energy proof Band.lintegral_rowLaw
 CHECK Energy proof Band.rows_attained._simp_1_2
 CHECK Energy proof Band.rows_attained._simp_1_4
+CHECK Energy proof Band.vanish_of_exp
 CHECK Energy proof Band.rows_attained
 MODULE Settle 5
 CHECK Settle proof Band.resid_scale._simp_1_1
@@ -1749,6 +1752,94 @@ MODULE BandRounds 3
 CHECK BandRounds proof Band.measurable_clears'
 CHECK BandRounds proof Band.strict_law
 CHECK BandRounds proof Band.rounds_suffice
+MODULE Permute 28
+CHECK Permute proof Band.spread_row._simp_1_3
+CHECK Permute proof Band.exists_perm
+CHECK Permute proof Band.times_pos
+CHECK Permute proof Band.times.eq_1
+CHECK Permute proof Band.rowLaw_range
+CHECK Permute other Band.times
+CHECK Permute proof Band.times.congr_simp
+CHECK Permute proof Band.sum_times._simp_1_5
+CHECK Permute proof Band.sum_times._simp_1_3
+CHECK Permute proof Band.law_single
+CHECK Permute proof Band.spread_symm._simp_1_1
+CHECK Permute proof Band.rowLaw_single
+CHECK Permute proof Band.perm_cost._simp_1_1
+CHECK Permute proof Band.sum_times
+CHECK Permute other Band.spread
+CHECK Permute proof Band.spread_cost
+CHECK Permute proof Band.coupling_prob
+CHECK Permute proof Band.sum_times._simp_1_8
+CHECK Permute proof Band.sum_times._simp_1_9
+CHECK Permute proof Band.spread.eq_1
+CHECK Permute proof Band.perm_cost
+CHECK Permute proof Band.sum_times._simp_1_6
+CHECK Permute proof Band.spread.congr_simp
+CHECK Permute proof Band.sum_times._simp_1_4
+CHECK Permute proof Band.sum_times._simp_1_7
+CHECK Permute proof Band.spread_row
+CHECK Permute proof Band.spread_symm
+CHECK Permute proof Band.spread_symm._simp_1_2
+MODULE Lists 6
+CHECK Lists proof Band.exists_match
+CHECK Lists proof Band.rowLaw_perm
+CHECK Lists proof Band.W2_rows
+CHECK Lists proof Band.exists_lists._abel_1_1
+CHECK Lists proof Band.exists_lists
+CHECK Lists proof Band.exists_targets
+MODULE Bounded 23
+CHECK Bounded proof Band.Winf_rows
+CHECK Bounded proof Band.lists_fit._simp_1_4
+CHECK Bounded proof Band.lists_fit._simp_1_6
+CHECK Bounded proof Band.lists_fit._simp_1_7
+CHECK Bounded proof Band.Winf_lt._simp_1_2
+CHECK Bounded proof Band.Winf_lt
+CHECK Bounded proof Band.len_add_le
+CHECK Bounded proof Band.moment_of_near._abel_1_1
+CHECK Bounded proof Band.moment_of_near._simp_1_2
+CHECK Bounded proof Band.Winf_rows_iff
+CHECK Bounded proof Band.Winf.eq_1
+CHECK Bounded other Band.Winf
+CHECK Bounded proof Band.lists_fit
+CHECK Bounded proof Band.lists_fit._simp_1_3
+CHECK Bounded proof Band.lists_fit._abel_1_2
+CHECK Bounded proof Band.memLp_of_len
+CHECK Bounded proof Band.lists_fit._simp_1_1
+CHECK Bounded proof Band.Winf_le
+CHECK Bounded proof Band.lists_fit._simp_1_8
+CHECK Bounded proof Band.lists_fit._simp_1_9
+CHECK Bounded other Band.Winf_rows_iff.match_1_1
+CHECK Bounded proof Band.lists_fit._simp_1_5
+CHECK Bounded proof Band.moment_of_near
+MODULE Compact 27
+CHECK Compact proof Band.integral_root
+CHECK Compact proof Band.weak_tendsto._simp_1_8
+CHECK Compact proof Band.weak_tendsto._simp_1_9
+CHECK Compact proof Band.continuous_len
+CHECK Compact proof Band.measurable_elen
+CHECK Compact proof Band.len_two._simp_1_1
+CHECK Compact proof Band.weak_tendsto._simp_1_11
+CHECK Compact proof Band.dist_le_len
+CHECK Compact other Band.weak_tendsto.match_1_1
+CHECK Compact proof Band.root_le
+CHECK Compact proof Band.moment_tendsto
+CHECK Compact proof Band.root_ne_top
+CHECK Compact proof Band.limit_coupling._simp_1_1
+CHECK Compact proof Band.weak_tendsto._simp_1_10
+CHECK Compact proof Band.limit_coupling
+CHECK Compact proof Band.weak_tendsto._simp_1_6
+CHECK Compact proof Band.weak_tendsto._simp_1_7
+CHECK Compact proof Band.len_two
+CHECK Compact proof Band.weak_tendsto
+CHECK Compact other Band.root
+CHECK Compact proof Band.root_le._abel_1_2
+CHECK Compact proof Band.weak_tendsto._simp_1_5
+CHECK Compact proof Band.limit_matched._simp_1_1
+CHECK Compact proof Band.limit_matched
+CHECK Compact proof Band.root.eq_1
+CHECK Compact proof Band.root._proof_1
+CHECK Compact other Band.weak_tendsto.match_1_3
 MODULE Horizon 37
 CHECK Horizon proof Band.raise_nil
 CHECK Horizon other Band.tail
@@ -1830,10 +1921,28 @@ CHECK GridBound proof Band.gridMasses_finite
 CHECK GridBound proof Band.grid_bounds._simp_1_2
 CHECK GridBound proof Band.grid_bounds._simp_1_6
 CHECK GridBound proof Band.grid_bounds._simp_1_4
+MODULE ListFail 7
+CHECK ListFail proof Band.exists_nearest
+CHECK ListFail proof Band.confined_lists
+CHECK ListFail proof Band.exists_nearest._simp_1_1
+CHECK ListFail proof Band.lists_fail
+CHECK ListFail proof Band.lists_apart
+CHECK ListFail proof Band.lists_rounds
+CHECK ListFail proof Band.ofReal_step
 MODULE SmallMargin 4
 CHECK SmallMargin proof Band.limitMass_pos
 CHECK SmallMargin proof Band.peak_ratio
 CHECK SmallMargin proof Band.small_margin
 CHECK SmallMargin proof Band.band_ratio
+MODULE Wide 9
+CHECK Wide proof Band.search_fit._abel_1_7
+CHECK Wide other Band.rowProb
+CHECK Wide proof Band.search_fit._simp_1_5
+CHECK Wide proof Band.search_fit._simp_1_1
+CHECK Wide proof Band.search_fit
+CHECK Wide other Band.search_fit.match_1_2
+CHECK Wide proof Band.search_apart
+CHECK Wide proof Band.search_fit._simp_1_4
+CHECK Wide proof Band.search_fit._simp_1_6
 AXIOMS Classical.choice Quot.sound propext
-PASS 65 modules, 1772 entries, 1480 theorem entries, 66930 constants reached
+PASS 71 modules, 1875 entries, 1573 theorem entries, 67749 constants reached

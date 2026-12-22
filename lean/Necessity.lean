@@ -103,6 +103,25 @@ lemma Clears.law {n : ℕ} {a : ℝ} {Y : Matrix (Fin n) (Fin 1) ℝ} (h : Clear
     (measurableSet_le measurable_const (by fun_prop))]
   exact Eventually.of_forall h
 
+/-- The laws of the rows of `A` approach the region at `u` in probability. For procedures with
+matrix products this is `Access.products_confined`. The projection-access paper proves it for
+noise-stable procedures and for adaptive scalar queries too. -/
+def Confined {r : ℕ} {n : ℕ → ℕ} {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : ∀ k, Measure (Ω k)) (A : ∀ k, Ω k → Matrix (Fin (n k)) (Fin r) ℝ) (u : ℝ) : Prop :=
+  ∀ ε > 0, Tendsto (fun k => μ k {x | ENNReal.ofReal ε ≤
+    Access.distW2 (Access.rowLaw (A k x)) (region r u)}) atTop (𝓝 0)
+
+/-- **No success above the capacity**, for every kind of search whose row laws approach the
+region. -/
+theorem confined_fail {a u : ℝ} (ha : 0 < a) (hu : u ^ 2 < peak (1 / a ^ 2)) {n : ℕ → ℕ}
+    (hn : ∀ k, 0 < n k) {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)] {μ : ∀ k, Measure (Ω k)}
+    {A : ∀ k, Ω k → Matrix (Fin (n k)) (Fin 1) ℝ} (hA : Confined μ A u) :
+    Tendsto (fun k => μ k {x | Clears a (A k x)}) atTop (𝓝 0) := by
+  obtain ⟨ε, hε, h1⟩ := region_far ha hu
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hA ε hε)
+    (fun _ => bot_le) fun k => measure_mono fun x hx => ?_
+  exact h1 _ (Access.rowLaw_prob (hn k) _) hx.law
+
 /-- **No success above the capacity.** Procedures with a total of `o(d)` columns fail with
 probability tending to one when the limit `u²` of `d / n` is below the height of the recursion. -/
 theorem products_fail {a u : ℝ} (ha : 0 < a) (hu : u ^ 2 < peak (1 / a ^ 2)) {n d : ℕ → ℕ}
@@ -112,9 +131,9 @@ theorem products_fail {a u : ℝ} (ha : 0 < a) (hu : u ^ 2 < peak (1 / a ^ 2)) {
     (P : ∀ k, Access.Procedure (Ω k) (n k) (d k) (w k) 1) :
     Tendsto (fun k => ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
       {x | Clears a (x.2 * (P k).output (m k) x.1 x.2)}) atTop (𝓝 0) := by
-  obtain ⟨ε, hε, h1⟩ := region_far ha hu
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (Access.products_confined h hw μ P hε) (fun _ => bot_le) fun k => measure_mono fun x hx => ?_
-  exact h1 _ (Access.rowLaw_prob (h.pos k) _) hx.law
+  exact confined_fail ha hu h.pos (Ω := fun k => Ω k × Matrix (Fin (n k)) (Fin (d k)) ℝ)
+    (μ := fun k => (μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+    (A := fun k x => x.2 * (P k).output (m k) x.1 x.2)
+    fun ε hε => Access.products_confined h hw μ P hε
 
 end Band

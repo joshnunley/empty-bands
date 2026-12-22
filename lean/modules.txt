@@ -60,6 +60,12 @@ Dims
 RowRounds
 Success
 BandRounds
+Permute
+Lists
+Bounded
+Compact
 Horizon
 GridBound
+ListFail
 SmallMargin
+Wide

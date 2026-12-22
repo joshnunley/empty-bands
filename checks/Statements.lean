@@ -60,9 +60,15 @@ import Dims
 import RowRounds
 import Success
 import BandRounds
+import Permute
+import Lists
+import Bounded
+import Compact
 import Horizon
 import GridBound
+import ListFail
 import SmallMargin
+import Wide
 
 /-! ### HeatDrop -/
 
@@ -296,6 +302,10 @@ import SmallMargin
 #print axioms Band.region_far
 #print Band.Clears
 #print axioms Band.Clears
+#print Band.Confined
+#print axioms Band.Confined
+#check @Band.confined_fail
+#print axioms Band.confined_fail
 #check @Band.products_fail
 #print axioms Band.products_fail
 /-! ### Attained -/
@@ -738,6 +748,38 @@ import SmallMargin
 
 #check @Band.rounds_suffice
 #print axioms Band.rounds_suffice
+/-! ### Permute -/
+
+#print Band.times
+#print axioms Band.times
+#print Band.spread
+#print axioms Band.spread
+#check @Band.perm_cost
+#print axioms Band.perm_cost
+#check @Band.exists_perm
+#print axioms Band.exists_perm
+/-! ### Lists -/
+
+#check @Band.exists_lists
+#print axioms Band.exists_lists
+#check @Band.exists_targets
+#print axioms Band.exists_targets
+/-! ### Bounded -/
+
+#print Band.Winf
+#print axioms Band.Winf
+#check @Band.Winf_rows_iff
+#print axioms Band.Winf_rows_iff
+#check @Band.lists_fit
+#print axioms Band.lists_fit
+/-! ### Compact -/
+
+#print Band.root
+#print axioms Band.root
+#check @Band.limit_coupling
+#print axioms Band.limit_coupling
+#check @Band.limit_matched
+#print axioms Band.limit_matched
 /-! ### Horizon -/
 
 #print Band.raise
@@ -762,7 +804,27 @@ import SmallMargin
 #print axioms Band.gridMass_greatest
 #check @Band.grid_bounds
 #print axioms Band.grid_bounds
+/-! ### ListFail -/
+
+#check @Band.exists_nearest
+#print axioms Band.exists_nearest
+#check @Band.lists_apart
+#print axioms Band.lists_apart
+#check @Band.confined_lists
+#print axioms Band.confined_lists
+#check @Band.lists_fail
+#print axioms Band.lists_fail
+#check @Band.lists_rounds
+#print axioms Band.lists_rounds
 /-! ### SmallMargin -/
 
 #check @Band.small_margin
 #print axioms Band.small_margin
+/-! ### Wide -/
+
+#print Band.rowProb
+#print axioms Band.rowProb
+#check @Band.search_apart
+#print axioms Band.search_apart
+#check @Band.search_fit
+#print axioms Band.search_fit

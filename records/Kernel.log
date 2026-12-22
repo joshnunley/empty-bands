@@ -60,6 +60,12 @@ replaying Dims
 replaying RowRounds
 replaying Success
 replaying BandRounds
+replaying Permute
+replaying Lists
+replaying Bounded
+replaying Compact
 replaying Horizon
 replaying GridBound
+replaying ListFail
 replaying SmallMargin
+replaying Wide

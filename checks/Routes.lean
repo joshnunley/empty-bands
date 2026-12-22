@@ -42,6 +42,8 @@ import SmallMargin
 import Survival
 import RoundFail
 import BandRounds
+import ListFail
+import Wide
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
 bodies inside the namespaces Band and Access, including opaque theorem proofs.
@@ -81,7 +83,7 @@ def tests : List (Name × List Name × List Name) :=
       `Band.angle_law, `Band.both_parallel], [`Band.product_capacity, `Band.row_correction]),
    (`Band.row_correction, [`Band.tame_event, `Band.fix_step, `Band.move_frame, `Band.move_error],
       [`Band.answer_le, `Band.attained]),
-   (`Band.products_fail, [`Band.answer_le, `Band.answer_track, `Access.products_confined],
+   (`Band.products_fail, [`Band.confined_fail, `Band.answer_le, `Band.answer_track, `Access.products_confined],
       [`Band.attained, `Band.row_correction]),
    (`Band.attained, [`Band.common_control, `Band.price_control, `Access.limit_loose,
       `Access.tighten], [`Band.row_correction]),
@@ -95,6 +97,16 @@ def tests : List (Name × List Name × List Name) :=
       [`Band.row_correction, `Band.attained]),
    (`Band.rounds_suffice, [`Band.rows_rounds, `Band.attained],
       [`Band.row_correction, `Band.rounds_fail]),
+   (`Band.lists_fit, [`Band.rows_rounds, `Band.exists_lists, `Band.perm_cost, `Access.empirical_ae],
+      [`Band.row_correction, `Band.attained]),
+   (`Band.lists_fail, [`Band.limit_coupling, `Band.confined_lists, `Access.products_confined],
+      [`Band.row_correction, `Band.lists_fit]),
+   (`Band.lists_rounds, [`Band.rounds_bound, `Band.Winf_rows_iff],
+      [`Band.row_correction, `Band.lists_fit]),
+   (`Band.search_fit, [`Band.row_correction, `Band.exists_lists, `Band.perm_cost],
+      [`Access.products_attained, `Band.lists_fit]),
+   (`Band.search_apart, [`Band.limit_coupling],
+      [`Band.row_correction, `Access.products_confined]),
    (`Band.fresh_frame, [`Band.stack_gram], [`Band.product_capacity]),
    (`Band.survival_tower, [`Band.tower_mono], [`Band.product_capacity])]
 

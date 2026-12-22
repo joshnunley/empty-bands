@@ -25,12 +25,12 @@ replaying Shrink
 replaying Patch
 replaying TameEvent
 replaying RowCorrection
-replaying Smooth
+replaying SmoothStep
 replaying Pursue
 replaying Moments
-replaying Energy
+replaying RowEnergy
 replaying Dims
-replaying Stable
+replaying NoiseStable
 replaying Nudge
 replaying NearPlan
 replaying FirmPlan

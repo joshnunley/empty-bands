@@ -141,18 +141,20 @@ Band.stable_correction reaches 225 project constants including itself
     Band.stable_correction -> Band.correction_ready -> Band.tame_event
     NO ROUTE to Band.attained
     NO ROUTE to Access.products_attained
-Band.stable_capacity reaches 2297 project constants including itself
+Band.stable_capacity reaches 3343 project constants including itself
     Band.stable_capacity -> Band.both_restrictions
     Band.stable_capacity -> Band.stable_fail -> Band.confined_fail
+    Band.stable_capacity -> Band.stable_fail -> Band.search_confined -> Access.stable_confined
     NO ROUTE to Access.products_confined
 Band.region_stable reaches 1057 project constants including itself
     Band.region_stable -> Band.products_calm
     Band.region_stable -> Band.stable_of_steady
     NO ROUTE to Access.products_confined
     NO ROUTE to Band.next_calm
-Band.stable_lists_fail reaches 111 project constants including itself
+Band.stable_lists_fail reaches 1308 project constants including itself
     Band.stable_lists_fail -> Band.confined_lists
     Band.stable_lists_fail -> Band.confined_lists -> Band.lists_apart -> Band.limit_matched -> Band.limit_coupling
+    Band.stable_lists_fail -> Band.search_confined -> Access.stable_confined
     NO ROUTE to Band.row_correction
     NO ROUTE to Access.products_confined
 Band.Motion.free_price reaches 241 project constants including itself

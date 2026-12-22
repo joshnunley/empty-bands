@@ -25,12 +25,12 @@ import Shrink
 import Patch
 import TameEvent
 import RowCorrection
-import Smooth
+import SmoothStep
 import Pursue
 import Moments
-import Energy
+import RowEnergy
 import Dims
-import Stable
+import NoiseStable
 import Nudge
 import NearPlan
 import FirmPlan
@@ -445,7 +445,7 @@ import StepPrice
 #print axioms Band.correction_ready
 #check @Band.row_correction
 #print axioms Band.row_correction
-/-! ### Smooth -/
+/-! ### SmoothStep -/
 
 #print Band.slope
 #print axioms Band.slope
@@ -469,7 +469,7 @@ import StepPrice
 
 #print Band.beyond
 #print axioms Band.beyond
-/-! ### Energy -/
+/-! ### RowEnergy -/
 
 #check @Band.rows_attained
 #print axioms Band.rows_attained
@@ -477,7 +477,7 @@ import StepPrice
 
 #check @Band.split_dims
 #print axioms Band.split_dims
-/-! ### Stable -/
+/-! ### NoiseStable -/
 
 #print Band.blur
 #print axioms Band.blur
@@ -1163,8 +1163,8 @@ import StepPrice
 #print axioms Band.small_margin
 /-! ### StableCapacity -/
 
-#print Band.StableConfined
-#print axioms Band.StableConfined
+#check @Band.search_confined
+#print axioms Band.search_confined
 #check @Band.stable_fail
 #print axioms Band.stable_fail
 #print Band.IsStableCapacity

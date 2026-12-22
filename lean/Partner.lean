@@ -1,5 +1,5 @@
 import Lists
-import Stable
+import NoiseStable
 import Mathlib.Probability.Kernel.Representation
 import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 import Mathlib.MeasureTheory.Function.ContinuousMapDense

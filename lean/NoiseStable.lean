@@ -1,4 +1,4 @@
-import Smooth
+import SmoothStep
 import Dims
 
 /-! Noise stability, equation (NS) of the paper, and the last assertion of Lemma 4. -/

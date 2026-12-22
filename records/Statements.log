@@ -3514,15 +3514,15 @@ Band.motion_exists : ∃ Ω x P, ∃ (_ : MeasureTheory.IsProbabilityMeasure P),
 Band.small_margin : Filter.Tendsto (fun a => Band.band a * (1 / Band.peak (1 / a ^ 2))) (nhdsWithin 0 (Set.Ioi 0))
   (nhds (2 / Band.limitMass))
 'Band.small_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
-def Band.StableConfined : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℝ → Prop :=
-fun n d r u => ∀ (S : Band.Search n d r), Band.Stable S.μ S.run → Band.Confined S.law S.rows u
-'Band.StableConfined' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.search_confined : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
+  0 < u → Access.Growing n d u → ∀ (S : Band.Search n d r), Band.Stable S.μ S.run → Band.Confined S.law S.rows u
+'Band.search_confined' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.stable_fail : ∀ {a u : ℝ},
   0 < a →
-    u ^ 2 < Band.peak (1 / a ^ 2) →
-      ∀ {n d : ℕ → ℕ},
-        Access.Growing n d u →
-          Band.StableConfined n d 1 u →
+    0 < u →
+      u ^ 2 < Band.peak (1 / a ^ 2) →
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
             ∀ (S : Band.Search n d 1),
               Band.Stable S.μ S.run →
                 Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)
@@ -3543,10 +3543,7 @@ fun a c =>
                   Band.Stable S.μ S.run →
                     Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0))
 'Band.IsStableCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.stable_capacity : ∀ {a : ℝ},
-  0 < a →
-    (∀ (n d : ℕ → ℕ) (u : ℝ), 0 < u → (∀ (k : ℕ), 0 < d k) → Access.Growing n d u → Band.StableConfined n d 1 u) →
-      Band.IsStableCapacity a (1 / Band.peak (1 / a ^ 2))
+@Band.stable_capacity : ∀ {a : ℝ}, 0 < a → Band.IsStableCapacity a (1 / Band.peak (1 / a ^ 2))
 'Band.stable_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.stable_lists_fit : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
   0 < r →
@@ -3567,8 +3564,8 @@ fun a c =>
                         Filter.atTop (nhds 0)
 'Band.stable_lists_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.stable_lists_fail : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
-  Access.Growing n d u →
-    Band.StableConfined n d r u →
+  0 < u →
+    Access.Growing n d u →
       ∀ (S : Band.Search n d r),
         Band.Stable S.μ S.run →
           ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]

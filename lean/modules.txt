@@ -25,12 +25,12 @@ Shrink
 Patch
 TameEvent
 RowCorrection
-Smooth
+SmoothStep
 Pursue
 Moments
-Energy
+RowEnergy
 Dims
-Stable
+NoiseStable
 Nudge
 NearPlan
 FirmPlan

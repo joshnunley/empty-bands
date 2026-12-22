@@ -1,4 +1,4 @@
-import Stable
+import NoiseStable
 
 /-! The directions which the algorithm of a plan computes change little when the matrix changes
 little, as long as none of the vectors which it normalizes is short. -/

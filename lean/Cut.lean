@@ -1,4 +1,4 @@
-import Stable
+import NoiseStable
 import Success
 import Mathlib.Topology.Algebra.Module.Cardinality
 

@@ -25,12 +25,12 @@ import Shrink
 import Patch
 import TameEvent
 import RowCorrection
-import Smooth
+import SmoothStep
 import Pursue
 import Moments
-import Energy
+import RowEnergy
 import Dims
-import Stable
+import NoiseStable
 import Nudge
 import NearPlan
 import FirmPlan
@@ -137,12 +137,12 @@ def wanted : List Name := [
   `Patch,
   `TameEvent,
   `RowCorrection,
-  `Smooth,
+  `SmoothStep,
   `Pursue,
   `Moments,
-  `Energy,
+  `RowEnergy,
   `Dims,
-  `Stable,
+  `NoiseStable,
   `Nudge,
   `NearPlan,
   `FirmPlan,

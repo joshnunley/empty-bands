@@ -30,7 +30,7 @@ import TameEvent
 import RowCorrection
 import Pursue
 import Moments
-import Energy
+import RowEnergy
 import Horizon
 import GridBound
 import PairBand
@@ -123,11 +123,11 @@ def tests : List (Name × List Name × List Name) :=
       [`Band.row_correction, `Access.products_confined]),
    (`Band.stable_correction, [`Band.runs_close, `Band.fix_dist, `Band.blur_law, `Band.tame_event],
       [`Band.attained, `Access.products_attained]),
-   (`Band.stable_capacity, [`Band.both_restrictions, `Band.confined_fail],
+   (`Band.stable_capacity, [`Band.both_restrictions, `Band.confined_fail, `Access.stable_confined],
       [`Access.products_confined]),
    (`Band.region_stable, [`Band.products_calm, `Band.stable_of_steady],
       [`Access.products_confined, `Band.next_calm]),
-   (`Band.stable_lists_fail, [`Band.confined_lists, `Band.limit_coupling],
+   (`Band.stable_lists_fail, [`Band.confined_lists, `Band.limit_coupling, `Access.stable_confined],
       [`Band.row_correction, `Access.products_confined]),
    (`Band.Motion.free_price, [`Band.Motion.many_prices, `Band.Motion.follow, `Band.harmonic_mean,
       `Band.separated], [`Band.price_control, `Band.row_correction]),

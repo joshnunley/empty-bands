@@ -1,4 +1,4 @@
-import Energy
+import RowEnergy
 import Mathlib.Analysis.Convex.Birkhoff
 
 /-! Lists of the same length can be matched by a permutation at the cost of an optimal coupling. -/

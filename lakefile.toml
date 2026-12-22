@@ -9,5 +9,5 @@ rev = "v4.33.1"
 [[require]]
 name = "ProjectionAccess"
 git = "https://github.com/joshnunley/projection-access"
-rev = "62ff5efbccf22b3aff92fd3fb469df61edd6f552"
+rev = "56cf4b77c06987b555c1e49f4ae91bbf41c8214b"
 subDir = "lean"

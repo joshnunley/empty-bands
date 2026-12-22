@@ -15,7 +15,7 @@ LEAN = ROOT / "lean"
 AUDIT = ROOT / "checks"
 RECORDS = ROOT / "records"
 PIN = "0df444a360eaa60ab8c11dca51a86af692955474"
-ACCESS = "62ff5ef"
+ACCESS = "56cf4b7"
 VERSION = "819816b2e0a3bf405af45ae5c7af2491d8f5bee6"
 BINARY = {"mathlib", "Qq", "aesop", "batteries", "plausible", "proofwidgets",
           "LeanSearchClient", "importGraph", "Cli"}

@@ -2028,6 +2028,35 @@ CHECK GridBound proof Band.gridMasses_finite
 CHECK GridBound proof Band.grid_bounds._simp_1_2
 CHECK GridBound proof Band.grid_bounds._simp_1_6
 CHECK GridBound proof Band.grid_bounds._simp_1_4
+MODULE Partner 17
+CHECK Partner proof Band.exists_good._simp_1_3
+CHECK Partner proof Band.tagged.eq_1
+CHECK Partner proof Band.exists_good._simp_1_1
+CHECK Partner other Band.tagged
+CHECK Partner proof Band.exists_partner
+CHECK Partner proof Band.second_sample._simp_1_1
+CHECK Partner proof Band.exists_smooth
+CHECK Partner proof Band.exists_good._proof_1_4
+CHECK Partner proof Band.second_sample
+CHECK Partner other Band.tagLaw
+CHECK Partner proof Band.exists_good._simp_1_2
+CHECK Partner proof Band.exists_slope
+CHECK Partner proof Band.tagged_dot
+CHECK Partner proof Band.memLp_tagged
+CHECK Partner proof Band.measurable_tagged
+CHECK Partner proof Band.measurable_vecCons
+CHECK Partner proof Band.exists_good
+MODULE Guide 10
+CHECK Guide proof Band.exists_guides._simp_1_2
+CHECK Guide proof Band.exists_guides
+CHECK Guide proof Band.norm_sq_le_dot
+CHECK Guide proof Band.change_le._abel_1_1
+CHECK Guide proof Band.exists_guides._simp_1_3
+CHECK Guide proof Band.dist_le_dot
+CHECK Guide proof Band.dot_le_norm
+CHECK Guide proof Band.exists_guides._simp_1_1
+CHECK Guide proof Band.vanish_union
+CHECK Guide proof Band.change_le
 MODULE ListFail 7
 CHECK ListFail proof Band.exists_nearest
 CHECK ListFail proof Band.confined_lists
@@ -2036,6 +2065,31 @@ CHECK ListFail proof Band.lists_fail
 CHECK ListFail proof Band.lists_apart
 CHECK ListFail proof Band.lists_rounds
 CHECK ListFail proof Band.ofReal_step
+MODULE Seeded 24
+CHECK Seeded other _private.Seeded.0.Band.termI
+CHECK Seeded proof Band.sum_dot_le
+CHECK Seeded other _private.Seeded.0.Band._aux_Seeded___macroRules__private_Seeded_0_Band_termI_1
+CHECK Seeded proof Band.partner_targets._abel_1_1
+CHECK Seeded proof Band.partner_targets._simp_1_2
+CHECK Seeded proof Band.partner_targets._simp_1_4
+CHECK Seeded proof Band.seeds_perm._simp_1_1
+CHECK Seeded proof Band.reorder.eq_1
+CHECK Seeded other Band.reorder
+CHECK Seeded proof Band.seeds_perm
+CHECK Seeded proof Band.norm_perm
+CHECK Seeded proof Band.instIsProbabilityMeasureForallFinHAddNatOfNatRealTagLawOfForall_seeded
+CHECK Seeded proof Access.seeds.eq_1
+CHECK Seeded proof Band.partner_targets._abel_1_6
+CHECK Seeded proof Band.partner_targets._simp_1_3
+CHECK Seeded proof Band.tagged_le
+CHECK Seeded proof Band.match_near
+CHECK Seeded proof Band.tagged_sub
+CHECK Seeded proof Band.sum_dot
+CHECK Seeded proof Band.fresh_law
+CHECK Seeded other _private.Seeded.0.Band._aux_Seeded___unexpand_unitInterval_1
+CHECK Seeded proof Band.partner_targets
+CHECK Seeded proof Band.partner_targets._abel_1_5
+CHECK Seeded proof Band.seeds_perm._simp_1_2
 MODULE SmallMargin 4
 CHECK SmallMargin proof Band.limitMass_pos
 CHECK SmallMargin proof Band.peak_ratio
@@ -2105,6 +2159,29 @@ CHECK StableBand other Band.StableRegion.casesOn
 CHECK StableBand proof Band.corrected_rows._simp_1_1
 CHECK StableBand other Band.IsStableCapacity
 CHECK StableBand other Band.StableRegion.mk
+MODULE StableLists 22
+CHECK StableLists proof Band.swap_last
+CHECK StableLists proof Band.Search.padded._proof_1
+CHECK StableLists proof Band.Search.padded._proof_2
+CHECK StableLists proof Band.Search.padded._proof_3
+CHECK StableLists proof Band.targets_near
+CHECK StableLists proof Band.stable_lists_fit._simp_1_3
+CHECK StableLists proof Band.stable_lists_fail
+CHECK StableLists proof Band.stable_lists_fit._simp_1_1
+CHECK StableLists proof Band.measurable_gap
+CHECK StableLists proof Band.instIsProbabilityMeasureProdΩMatLaw_stableLists
+CHECK StableLists proof Band.targets_steady._simp_1_3
+CHECK StableLists proof Band.targets_steady._simp_1_1
+CHECK StableLists proof Band.seeded_bad
+CHECK StableLists other Band.Search.padded
+CHECK StableLists proof Band.padded_stable
+CHECK StableLists proof Band.stable_lists_fit._simp_1_2
+CHECK StableLists proof Band.stable_lists_fit._simp_1_4
+CHECK StableLists proof Band.stable_lists_fit
+CHECK StableLists proof Band.targets_steady._simp_1_2
+CHECK StableLists proof Band.targets_steady._simp_1_4
+CHECK StableLists proof Band.targets_steady
+CHECK StableLists proof Band.stable_lists_fit._abel_1_5
 MODULE Wide 9
 CHECK Wide proof Band.search_fit._abel_1_7
 CHECK Wide other Band.rowProb
@@ -2116,4 +2193,4 @@ CHECK Wide proof Band.search_apart
 CHECK Wide proof Band.search_fit._simp_1_4
 CHECK Wide proof Band.search_fit._simp_1_6
 AXIOMS Classical.choice Quot.sound propext
-PASS 75 modules, 2042 entries, 1693 theorem entries, 67994 constants reached
+PASS 79 modules, 2115 entries, 1759 theorem entries, 68341 constants reached

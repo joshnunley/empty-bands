@@ -124,6 +124,20 @@ Band.stable_capacity reaches 939 project constants including itself
     Band.stable_capacity -> Band.stable_succeed -> Band.rows_steady
     NO ROUTE to Access.products_attained
     NO ROUTE to Access.products_confined
+Band.stable_lists_fit reaches 459 project constants including itself
+    Band.stable_lists_fit -> Band.stable_rows -> Band.stable_correction
+    Band.stable_lists_fit -> Band.partner_targets
+    Band.stable_lists_fit -> Band.partner_targets -> Band.exists_guides
+    Band.stable_lists_fit -> Band.exists_lists
+    Band.stable_lists_fit -> Band.targets_steady -> Band.rows_steady
+    NO ROUTE to Access.products_attained
+    NO ROUTE to Access.products_confined
+    NO ROUTE to Band.lists_fit
+Band.stable_lists_fail reaches 112 project constants including itself
+    Band.stable_lists_fail -> Band.confined_lists
+    Band.stable_lists_fail -> Band.confined_lists -> Band.lists_apart -> Band.limit_matched -> Band.limit_coupling
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Access.products_confined
 Band.fresh_frame reaches 6 project constants including itself
     Band.fresh_frame -> Band.stack_gram
     NO ROUTE to Band.product_capacity

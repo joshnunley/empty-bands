@@ -69,7 +69,11 @@ Stable
 Cut
 Horizon
 GridBound
+Partner
+Guide
 ListFail
+Seeded
 SmallMargin
 StableBand
+StableLists
 Wide

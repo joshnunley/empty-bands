@@ -69,9 +69,13 @@ import Stable
 import Cut
 import Horizon
 import GridBound
+import Partner
+import Guide
 import ListFail
+import Seeded
 import SmallMargin
 import StableBand
+import StableLists
 import Wide
 
 /-! ### HeatDrop -/
@@ -856,6 +860,16 @@ import Wide
 #print axioms Band.gridMass_greatest
 #check @Band.grid_bounds
 #print axioms Band.grid_bounds
+/-! ### Partner -/
+
+#print Band.tagged
+#print axioms Band.tagged
+#print Band.tagLaw
+#print axioms Band.tagLaw
+/-! ### Guide -/
+
+#check @Band.exists_guides
+#print axioms Band.exists_guides
 /-! ### ListFail -/
 
 #check @Band.exists_nearest
@@ -868,6 +882,12 @@ import Wide
 #print axioms Band.lists_fail
 #check @Band.lists_rounds
 #print axioms Band.lists_rounds
+/-! ### Seeded -/
+
+#print Band.reorder
+#print axioms Band.reorder
+#check @Band.partner_targets
+#print axioms Band.partner_targets
 /-! ### SmallMargin -/
 
 #check @Band.small_margin
@@ -900,6 +920,14 @@ import Wide
 #print axioms Band.IsStableCapacity
 #check @Band.stable_capacity
 #print axioms Band.stable_capacity
+/-! ### StableLists -/
+
+#print Band.Search.padded
+#print axioms Band.Search.padded
+#check @Band.stable_lists_fit
+#print axioms Band.stable_lists_fit
+#check @Band.stable_lists_fail
+#print axioms Band.stable_lists_fail
 /-! ### Wide -/
 
 #print Band.rowProb

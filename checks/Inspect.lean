@@ -69,9 +69,13 @@ import Stable
 import Cut
 import Horizon
 import GridBound
+import Partner
+import Guide
 import ListFail
+import Seeded
 import SmallMargin
 import StableBand
+import StableLists
 import Wide
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
@@ -150,9 +154,13 @@ def wanted : List Name := [
   `Cut,
   `Horizon,
   `GridBound,
+  `Partner,
+  `Guide,
   `ListFail,
+  `Seeded,
   `SmallMargin,
   `StableBand,
+  `StableLists,
   `Wide]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]

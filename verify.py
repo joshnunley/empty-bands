@@ -22,7 +22,7 @@ BINARY = {"mathlib", "Qq", "aesop", "batteries", "plausible", "proofwidgets",
 SOURCE = "ProjectionAccess"
 TRUST = {"propext", "Classical.choice", "Quot.sound"}
 LOGS = ["Statements", "Routes", "Inspect", "Kernel"]
-ROUTES = 22
+ROUTES = 24
 
 
 def need(test, reason):

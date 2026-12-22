@@ -69,7 +69,11 @@ replaying Stable
 replaying Cut
 replaying Horizon
 replaying GridBound
+replaying Partner
+replaying Guide
 replaying ListFail
+replaying Seeded
 replaying SmallMargin
 replaying StableBand
+replaying StableLists
 replaying Wide

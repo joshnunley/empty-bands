@@ -13,7 +13,8 @@ Verification companion to Joshua Nunley's paper. A hyperplane through the origin
 | Theorem 1, equation (4), stable procedures | `stable_capacity`, `stable_fail`, `stable_succeed` | Proved from the two facts about stable procedures that the paper takes from the projection-access paper. The hypothesis `StableRegion` states them. |
 | Theorem 1, equation (4), scalar queries | `confined_fail`, `product_capacity` | Success below the capacity is proved, by matrix products. Failure above it follows from the confinement theorem of the projection-access paper, which is a hypothesis of `confined_fail`. |
 | Theorem 2, number of rounds | `rounds_suffice`, `rounds_fail` | Proved for the band, with rounds of width $w=o(n)$. The noise stability of the procedures is not proved. |
-| Theorem 3, matrix products | `lists_fit`, `lists_fail`, `lists_rounds`, `exists_nearest` | Proved, with $\log^*(n/w)+O(1)$ rounds and the converse. The noise stability of the procedures is not proved. |
+| Theorem 3, matrix products | `lists_fit`, `lists_fail`, `lists_rounds`, `exists_nearest` | Proved, with $\log^*(n/w)+O(1)$ rounds and the converse. The noise stability of these procedures is not proved. |
+| Theorem 3, stable procedures | `stable_lists_fit`, `stable_lists_fail` | Both bounds are proved from the two facts in `StableRegion`. |
 | Theorem 3, unrestricted search | `search_fit`, `search_apart` | Proved from two facts of the projection pursuit paper that the statements display as hypotheses. |
 | Lemma 4, correction on the frame | `row_correction`, `stable_correction` | Proved, including noise stability. |
 | Proposition 5, price formula | `price_formula` | Proved for the restricted model. |

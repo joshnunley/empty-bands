@@ -186,26 +186,28 @@ structure StableRegion (n d : ℕ → ℕ) (r : ℕ) (u : ℝ) : Prop where
 
 /-- The search followed by the corrections of Lemma 4 toward the targets `T`. -/
 def Search.corrected {n d : ℕ → ℕ} {r : ℕ} (S : Search n d r)
-    {T : ∀ k, Mat (n k) r → Mat (n k) r} (hT : ∀ k, Measurable (T k)) (b γ : ℝ) (m : ℕ → ℕ) :
+    {T : ∀ k, S.Ω k → Mat (n k) r → Mat (n k) r}
+    (hT : ∀ k, Measurable fun x : S.Ω k × Mat (n k) r => T k x.1 x.2) (b γ : ℝ) (m : ℕ → ℕ) :
     Search n d r where
   Ω := S.Ω
   μ := S.μ
-  run := fun k ω X => correct X (T k (X * S.run k ω X)) b γ (S.run k ω X) (m k)
+  run := fun k ω X => correct X (T k ω (X * S.run k ω X)) b γ (S.run k ω X) (m k)
   meas := fun k => measurable_correct measurable_snd
-    ((hT k).comp (measurable_mmul measurable_snd (S.meas k))) (S.meas k) b γ (m k)
+    ((hT k).comp (measurable_fst.prodMk (measurable_mmul measurable_snd (S.meas k)))) (S.meas k) b γ (m k)
   frame := fun k ω X => patch_frame (S.frame k ω X) (m k)
 
 /-- The corrected search reaches its targets when Lemma 4 applies with probability tending to
 one. -/
 lemma corrected_rows {n d : ℕ → ℕ} {r : ℕ} {η c₀ δ C K b γ : ℝ} (S : Search n d r)
-    {T : ∀ k, Mat (n k) r → Mat (n k) r} (hT : ∀ k, Measurable (T k)) {m : ℕ → ℕ}
+    {T : ∀ k, S.Ω k → Mat (n k) r → Mat (n k) r}
+    (hT : ∀ k, Measurable fun x : S.Ω k × Mat (n k) r => T k x.1 x.2) {m : ℕ → ℕ}
     (hm : ∀ k, K * (Real.log (n k) + 1) ≤ m k)
     (hadm : Tendsto (fun k => S.law k
-      {x | ¬ Admits η c₀ δ x.2 (T k (S.rows k x)) (S.run k x.1 x.2)}) atTop (𝓝 0))
+      {x | ¬ Admits η c₀ δ x.2 (T k x.1 (S.rows k x)) (S.run k x.1 x.2)}) atTop (𝓝 0))
     (hbad : Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       {X | ¬ ∀ r, Corrects X r b η c₀ δ γ C K}) atTop (𝓝 0)) :
     Tendsto (fun k => (S.corrected hT b γ m).law k
-      {x | ¬ ∃ M, ∀ i, ‖row ((S.corrected hT b γ m).rows k x - T k M) i‖ ≤ 2 * b})
+      {x | ¬ ∃ ω M, ∀ i, ‖row ((S.corrected hT b γ m).rows k x - T k ω M) i‖ ≤ 2 * b})
       atTop (𝓝 0) := by
   have hlim := hadm.add hbad
   rw [add_zero] at hlim
@@ -213,14 +215,14 @@ lemma corrected_rows {n d : ℕ → ℕ} {r : ℕ} {η c₀ δ C K b γ : ℝ} (
     fun k => ?_
   have m1 : MeasurePreserving (fun x : S.Ω k × Mat (n k) (d k) => x.2) (S.law k)
       (gmat (Fin (n k)) (Fin (d k))) := measurePreserving_snd
-  have key : {x | ¬ ∃ M, ∀ i, ‖row ((S.corrected hT b γ m).rows k x - T k M) i‖ ≤ 2 * b} ⊆
-      {x | ¬ Admits η c₀ δ x.2 (T k (S.rows k x)) (S.run k x.1 x.2)} ∪
+  have key : {x | ¬ ∃ ω M, ∀ i, ‖row ((S.corrected hT b γ m).rows k x - T k ω M) i‖ ≤ 2 * b} ⊆
+      {x | ¬ Admits η c₀ δ x.2 (T k x.1 (S.rows k x)) (S.run k x.1 x.2)} ∪
       (fun x => x.2) ⁻¹' {X | ¬ ∀ r, Corrects X r b η c₀ δ γ C K} := by
     intro x hx
     by_contra hno
     simp only [Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq, not_or, not_not] at hno
     obtain ⟨g1, g2⟩ := hno
-    exact hx ⟨S.rows k x, (g2 r _ _ (S.frame k x.1 x.2) g1.1 g1.2 (m k) (hm k)).2.1⟩
+    exact hx ⟨x.1, S.rows k x, (g2 r _ _ (S.frame k x.1 x.2) g1.1 g1.2 (m k) (hm k)).2.1⟩
   exact (measure_mono key).trans
     ((measure_union_le _ _).trans (add_le_add le_rfl (preserved_le m1 _)))
 
@@ -229,19 +231,20 @@ close to `ν` and to stable targets in mean square, then some stable search brin
 `2 b` of such targets, with probability tending to one. -/
 theorem stable_rows {r : ℕ} {u b : ℝ} (hu : 0 < u) {ν : Measure (Fin r → ℝ)} (hν : ν ∈ region r u)
     (hb : 0 < b) : ∃ ε > 0, ∀ (n d : ℕ → ℕ), Growing n d u → ∀ (S : Search n d r)
-      (T : ∀ k, Mat (n k) r → Mat (n k) r), (∀ k, Measurable (T k)) → Stable S.μ S.run →
-      (Steady S.μ (fun k ω X => T k (X * S.run k ω X)) fun k => √(n k)) →
+      (T : ∀ k, S.Ω k → Mat (n k) r → Mat (n k) r),
+      (∀ k, Measurable fun x : S.Ω k × Mat (n k) r => T k x.1 x.2) → Stable S.μ S.run →
+      (Steady S.μ (fun k ω X => T k ω (X * S.run k ω X)) fun k => √(n k)) →
       Tendsto (fun k => S.law k {x | ¬ (W2 (rowLaw (S.rows k x)) ν < ENNReal.ofReal ε ∧
-        ‖S.rows k x - T k (S.rows k x)‖ ≤ ε * √(n k))}) atTop (𝓝 0) →
+        ‖S.rows k x - T k x.1 (S.rows k x)‖ ≤ ε * √(n k))}) atTop (𝓝 0) →
       ∃ S' : Search n d r, Stable S'.μ S'.run ∧
-        Tendsto (fun k => S'.law k {x | ¬ ∃ M, ∀ i, ‖row (S'.rows k x - T k M) i‖ ≤ 2 * b})
+        Tendsto (fun k => S'.law k {x | ¬ ∃ ω M, ∀ i, ‖row (S'.rows k x - T k ω M) i‖ ≤ 2 * b})
           atTop (𝓝 0) := by
   obtain ⟨c₀, C, κ, hc₀, hC, hκ, hcor⟩ := stable_correction.{0} hu
   obtain ⟨η, hη, ε₀, hε₀, hen⟩ := energy_small (region_moment hν) hc₀
   obtain ⟨δ, γ, K, hδ, hγ, hK, hprob, hst⟩ := hcor b η hb hη
   refine ⟨min δ ε₀, lt_min hδ hε₀, fun n d h S T hT hSst hY hnear => ?_⟩
   have hadm : Tendsto (fun k => S.law k
-      {x | ¬ Admits η c₀ δ x.2 (T k (S.rows k x)) (S.run k x.1 x.2)}) atTop (𝓝 0) := by
+      {x | ¬ Admits η c₀ δ x.2 (T k x.1 (S.rows k x)) (S.run k x.1 x.2)}) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hnear
       (fun _ => bot_le) fun k => measure_mono fun x hx hno => hx ?_
     have hq : (0 : ℝ) ≤ √(n k) := Real.sqrt_nonneg _
@@ -250,7 +253,7 @@ theorem stable_rows {r : ℕ} {u b : ℝ} (hu : 0 < u) {ν : Measure (Fin r → 
       hno.2.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hq)⟩
   have hbad := vanish_of_exp hu hκ h
     (B := fun n d => {X | ¬ ∀ r, Corrects X r b η c₀ δ γ C K}) hprob
-  have hstable := hst r n d h S.Ω S.μ S.run (fun k ω X => T k (X * S.run k ω X)) S.frame hadm
+  have hstable := hst r n d h S.Ω S.μ S.run (fun k ω X => T k ω (X * S.run k ω X)) S.frame hadm
     (steady_of_stable S.meas hSst) hY fun k => ⌈K * (Real.log (n k) + 1)⌉₊
   exact ⟨S.corrected hT b γ fun k => ⌈K * (Real.log (n k) + 1)⌉₊, hstable,
     corrected_rows S hT (fun k => Nat.le_ceil _) hadm hbad⟩
@@ -298,8 +301,8 @@ theorem stable_succeed {a u : ℝ} (ha : 0 < a) (hu0 : 0 < u) (hu : peak (1 / a 
   obtain ⟨t, ht, hta, hνt⟩ := exists_cut ν' ha'
   have hM := rows_steady hu0 h S.frame (steady_of_stable S.meas hSst)
   have hY := evades_steady ha' ht hta h.pos hM hνt hSap
-  obtain ⟨S', h1, h2⟩ := hrows n d h S (fun k => evades (a + 2 * b) t)
-    (fun k => measurable_evades _ t (n k)) hSst hY (by
+  obtain ⟨S', h1, h2⟩ := hrows n d h S (fun k _ => evades (a + 2 * b) t)
+    (fun k => (measurable_evades _ t (n k)).comp measurable_snd) hSst hY (by
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
         (hSap (ε / 6) (by positivity)) (fun _ => bot_le) fun k => measure_mono fun x hx => ?_
       by_contra hno
@@ -312,7 +315,7 @@ theorem stable_succeed {a u : ℝ} (ha : 0 < a) (hu0 : 0 < u) (hu : peak (1 / a 
       ring)
   refine ⟨S', h1, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
     (fun _ => bot_le) fun k => measure_mono fun x hx => ?_⟩
-  rintro ⟨M, hM⟩
+  rintro ⟨-, M, hM⟩
   exact hx (clears_of_near (fun i => evade_out t _) hM)
 
 /-- **No stable success above the capacity.** -/
@@ -332,15 +335,16 @@ def IsStableCapacity (a c : ℝ) : Prop :=
 
 /-- **Theorem 1, equation (4), for noise-stable procedures.** -/
 theorem stable_capacity {a : ℝ} (ha : 0 < a)
-    (hS : ∀ (n d : ℕ → ℕ) (u : ℝ), 0 < u → Growing n d u → StableRegion n d 1 u) :
+    (hS : ∀ (n d : ℕ → ℕ) (u : ℝ), 0 < u → (∀ k, 0 < d k) → Growing n d u →
+      StableRegion n d 1 u) :
     IsStableCapacity a (1 / peak (1 / a ^ 2)) := by
   intro α hα n d hp h
   have hg := h.growing hα hp
   have hu : 0 < √(1 / α) := by positivity
   have hu2 : √(1 / α) ^ 2 = 1 / α := Real.sq_sqrt (by positivity)
   have hpk : 0 < peak (1 / a ^ 2) := peak_pos (by positivity)
-  refine ⟨fun h1 => stable_succeed ha hu ?_ hg (hS n d _ hu hg),
-    fun h1 => stable_fail ha ?_ hg (hS n d _ hu hg)⟩
+  refine ⟨fun h1 => stable_succeed ha hu ?_ hg (hS n d _ hu (fun k => (hp k).2) hg),
+    fun h1 => stable_fail ha ?_ hg (hS n d _ hu (fun k => (hp k).2) hg)⟩
   · rw [hu2]
     rwa [lt_div_iff₀ hα, mul_comm, ← lt_div_iff₀ hpk]
   · rw [hu2]

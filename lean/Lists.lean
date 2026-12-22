@@ -11,7 +11,7 @@ open Access Access.Exposure
 
 /-- A measurable choice of a best permutation. -/
 lemma exists_match {n r : ℕ} (B : Mat n r) : ∃ σ : Mat n r → Equiv.Perm (Fin n),
-    Measurable (fun A => fun i => B (σ A i) : Mat n r → Mat n r) ∧
+    (∀ (q : ℕ) (C : Mat n q), Measurable (fun A => fun i => C (σ A i) : Mat n r → Mat n q)) ∧
       ∀ A (τ : Equiv.Perm (Fin n)), ∑ i, (A i - B (σ A i)) ⬝ᵥ (A i - B (σ A i)) ≤
         ∑ i, (A i - B (τ i)) ⬝ᵥ (A i - B (τ i)) := by
   classical
@@ -29,8 +29,8 @@ lemma exists_match {n r : ℕ} (B : Mat n r) : ∃ σ : Mat n r → Equiv.Perm (
   have hm : ∀ N, MeasurableSet {A | ∀ τ, f (G N) A ≤ f τ A} := fun N => by
     rw [Set.ofPred_forall]
     exact MeasurableSet.iInter fun τ => measurableSet_le (hf _) (hf _)
-  refine ⟨fun A => G (Nat.find (hp A)), ?_, fun A => Nat.find_spec (hp A)⟩
-  exact Measurable.find (f := fun N (_ : Mat n r) => (fun i => B (G N i) : Mat n r))
+  refine ⟨fun A => G (Nat.find (hp A)), fun q C => ?_, fun A => Nat.find_spec (hp A)⟩
+  exact Measurable.find (f := fun N (_ : Mat n r) => (fun i => C (G N i) : Mat n q))
     (fun N => measurable_const) hm hp
 
 lemma rowLaw_perm {n r : ℕ} (B : Mat n r) (σ : Equiv.Perm (Fin n)) :
@@ -137,7 +137,7 @@ theorem exists_targets {r : ℕ} {μ : Measure (Fin r → ℝ)} [IsProbabilityMe
       ∀ δ > 0, ∃ ε > 0, ∀ᶠ k in atTop, ∀ M : Mat (n k) r,
         W2 (rowLaw M) μ < ENNReal.ofReal ε → ‖M - T k M‖ ≤ δ * √(n k) := by
   choose σ hσm hσ using fun k => exists_match (Z k)
-  refine ⟨fun k U i => Z k (σ k U i), hσm, fun k U => ⟨σ k U, fun i => rfl⟩, fun δ hδ => ?_⟩
+  refine ⟨fun k U i => Z k (σ k U i), fun k => hσm k r (Z k), fun k U => ⟨σ k U, fun i => rfl⟩, fun δ hδ => ?_⟩
   refine ⟨δ / 2, half_pos hδ, ?_⟩
   filter_upwards [(ENNReal.tendsto_nhds_zero.1 hZ) (ENNReal.ofReal (δ / 2))
     (by simpa using hδ)] with k hk M hM

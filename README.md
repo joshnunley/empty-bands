@@ -10,8 +10,8 @@ Verification companion to Joshua Nunley's paper. A hyperplane through the origin
 |---|---|---|
 | Theorem 1, equation (3), unrestricted search | `search_lower`, `search_upper`, `search_capacity` | Proved for any number that is the capacity. That the capacity exists is an input from the projection pursuit paper. |
 | Theorem 1, equation (4), restricted search | `product_capacity`, `small_margin` | Proved for procedures that use matrix products with a total of $o(d)$ columns. The classes of stable procedures and of adaptive scalar queries are not covered. |
-| Theorem 2, number of rounds | parts in `Survival`, `Geometry`, `Descent` | Not proved. Only deterministic steps are checked. |
-| Theorem 3, matching every row | `rows_attained` | The fitting step for matrix products is proved. The statement about lists and the converse are not. |
+| Theorem 2, number of rounds | `rounds_suffice`, `rounds_fail` | Proved for the band, with rounds of width $w=o(n)$. The noise stability of the procedures is not proved. |
+| Theorem 3, matching every row | `rows_attained`, `rows_rounds`, `rounds_near` | Both fitting steps for matrix products are proved, the second with $\log^*(n/w)+O(1)$ rounds. The statement about lists is not. |
 | Lemma 4, correction on the frame | `row_correction`, `tame_event` | Proved, except for the last assertion about noise stability. |
 | Proposition 5, price formula | `price_formula` | Proved for the restricted model. |
 | Section 5, the constant $\mathfrak m$ | `horizonMass_tendsto`, `limitMass_ge`, `peak_tendsto` | Proved, with $1/36\le\mathfrak m\le8$. |

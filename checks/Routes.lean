@@ -40,6 +40,8 @@ import SearchLimit
 import Success
 import SmallMargin
 import Survival
+import RoundFail
+import BandRounds
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
 bodies inside the namespaces Band and Access, including opaque theorem proofs.
@@ -86,6 +88,13 @@ def tests : List (Name × List Name × List Name) :=
    (`Band.product_capacity, [`Band.products_fail, `Band.attained, `Band.row_correction,
       `Band.follow_output, `Access.products_attained], [`Band.search_capacity, `Band.limitMass_ge]),
    (`Band.small_margin, [`Band.peak_tendsto, `Band.limitMass_ge], [`Band.product_capacity]),
+   (`Band.rounds_fail, [`Band.rounds_bound, `Band.alive_prob, `Band.some_near, `Band.tower_index],
+      [`Band.answer_le, `Band.row_correction, `Band.attained]),
+   (`Band.rows_rounds, [`Band.phase_prob, `Band.chain_frame, `Band.learn_chain, `Band.learn_redo,
+      `Band.Learn.procedure, `Band.loss_le, `Band.settle, `Access.products_attained],
+      [`Band.row_correction, `Band.attained]),
+   (`Band.rounds_suffice, [`Band.rows_rounds, `Band.attained],
+      [`Band.row_correction, `Band.rounds_fail]),
    (`Band.fresh_frame, [`Band.stack_gram], [`Band.product_capacity]),
    (`Band.survival_tower, [`Band.tower_mono], [`Band.product_capacity])]
 

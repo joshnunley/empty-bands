@@ -56,6 +56,30 @@ Band.small_margin reaches 264 project constants including itself
     Band.small_margin -> Band.peak_ratio -> Band.peak_tendsto
     Band.small_margin -> Band.limitMass_pos -> Band.limitMass_ge
     NO ROUTE to Band.product_capacity
+Band.rounds_fail reaches 415 project constants including itself
+    Band.rounds_fail -> Band.rounds_near -> Band.rounds_bound
+    Band.rounds_fail -> Band.rounds_near -> Band.rounds_bound -> Band.avoid_prob -> Band.alive_prob
+    Band.rounds_fail -> Band.rounds_near -> Band.rounds_bound -> Band.avoid_prob -> Band.some_near
+    Band.rounds_fail -> Band.rounds_near -> Band.rounds_bound -> Band.tower_index
+    NO ROUTE to Band.answer_le
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Band.attained
+Band.rows_rounds reaches 1390 project constants including itself
+    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.phase_prob
+    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.chain_frame
+    Band.rows_rounds -> Band.one_size -> Band.fit_short -> Band.one_phase -> Band.learn_chain
+    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.two_phases -> Band.learn_redo
+    Band.rows_rounds -> Band.one_size -> Band.fit_rounds -> Band.Learn.procedure
+    Band.rows_rounds -> Band.one_size -> Band.loss_small -> Band.loss_le
+    Band.rows_rounds -> Band.start_any -> Band.settle
+    Band.rows_rounds -> Band.start_any -> Access.products_attained
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Band.attained
+Band.rounds_suffice reaches 1885 project constants including itself
+    Band.rounds_suffice -> Band.rows_rounds
+    Band.rounds_suffice -> Band.strict_law -> Band.attained
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Band.rounds_fail
 Band.fresh_frame reaches 6 project constants including itself
     Band.fresh_frame -> Band.stack_gram
     NO ROUTE to Band.product_capacity

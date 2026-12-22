@@ -22,7 +22,7 @@ BINARY = {"mathlib", "Qq", "aesop", "batteries", "plausible", "proofwidgets",
 SOURCE = "ProjectionAccess"
 TRUST = {"propext", "Classical.choice", "Quot.sound"}
 LOGS = ["Statements", "Routes", "Inspect", "Kernel"]
-ROUTES = 12
+ROUTES = 15
 
 
 def need(test, reason):
@@ -214,7 +214,8 @@ def negative_build(out, env):
             ("Survival", "2*n*q ≤ N*prob", "3*n*q ≤ N*prob"),
             ("Geometry", "s^2+t^2 = 1", "s^2+t^2 = 2"),
             ("Success", "↔ peak (1 / a ^ 2) ≤ u ^ 2", "↔ peak (1 / a ^ 2) < u ^ 2"),
-            ("SmallMargin", "(𝓝 (2 / limitMass)) :=", "(𝓝 (1 / limitMass)) :=")]:
+            ("SmallMargin", "(𝓝 (2 / limitMass)) :=", "(𝓝 (1 / limitMass)) :="),
+            ("BandRounds", "(hcap : α < 1 / peak (1 / a ^ 2))", "(hcap : 1 / peak (1 / a ^ 2) < α)")]:
         orig = (LEAN/(mod+".lean")).read_text()
         need(orig.count(old) == 1, "Stale mutation for " + mod)
         wrong = out/"Wrong.lean"

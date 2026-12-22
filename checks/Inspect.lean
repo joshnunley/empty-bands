@@ -20,26 +20,49 @@ import Coarse
 import Necessity
 import Attained
 import Counting
-import Geometry
-import Descent
+import Survival
+import Thinning
+import Survivors
+import RoundFit
+import RoundBound
+import RoundCount
 import FirstMoment
 import DirectionLaw
-import Shrink
-import Patch
-import TameEvent
-import RowCorrection
-import Pursue
-import Moments
-import Energy
-import Horizon
-import GridBound
 import PairBand
 import SecondMoment
 import SearchCapacity
 import SearchLimit
+import RoundFail
+import Excess
+import Geometry
+import Descent
+import Shrink
+import Patch
+import TameEvent
+import Columns
+import Renew
+import RowCorrection
+import Pursue
+import Stage
+import Chain
+import CostBound
+import Blocks
+import Phase
+import Growth
+import Learn
+import LearnChain
+import Reserve
+import Moments
+import Energy
+import Settle
+import Start
+import Dims
+import RowRounds
 import Success
+import BandRounds
+import Horizon
+import GridBound
 import SmallMargin
-import Survival
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
 projection-access modules and Mathlib, and list the axioms that are reached. -/
@@ -68,26 +91,49 @@ def wanted : List Name := [
   `Necessity,
   `Attained,
   `Counting,
-  `Geometry,
-  `Descent,
+  `Survival,
+  `Thinning,
+  `Survivors,
+  `RoundFit,
+  `RoundBound,
+  `RoundCount,
   `FirstMoment,
   `DirectionLaw,
-  `Shrink,
-  `Patch,
-  `TameEvent,
-  `RowCorrection,
-  `Pursue,
-  `Moments,
-  `Energy,
-  `Horizon,
-  `GridBound,
   `PairBand,
   `SecondMoment,
   `SearchCapacity,
   `SearchLimit,
+  `RoundFail,
+  `Excess,
+  `Geometry,
+  `Descent,
+  `Shrink,
+  `Patch,
+  `TameEvent,
+  `Columns,
+  `Renew,
+  `RowCorrection,
+  `Pursue,
+  `Stage,
+  `Chain,
+  `CostBound,
+  `Blocks,
+  `Phase,
+  `Growth,
+  `Learn,
+  `LearnChain,
+  `Reserve,
+  `Moments,
+  `Energy,
+  `Settle,
+  `Start,
+  `Dims,
+  `RowRounds,
   `Success,
-  `SmallMargin,
-  `Survival]
+  `BandRounds,
+  `Horizon,
+  `GridBound,
+  `SmallMargin]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
 

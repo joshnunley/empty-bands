@@ -1,39 +1,105 @@
+import HeatDrop
+import HeatShape
+import PriceList
+import PriceOrder
+import PriceTrack
+import NextStep
+import BandCost
+import GaussFacts
+import Envelope
+import CoverMass
+import MassLimit
+import HeightLimit
 import Prices
 import Dyadic
-import Drop
-import Profiles
-import Comparison
-import Grid
-import Tail
+import PositiveMass
+import Control
+import Mixture
+import Outside
+import Coarse
+import Necessity
+import Attained
+import Counting
 import Geometry
 import Descent
-import Counting
+import FirstMoment
+import DirectionLaw
+import Shrink
+import Patch
+import TameEvent
+import RowCorrection
+import Pursue
+import Moments
+import Energy
+import Horizon
+import GridBound
+import PairBand
+import SecondMoment
+import SearchCapacity
+import SearchLimit
+import Success
+import SmallMargin
 import Survival
-import Capacity
-import Lean.Util.CollectAxioms
+import Lean
+/-! Every constant of every project module. Follow all references from them, through the
+projection-access modules and Mathlib, and list the axioms that are reached. -/
 open Lean
+
+def wanted : List Name := [
+  `HeatDrop,
+  `HeatShape,
+  `PriceList,
+  `PriceOrder,
+  `PriceTrack,
+  `NextStep,
+  `BandCost,
+  `GaussFacts,
+  `Envelope,
+  `CoverMass,
+  `MassLimit,
+  `HeightLimit,
+  `Prices,
+  `Dyadic,
+  `PositiveMass,
+  `Control,
+  `Mixture,
+  `Outside,
+  `Coarse,
+  `Necessity,
+  `Attained,
+  `Counting,
+  `Geometry,
+  `Descent,
+  `FirstMoment,
+  `DirectionLaw,
+  `Shrink,
+  `Patch,
+  `TameEvent,
+  `RowCorrection,
+  `Pursue,
+  `Moments,
+  `Energy,
+  `Horizon,
+  `GridBound,
+  `PairBand,
+  `SecondMoment,
+  `SearchCapacity,
+  `SearchLimit,
+  `Success,
+  `SmallMargin,
+  `Survival]
+
+def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+
 set_option maxHeartbeats 100000000 in
 run_cmd do
   let env ← getEnv
   let mods := env.header.moduleNames
-  let wanted : Std.HashSet Name := Std.HashSet.ofList [
-    `Prices,
-    `Dyadic,
-    `Drop,
-    `Profiles,
-    `Comparison,
-    `Grid,
-    `Tail,
-    `Geometry,
-    `Descent,
-    `Counting,
-    `Survival,
-    `Capacity]
-  let allowed : Std.HashSet Name := Std.HashSet.ofList [`propext, `Classical.choice, `Quot.sound]
   let mut files := 0
   let mut count := 0
   let mut proofs := 0
-  let mut found : Std.HashSet Name := {}
+  let mut seen : Std.HashSet Name := {}
+  let mut queue : Array Name := #[]
   for i in [:mods.size] do
     let modName := mods[i]!
     if wanted.contains modName then
@@ -41,28 +107,32 @@ run_cmd do
       let entries := env.header.moduleData[i]!.constants
       IO.println s!"MODULE {modName} {entries.size}"
       for ci in entries do
-        let n := ci.name
-        if let .axiomInfo _ := ci then throwError "Project axiom {n}"
-        let deps ← collectAxioms n
-        for dep in deps do
-          unless allowed.contains dep do
-            throwError "Unexpected axiom {dep} in {modName}.{n}"
+        if let .axiomInfo _ := ci then throwError "Project axiom {ci.name}"
+        let some found := env.find? ci.name | throwError "Missing constant {ci.name}"
+        if found.type != ci.type then throwError "Unequal types for {ci.name}"
         count := count + 1
         if ci.isTheorem then proofs := proofs + 1
-        if found.contains n then
-          let some resolved := env.find? n | throwError "Missing constant {n}"
-          if resolved.type != ci.type then throwError "Unequal types for {n}"
-          -- Generated equations can be recorded by more than one file.
-          -- Check references of each additional body as well as the resolved name.
-          for ref in ci.getUsedConstantsAsSet do
-            for dep in (← collectAxioms ref) do
-              unless allowed.contains dep do
-                throwError "Unexpected axiom {dep} via {ref} in {modName}.{n}"
-          IO.println s!"SHARED {modName} {n}"
-        found := found.insert n
-        let kind := if ci.isTheorem then "proof" else "other"
-        let names := String.intercalate " " (deps.toList.map toString)
-        IO.println (s!"CHECK {modName} {kind} {n} |" ++ (if names.isEmpty then "" else " " ++ names))
-  unless files == wanted.size && files == 12 do
-    throwError "Visited {files} project modules, expected 12"
-  IO.println s!"PASS {files} modules, {count} entries, {found.size} distinct names, {proofs} theorem entries"
+        IO.println s!"CHECK {modName} {if ci.isTheorem then "proof" else "other"} {ci.name}"
+        for n in ci.getUsedConstantsAsSet.toList ++ [ci.name] do
+          unless seen.contains n do
+            seen := seen.insert n
+            queue := queue.push n
+  let mut i := 0
+  let mut axs : Array Name := #[]
+  while h : i < queue.size do
+    let some ci := env.find? queue[i] | throwError "Missing constant {queue[i]}"
+    i := i + 1
+    if let .axiomInfo _ := ci then
+      axs := axs.push ci.name
+      unless allowed.contains ci.name do throwError "Unexpected axiom {ci.name}"
+    let more := match ci with
+      | .inductInfo v => v.ctors
+      | _ => []
+    for n in ci.getUsedConstantsAsSet.toList ++ more do
+      unless seen.contains n do
+        seen := seen.insert n
+        queue := queue.push n
+  IO.println s!"AXIOMS {" ".intercalate (axs.toList.map toString).mergeSort}"
+  unless files == wanted.length do
+    throwError "Visited {files} project modules, expected {wanted.length}"
+  IO.println s!"PASS {files} modules, {count} entries, {proofs} theorem entries, {queue.size} constants reached"

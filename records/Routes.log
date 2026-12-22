@@ -1,44 +1,65 @@
-Band.split_minimum reaches 2 project constants including itself
-    Band.split_minimum -> Band.split_identity
-    NO ROUTE to Band.separated
-Band.positive_mass reaches 28 project constants including itself
-    Band.positive_mass -> Band.normalized_mass
-    Band.positive_mass -> Band.normalized_mass -> Band.survives_drop
-    Band.positive_mass -> Band.normalized_mass -> Band.geometric_seven
-    Band.positive_mass -> Band.drop_loss
-    Band.positive_mass -> Band.drop_loss -> Band.translate_loss
-    Band.positive_mass -> Band.drop_mass_antitone -> Band.drop_below
-    NO ROUTE to Band.separated
-Band.extension_loss reaches 10 project constants including itself
-    Band.extension_loss -> Band.drop_height_loss
-    Band.extension_loss -> Band.drop_height_loss -> Band.translate_loss
-    Band.extension_loss -> Band.geometric_thirteen
-    NO ROUTE to Band.separated
-Band.finite_grid reaches 18 project constants including itself
-    Band.finite_grid -> Band.tail_mass
-    Band.finite_grid -> Band.horizon
-    Band.finite_grid -> Band.grid_upper
-    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.compare_masses
-    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.propagate
-    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison
-    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.initial_bound
-    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.propagate -> Band.propagate_heat
-    Band.finite_grid -> Band.grid_upper -> Band.grid_profile -> Band.cut_comparison -> Band.propagate -> Band.propagate_drop
-    NO ROUTE to Band.separated
-Band.tangent_bound reaches 9 project constants including itself
-    Band.tangent_bound -> Band.tangent_gram
-    Band.tangent_bound -> Band.tangent_gram -> Band.orthogonal
-    NO ROUTE to Band.separated
+Band.limitMass_ge reaches 221 project constants including itself
+    Band.limitMass_ge -> Band.dyad_horizon -> Band.dyad_mass -> Band.survives_drop
+    Band.limitMass_ge -> Band.dyad_horizon -> Band.dyad_mass -> Band.dyad_loss -> Band.drop_loss
+    Band.limitMass_ge -> Band.dyad_horizon -> Band.heat_mass
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Band.answer_le
+Band.horizonMass_tendsto reaches 184 project constants including itself
+    Band.horizonMass_tendsto -> Band.horizonMass_anti
+    Band.horizonMass_tendsto -> Band.horizonMass_anti -> Band.mass_le_horizon -> Band.masses_bdd -> Band.answer_le_cover
+    NO ROUTE to Band.limitMass_ge
+Band.grid_bounds reaches 302 project constants including itself
+    Band.grid_bounds -> Band.horizon_error
+    Band.grid_bounds -> Band.horizon_error -> Band.extend -> Band.answer_below
+    Band.grid_bounds -> Band.second_moment
+    NO ROUTE to Band.row_correction
+Band.peak_tendsto reaches 216 project constants including itself
+    Band.peak_tendsto -> Band.horizonMass_tendsto
+    Band.peak_tendsto -> Band.peak_ge
+    NO ROUTE to Band.row_correction
+Band.search_capacity reaches 171 project constants including itself
+    Band.search_capacity -> Band.search_upper -> Band.first_moment
+    Band.search_capacity -> Band.search_upper -> Band.first_moment -> Band.union_estimate -> Band.count_trials
+    Band.search_capacity -> Band.search_lower -> Band.ratio_bound -> Band.second_moment_bound
+    Band.search_capacity -> Band.search_lower -> Band.ratio_bound -> Band.second_moment_bound -> Band.angle_law
+    Band.search_capacity -> Band.search_lower -> Band.ratio_bound -> Band.away -> Band.both_parallel
+    NO ROUTE to Band.product_capacity
+    NO ROUTE to Band.row_correction
+Band.row_correction reaches 158 project constants including itself
+    Band.row_correction -> Band.tame_event
+    Band.row_correction -> Band.patch_all -> Band.fix_step
+    Band.row_correction -> Band.patch_all -> Band.fix_step -> Band.move_frame
+    Band.row_correction -> Band.patch_all -> Band.fix_step -> Band.move_error
+    NO ROUTE to Band.answer_le
+    NO ROUTE to Band.attained
+Band.products_fail reaches 887 project constants including itself
+    Band.products_fail -> Band.region_far -> Band.answer_le
+    Band.products_fail -> Band.region_far -> Band.answer_le -> Band.answer_track
+    Band.products_fail -> Access.products_confined
+    NO ROUTE to Band.attained
+    NO ROUTE to Band.row_correction
+Band.attained reaches 541 project constants including itself
+    Band.attained -> Band.grid_disp -> Band.common_control
+    Band.attained -> Band.grid_disp -> Band.common_control -> Band.price_control
+    Band.attained -> Band.limit_near -> Access.limit_loose
+    Band.attained -> Band.limit_near -> Access.tighten
+    NO ROUTE to Band.row_correction
+Band.product_capacity reaches 1810 project constants including itself
+    Band.product_capacity -> Band.products_fail
+    Band.product_capacity -> Band.products_succeed -> Band.attained
+    Band.product_capacity -> Band.products_succeed -> Band.rows_attained -> Band.row_correction
+    Band.product_capacity -> Band.products_succeed -> Band.rows_attained -> Band.follow_output
+    Band.product_capacity -> Band.products_succeed -> Band.rows_attained -> Access.products_attained
+    NO ROUTE to Band.search_capacity
+    NO ROUTE to Band.limitMass_ge
+Band.small_margin reaches 264 project constants including itself
+    Band.small_margin -> Band.peak_ratio -> Band.peak_tendsto
+    Band.small_margin -> Band.limitMass_pos -> Band.limitMass_ge
+    NO ROUTE to Band.product_capacity
 Band.fresh_frame reaches 6 project constants including itself
     Band.fresh_frame -> Band.stack_gram
-    NO ROUTE to Band.separated
-Band.union_estimate reaches 5 project constants including itself
-    Band.union_estimate -> Band.count_trials
-    NO ROUTE to Band.separated
-Band.outer_bound reaches 2 project constants including itself
-    Band.outer_bound -> Band.outer_max
-    NO ROUTE to Band.separated
+    NO ROUTE to Band.product_capacity
 Band.survival_tower reaches 6 project constants including itself
     Band.survival_tower -> Band.tower_mono
-    NO ROUTE to Band.separated
+    NO ROUTE to Band.product_capacity
 Proof dependency routes passed.

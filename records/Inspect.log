@@ -1,150 +1,1346 @@
+MODULE HeatDrop 55
+CHECK HeatDrop proof Band.drop_eq
+CHECK HeatDrop other Band.Profile.rec
+CHECK HeatDrop proof Band.Profile.bound
+CHECK HeatDrop other Band.heat
+CHECK HeatDrop proof Band.heat_zero
+CHECK HeatDrop proof Band.drop_eq._simp_1_6
+CHECK HeatDrop proof Band.drop_eq._simp_1_7
+CHECK HeatDrop proof Band.drop_smul
+CHECK HeatDrop proof Band.drop_eq._simp_1_4
+CHECK HeatDrop proof Band.drop_eq._simp_1_2
+CHECK HeatDrop proof Band.drop_smul._simp_1_7
+CHECK HeatDrop proof Band.drop_smul._simp_1_6
+CHECK HeatDrop proof Band.drop_smul._simp_1_2
+CHECK HeatDrop proof Band.drop_smul._simp_1_4
+CHECK HeatDrop proof Band.Profile.anti
+CHECK HeatDrop proof Band.Profile.lip
+CHECK HeatDrop other Band.Profile.mk._flat_ctor
+CHECK HeatDrop proof Band.Profile.cont
+CHECK HeatDrop proof Band.heat_heat
+CHECK HeatDrop proof Band.Profile.int
+CHECK HeatDrop proof Band.drop_le
+CHECK HeatDrop proof Band.drop_affine
+CHECK HeatDrop proof Band.drop_eq._simp_1_1
+CHECK HeatDrop proof Band.Profile.even
+CHECK HeatDrop proof Band.heat.eq_1
+CHECK HeatDrop proof Band.heat_mono
+CHECK HeatDrop proof Band.heat_affine
+CHECK HeatDrop other Band.Profile
+CHECK HeatDrop proof Band.heat_drop_le
+CHECK HeatDrop other Band.Profile.recOn
+CHECK HeatDrop proof Band.drop_drop
+CHECK HeatDrop proof Band.drop_eq._simp_1_3
+CHECK HeatDrop proof Band.drop_le_self
+CHECK HeatDrop proof Band.drop_smul._simp_1_5
+CHECK HeatDrop proof Band.drop_eq._simp_1_5
+CHECK HeatDrop proof Band.Profile.shift_int
+CHECK HeatDrop proof Band.drop_smul._simp_1_3
+CHECK HeatDrop proof Band.drop_zero
+CHECK HeatDrop proof Band.Profile.nonneg
+CHECK HeatDrop proof Band.drop_smul._simp_1_8
+CHECK HeatDrop proof Band.drop_mono
+CHECK HeatDrop proof Band.heat_smul
+CHECK HeatDrop proof Band.drop_nonneg
+CHECK HeatDrop proof Band.Profile.abs
+CHECK HeatDrop proof Band.Profile.le_zero
+CHECK HeatDrop proof Band.gauss.eq_1
+CHECK HeatDrop other Band.Profile.casesOn
+CHECK HeatDrop proof Band.le_drop
+CHECK HeatDrop proof Band.drop.eq_1
+CHECK HeatDrop other Band.drop
+CHECK HeatDrop other Band.Profile.mk
+CHECK HeatDrop proof Band.drop_bdd
+CHECK HeatDrop proof Band.Profile.smul
+CHECK HeatDrop other Band.gauss
+CHECK HeatDrop proof Band.Profile.drop
+MODULE HeatShape 41
+CHECK HeatShape proof Band.dens_eq
+CHECK HeatShape proof Band.dens_total
+CHECK HeatShape proof Band.dens.eq_1
+CHECK HeatShape proof Band.Profile.dens_mul
+CHECK HeatShape proof Band.dens_nonneg
+CHECK HeatShape proof Band.heat_even
+CHECK HeatShape other Band.dens
+CHECK HeatShape proof Band.mass_mono
+CHECK HeatShape proof Band.drop_mass_le
+CHECK HeatShape proof Band.dens_le
+CHECK HeatShape proof Band.heat_slope
+CHECK HeatShape proof Band.heat_int
+CHECK HeatShape proof Band.heat_dens
+CHECK HeatShape proof Band.mass.eq_1
+CHECK HeatShape other Band.mass
+CHECK HeatShape proof Band.dens_slope._simp_1_3
+CHECK HeatShape proof Band.dens_slope._simp_1_5
+CHECK HeatShape proof Band.drop_height_loss
+CHECK HeatShape proof Band.mass_nonneg
+CHECK HeatShape proof Band.drop_loss
+CHECK HeatShape proof Band.dens_slope._simp_1_1
+CHECK HeatShape proof Band.dens_anti
+CHECK HeatShape proof Band.heat_nonneg
+CHECK HeatShape proof Band.dens_slope
+CHECK HeatShape proof Band.integral_gauss_neg
+CHECK HeatShape proof Band.heat_mass
+CHECK HeatShape proof Band.translate_loss
+CHECK HeatShape proof Band.dens_cont
+CHECK HeatShape proof Band.integral_gauss
+CHECK HeatShape proof _private.HeatShape.0.Band.prod_int
+CHECK HeatShape proof Band.dens_int
+CHECK HeatShape proof _private.HeatShape.0.Band.heat_anti_pos
+CHECK HeatShape proof Band.Profile.heat
+CHECK HeatShape proof Band.mass_half
+CHECK HeatShape proof Band.dens._proof_1
+CHECK HeatShape proof Band.dens_neg
+CHECK HeatShape proof Band.heat_le
+CHECK HeatShape proof Band.dens_slope._simp_1_4
+CHECK HeatShape proof Band.dens_slope._simp_1_2
+CHECK HeatShape proof Band.dens_slope._simp_1_7
+CHECK HeatShape proof Band.dens_slope._simp_1_6
+MODULE PriceList 96
+CHECK PriceList other Band.last._sunfold
+CHECK PriceList proof Band.IsPrice.cases
+CHECK PriceList proof Band.evolve_affine
+CHECK PriceList proof Band.evolve.eq_1
+CHECK PriceList other _private.PriceList.0.Band.Steps.match_1.splitter
+CHECK PriceList other Band.Steps._f
+CHECK PriceList proof Band.Steps.last_pos
+CHECK PriceList proof Band.evolve.eq_def
+CHECK PriceList proof Band.Steps.span_nonneg
+CHECK PriceList proof Band.evolve_le_heat
+CHECK PriceList proof Band.span_append
+CHECK PriceList other Band.base
+CHECK PriceList other Band.last._unsafe_rec
+CHECK PriceList other Band.IsPrice.casesOn
+CHECK PriceList proof Band.evolve.eq_2
+CHECK PriceList proof Band.Steps.eq_2
+CHECK PriceList proof Band.Steps.last_le
+CHECK PriceList proof Band.last_append
+CHECK PriceList proof Band.steps_append._simp_1_7
+CHECK PriceList proof Band.Steps.mem_le
+CHECK PriceList proof Band.Steps.budget_ge
+CHECK PriceList proof Band.evolve_profile
+CHECK PriceList other Band.evolve._sunfold
+CHECK PriceList other Band.last
+CHECK PriceList proof Band.IsPrice.cases._simp_1_5
+CHECK PriceList other _private.PriceList.0.Band.evolve.match_1.splitter
+CHECK PriceList proof Band.evolve_mono
+CHECK PriceList other Band.IsPrice
+CHECK PriceList proof Band.Steps.span_pos
+CHECK PriceList proof Band.drop_size
+CHECK PriceList other Band.evolve._unsafe_rec
+CHECK PriceList proof Band.last.eq_def
+CHECK PriceList proof Band.Steps.budget_nonneg
+CHECK PriceList proof Band.IsPrice.budget_le
+CHECK PriceList proof Band.budget.eq_1
+CHECK PriceList proof Band.evolve_append
+CHECK PriceList other Band.evolve
+CHECK PriceList other Band.Steps._unsafe_rec
+CHECK PriceList proof Band.budget_nil
+CHECK PriceList proof Band.span_cons
+CHECK PriceList proof Band.Steps.eq_def
+CHECK PriceList proof Band.isPrice_cons
+CHECK PriceList other Band.budget
+CHECK PriceList other Band.IsPrice.recOn
+CHECK PriceList proof Band.IsPrice.cases._simp_1_4
+CHECK PriceList other Band.Steps
+CHECK PriceList proof Band.base_eq_zero
+CHECK PriceList proof Band.drop_base._simp_1_3
+CHECK PriceList other Band.evolve.match_1
+CHECK PriceList proof Band.base.eq_1
+CHECK PriceList other Band.answer
+CHECK PriceList other Band.answer.match_1
+CHECK PriceList other Band.Steps.match_1
+CHECK PriceList proof Band.Steps.last_le_mem
+CHECK PriceList proof Band.steps_iff._simp_1_5
+CHECK PriceList proof Band.drop_base._simp_1_5
+CHECK PriceList proof _private.PriceList.0.Band.evolve.match_1.eq_1
+CHECK PriceList proof Band.base_eq_of_le
+CHECK PriceList proof Band.IsPrice.nonempty
+CHECK PriceList proof Band.evolve_mass_le
+CHECK PriceList proof Band.IsPrice.positive
+CHECK PriceList proof Band.evolve_smul
+CHECK PriceList proof Band.budget_append
+CHECK PriceList proof Band.base_profile
+CHECK PriceList proof Band.budget_cons
+CHECK PriceList proof Band.drop_base._simp_1_1
+CHECK PriceList proof _private.PriceList.0.Band.evolve.match_1.eq_2
+CHECK PriceList proof Band.span.eq_1
+CHECK PriceList proof Band.drop_base
+CHECK PriceList proof Band.steps_iff
+CHECK PriceList proof Band.IsPrice.span_eq
+CHECK PriceList other Band.IsPrice.cases.match_1_1
+CHECK PriceList other Band.span
+CHECK PriceList other Band.evolve._f
+CHECK PriceList proof Band.Steps.eq_1
+CHECK PriceList proof Band.Steps.weaken
+CHECK PriceList other Band.IsPrice.rec
+CHECK PriceList other Band.last._f
+CHECK PriceList proof _private.PriceList.0.Band.Steps.match_1.eq_2
+CHECK PriceList proof Band.last.eq_1
+CHECK PriceList proof Band.steps_append
+CHECK PriceList other Band.IsPrice.mk
+CHECK PriceList proof _private.PriceList.0.Band.Steps.match_1.eq_1
+CHECK PriceList proof Band.last.eq_2
+CHECK PriceList proof Band.span_nil
+CHECK PriceList proof Band.IsPrice.duration
+CHECK PriceList other Band.IsPrice.mk._flat_ctor
+CHECK PriceList proof Band.IsPrice.decreasing
+CHECK PriceList other Band.Steps._sunfold
+CHECK PriceList proof Band.IsPrice.cases._simp_1_3
+CHECK PriceList proof Band.drop_base._simp_1_2
+CHECK PriceList proof Band.drop_base._simp_1_4
+CHECK PriceList proof Band.steps_iff._simp_1_6
+CHECK PriceList proof Band.drop_base._simp_1_7
+CHECK PriceList proof Band.drop_base._simp_1_6
+CHECK PriceList proof Band.steps_iff._simp_1_4
+MODULE PriceOrder 45
+CHECK PriceOrder other Band.Below.cons
+CHECK PriceOrder proof Band.heat_scale._simp_1_5
+CHECK PriceOrder proof Band.steps_cons
+CHECK PriceOrder other Band.Below.below.rec
+CHECK PriceOrder proof Band.answer_profile
+CHECK PriceOrder proof Band.drop_scale
+CHECK PriceOrder proof Band.drop_scale._simp_1_4
+CHECK PriceOrder proof Band.drop_scale._simp_1_6
+CHECK PriceOrder proof Band.answer.eq_2
+CHECK PriceOrder proof Band.drop_scale._simp_1_2
+CHECK PriceOrder proof Band.drop_scale._simp_1_7
+CHECK PriceOrder proof Band.heat_scale._simp_1_6
+CHECK PriceOrder proof Band.heat_scale._simp_1_2
+CHECK PriceOrder proof Band.Below.brecOn
+CHECK PriceOrder other Band.Below.below
+CHECK PriceOrder proof Band.heat_scale._simp_1_7
+CHECK PriceOrder proof _private.PriceOrder.0.Band.answer.match_1.eq_2
+CHECK PriceOrder proof Band.heat_scale._simp_1_4
+CHECK PriceOrder other _private.PriceOrder.0.Band.answer.match_1.splitter
+CHECK PriceOrder other Band.Below.nil
+CHECK PriceOrder proof Band.cut
+CHECK PriceOrder proof Band.evolve_below
+CHECK PriceOrder other Band.Below
+CHECK PriceOrder other Band.Below.recOn
+CHECK PriceOrder proof Band.evolve_cons
+CHECK PriceOrder proof Band.Below.eq_nil
+CHECK PriceOrder proof Band.drop_scale._simp_1_1
+CHECK PriceOrder proof Band.heat_scale._simp_1_1
+CHECK PriceOrder proof Band.evolve_const
+CHECK PriceOrder proof Band.drop_scale._simp_1_5
+CHECK PriceOrder proof _private.PriceOrder.0.Band.answer.match_1.eq_1
+CHECK PriceOrder proof Band.drop_scale._simp_1_3
+CHECK PriceOrder proof Band.evolve_scale
+CHECK PriceOrder other Band.Below.below.nil
+CHECK PriceOrder other Band.Below.rec
+CHECK PriceOrder proof Band.answer.eq_1
+CHECK PriceOrder proof Band.heat_scale._simp_1_3
+CHECK PriceOrder other Band.Below.below.casesOn
+CHECK PriceOrder proof Band.answer_below
+CHECK PriceOrder proof Band.heat_scale
+CHECK PriceOrder other Band.Below.casesOn
+CHECK PriceOrder proof Band.answer_eq
+CHECK PriceOrder proof Band.evolve_split
+CHECK PriceOrder other Band.Below.below.cons
+CHECK PriceOrder other Band.evolve_below.match_1_1
+MODULE PriceTrack 35
+CHECK PriceTrack proof Band.track._proof_1_7
+CHECK PriceTrack proof Band.track._proof_1_5
+CHECK PriceTrack proof Band.shift_cost._simp_1_3
+CHECK PriceTrack other Band.Track.mk
+CHECK PriceTrack proof Band.Track.step
+CHECK PriceTrack proof Band.shift_cost._simp_1_5
+CHECK PriceTrack proof Band.track._proof_1_6
+CHECK PriceTrack proof Band.shift_cost._proof_1_8
+CHECK PriceTrack proof Band.shift_cost._simp_1_1
+CHECK PriceTrack proof Band.shift_budget
+CHECK PriceTrack proof Band.shift_cost
+CHECK PriceTrack proof Band.track
+CHECK PriceTrack other Band.Track
+CHECK PriceTrack other Band.Track.casesOn
+CHECK PriceTrack proof Band.evolve_shift
+CHECK PriceTrack proof Band.track._proof_1_9
+CHECK PriceTrack proof Band.shift_cost._proof_1_10
+CHECK PriceTrack proof Band.track._proof_1_4
+CHECK PriceTrack other Band.Track.rec
+CHECK PriceTrack proof Band.shift_cost._simp_1_7
+CHECK PriceTrack proof Band.shift_cost._simp_1_2
+CHECK PriceTrack proof Band.shift_cost._simp_1_6
+CHECK PriceTrack other Band.Track.mk._flat_ctor
+CHECK PriceTrack proof Band.Track.prof
+CHECK PriceTrack proof Band.shift_cost._simp_1_4
+CHECK PriceTrack proof Band.Track.pos
+CHECK PriceTrack other Band.Track.recOn
+CHECK PriceTrack proof Band.track._proof_1_2
+CHECK PriceTrack proof Band.track._proof_1_3
+CHECK PriceTrack proof Band.track._proof_1_10
+CHECK PriceTrack proof Band.shift_cost._proof_1_9
+CHECK PriceTrack proof Band.track._proof_1_8
+CHECK PriceTrack proof Band.answer_track
+CHECK PriceTrack proof Band.Track.mono
+CHECK PriceTrack proof Band.track._proof_1_1
+MODULE NextStep 9
+CHECK NextStep proof Band.fresh
+CHECK NextStep proof Band.heat_cos
+CHECK NextStep proof Band.pi_update._simp_1_3
+CHECK NextStep proof Band.pi_update._simp_1_1
+CHECK NextStep proof Band.pi_update
+CHECK NextStep proof Band.gauss_scaled
+CHECK NextStep proof Band.gauss_coord
+CHECK NextStep proof Band.fresh_of_bound
+CHECK NextStep proof Band.pi_update._simp_1_2
+MODULE BandCost 62
+CHECK BandCost proof Band.pull
+CHECK BandCost other Band.rate
+CHECK BandCost other Band.place
+CHECK BandCost proof Band.pull_pred
+CHECK BandCost proof Band.rate.eq_2
+CHECK BandCost proof Band.place.eq_2
+CHECK BandCost proof Band.rate.eq_def
+CHECK BandCost proof Band.place.eq_def
+CHECK BandCost proof Band.place_eq
+CHECK BandCost proof Band.place_eq._simp_1_7
+CHECK BandCost proof Band.place_eq._simp_1_10
+CHECK BandCost proof Band.final_shift._simp_1_5
+CHECK BandCost proof Band.place_steps
+CHECK BandCost other Band.rate._sunfold
+CHECK BandCost other Band.place._sunfold
+CHECK BandCost proof Band.place_meas
+CHECK BandCost proof Band.place_eq._simp_1_12
+CHECK BandCost proof Band.before_top
+CHECK BandCost proof Band.final_shift._simp_1_6
+CHECK BandCost proof Band.final_shift._simp_1_4
+CHECK BandCost proof Band.final_shift._simp_1_7
+CHECK BandCost proof Band.final_shift._simp_1_2
+CHECK BandCost proof Band.energy_total
+CHECK BandCost proof Band.rate_sq
+CHECK BandCost proof Band.pred_memLp
+CHECK BandCost proof Band.rate_memLp
+CHECK BandCost proof Band.place_steps._proof_1_5
+CHECK BandCost other Band.rate._f
+CHECK BandCost other Band.place._f
+CHECK BandCost proof Band.place_step
+CHECK BandCost proof Band.rate.eq_1
+CHECK BandCost proof Band.place.eq_1
+CHECK BandCost proof Band.place_eq._simp_1_11
+CHECK BandCost proof Band.explained.eq_1
+CHECK BandCost proof Band.place_eq._simp_1_13
+CHECK BandCost proof Band.pred._proof_1
+CHECK BandCost other Band.pred
+CHECK BandCost proof Band.place_eq._simp_1_9
+CHECK BandCost proof Band.final_shift
+CHECK BandCost proof Band.place_eq._simp_1_8
+CHECK BandCost other Band.rate.match_1
+CHECK BandCost proof Band.coord_memLp
+CHECK BandCost proof Band.place_step._simp_1_4
+CHECK BandCost other Band.inside
+CHECK BandCost other Band.rate._unsafe_rec
+CHECK BandCost other Band.place._unsafe_rec
+CHECK BandCost proof Band.pred_meas
+CHECK BandCost proof Band.pred_last
+CHECK BandCost proof Band.final_shift._simp_1_3
+CHECK BandCost other Band.explained
+CHECK BandCost proof Band.place_steps._proof_1_4
+CHECK BandCost proof _private.BandCost.0.Band.rate.match_1.eq_2
+CHECK BandCost proof Band.place_eq._proof_1_14
+CHECK BandCost proof Band.energy_gap
+CHECK BandCost proof Band.answer_le._simp_1_1
+CHECK BandCost other _private.BandCost.0.Band.rate.match_1.splitter
+CHECK BandCost proof Band.inside.eq_1
+CHECK BandCost proof Band.rate_meas
+CHECK BandCost proof _private.BandCost.0.Band.rate.match_1.eq_1
+CHECK BandCost proof Band.final_shift._simp_1_1
+CHECK BandCost proof Band.increment_meas
+CHECK BandCost proof Band.answer_le
+MODULE GaussFacts 27
+CHECK GaussFacts proof Band.pow_mul_int
+CHECK GaussFacts proof Band.moment_two
+CHECK GaussFacts proof Band.moment_step._simp_1_6
+CHECK GaussFacts proof Band.moment_step._simp_1_2
+CHECK GaussFacts proof Band.moment_step._simp_1_7
+CHECK GaussFacts proof Band.moment_step._simp_1_4
+CHECK GaussFacts proof Band.stein_gap._simp_1_7
+CHECK GaussFacts proof Band.stein_gap._simp_1_4
+CHECK GaussFacts proof Band.stein_gap._simp_1_2
+CHECK GaussFacts proof Band.stein_gap._simp_1_6
+CHECK GaussFacts proof Band.pow_int
+CHECK GaussFacts proof Band.moment_one
+CHECK GaussFacts proof Band.moment_two'
+CHECK GaussFacts proof Band.stein_gap._simp_1_5
+CHECK GaussFacts proof Band.stein_gap._simp_1_8
+CHECK GaussFacts proof Band.variance_le
+CHECK GaussFacts proof Band.dens_deriv
+CHECK GaussFacts proof Band.stein_gap
+CHECK GaussFacts proof Band.moment_even
+CHECK GaussFacts proof Band.moment_odd
+CHECK GaussFacts proof Band.stein_gap._simp_1_1
+CHECK GaussFacts proof Band.moment_step._simp_1_5
+CHECK GaussFacts proof Band.moment_step._simp_1_3
+CHECK GaussFacts proof Band.stein_gap._simp_1_3
+CHECK GaussFacts proof Band.dens_pow_int
+CHECK GaussFacts proof Band.moment_step._simp_1_1
+CHECK GaussFacts proof Band.moment_step
+MODULE Envelope 34
+CHECK Envelope proof Band.Enveloped.drop
+CHECK Envelope proof Band.answer_le_cover
+CHECK Envelope proof Band.part_heat._simp_1_2
+CHECK Envelope proof Band.pos_sq_int
+CHECK Envelope proof Band.gap_nonneg
+CHECK Envelope other Band.cover
+CHECK Envelope proof Band.part.eq_1
+CHECK Envelope proof Band.cover_nonneg
+CHECK Envelope proof Band.part_nonneg
+CHECK Envelope proof Band.gap_diff
+CHECK Envelope proof Band.gap_shift_int
+CHECK Envelope proof Band.Enveloped.heat
+CHECK Envelope proof Band.gap_growth'
+CHECK Envelope proof Band.part_int
+CHECK Envelope proof Band.part_le_one
+CHECK Envelope other Band.part
+CHECK Envelope proof Band.gap_sq_le
+CHECK Envelope proof Band.gap.eq_1
+CHECK Envelope other Band.gap
+CHECK Envelope proof Band.gap_sq_heat
+CHECK Envelope proof Band.id_int
+CHECK Envelope proof Band.gap_sq_int
+CHECK Envelope proof Band.gap_zero
+CHECK Envelope other Band.Enveloped
+CHECK Envelope proof Band.cover.eq_1
+CHECK Envelope proof Band.part_heat
+CHECK Envelope proof Band.Enveloped.evolve
+CHECK Envelope proof Band.gauss_add
+CHECK Envelope proof Band.gap_growth
+CHECK Envelope proof Band.gap_cont
+CHECK Envelope proof Band.enveloped_base
+CHECK Envelope proof Band.gap_heat
+CHECK Envelope proof Band.pos_int
+CHECK Envelope proof Band.enveloped_answer
+MODULE CoverMass 21
+CHECK CoverMass proof Band.slab_eq
+CHECK CoverMass proof Band.cover_lintegral_zero
+CHECK CoverMass proof Band.slab_two_le
+CHECK CoverMass proof Band.slab_integral
+CHECK CoverMass proof Band.slab_integral._simp_1_2
+CHECK CoverMass proof Band.slab_integral._simp_1_4
+CHECK CoverMass proof Band.slab_measurable._simp_1_3
+CHECK CoverMass proof Band.cover_bounds
+CHECK CoverMass proof Band.slab_int_right
+CHECK CoverMass proof Band.cover_slab
+CHECK CoverMass proof Band.slab_zero_le
+CHECK CoverMass proof Band.slab_measurable
+CHECK CoverMass proof Band.slab_int
+CHECK CoverMass proof Band.slab_integral._simp_1_3
+CHECK CoverMass proof Band.poly_int
+CHECK CoverMass proof Band.slab_nonneg
+CHECK CoverMass proof Band.cover_lintegral
+CHECK CoverMass proof Band.slab_measurable._simp_1_2
+CHECK CoverMass proof Band.moments_shift
+CHECK CoverMass proof Band.slab.eq_1
+CHECK CoverMass other Band.slab
+MODULE MassLimit 28
+CHECK MassLimit proof Band.horizonMass_le
+CHECK MassLimit other Band.horizonMass
+CHECK MassLimit proof Band.constant_price
+CHECK MassLimit other Band.limitMass
+CHECK MassLimit other Band.IsPrice.cut.match_1_1
+CHECK MassLimit proof Band.horizonMass_tendsto
+CHECK MassLimit proof Band.IsPrice.pos
+CHECK MassLimit proof Band.mass_le_horizon
+CHECK MassLimit proof Band.masses_nonempty
+CHECK MassLimit proof Band.limitMass_nonneg
+CHECK MassLimit proof Band.IsPrice.cut
+CHECK MassLimit proof Band.horizonMass_anti
+CHECK MassLimit proof Band.limit_bdd
+CHECK MassLimit proof Band.limitMass_le
+CHECK MassLimit proof Band.mass_le_eight
+CHECK MassLimit proof Band.heat_second
+CHECK MassLimit proof Band.second_moment
+CHECK MassLimit proof Band.tail_le
+CHECK MassLimit proof Band.second_mono
+CHECK MassLimit proof Band.mass_ofReal
+CHECK MassLimit proof Band.masses_bdd
+CHECK MassLimit proof Band.second_one
+CHECK MassLimit proof Band.mass_cut
+CHECK MassLimit proof Band.horizonMass_nonneg
+CHECK MassLimit proof Band.mass_one
+CHECK MassLimit other Band.masses
+CHECK MassLimit proof Band.limitMass_le_eight
+CHECK MassLimit proof Band.answer_mass_nonneg
+MODULE HeightLimit 18
+CHECK HeightLimit proof Band.answer_le_mass
+CHECK HeightLimit proof Band.le_peak
+CHECK HeightLimit proof Band.dens_scaled._simp_1_3
+CHECK HeightLimit proof Band.dens_scaled._simp_1_1
+CHECK HeightLimit other Band.peak
+CHECK HeightLimit proof Band.peak_bdd
+CHECK HeightLimit proof Band.dens_scaled._simp_1_5
+CHECK HeightLimit proof Band.dens_flat
+CHECK HeightLimit proof Band.dens_scaled._simp_1_6
+CHECK HeightLimit proof Band.dens_scaled._simp_1_7
+CHECK HeightLimit proof Band.dens_scaled._simp_1_2
+CHECK HeightLimit proof Band.dens_scaled._simp_1_4
+CHECK HeightLimit proof Band.peak_tendsto._simp_1_1
+CHECK HeightLimit proof Band.peak_tendsto
+CHECK HeightLimit proof Band.heat_ge
+CHECK HeightLimit proof Band.peak_ge
+CHECK HeightLimit proof Band.dens_scaled
+CHECK HeightLimit proof Band.peak_le
 MODULE Prices 3
-CHECK Prices proof Band.split_identity | propext Classical.choice Quot.sound
-CHECK Prices proof Band.split_minimum | propext Classical.choice Quot.sound
-CHECK Prices proof Band.harmonic | propext Classical.choice Quot.sound
+CHECK Prices proof Band.split_identity
+CHECK Prices proof Band.split_minimum
+CHECK Prices proof Band.harmonic
 MODULE Dyadic 7
-CHECK Dyadic proof Band.normalized_mass | propext Classical.choice Quot.sound
-CHECK Dyadic proof Band.survives_drop | propext Classical.choice Quot.sound
-CHECK Dyadic proof Band.quarter_root | propext Classical.choice Quot.sound
-CHECK Dyadic proof Band.geometric_seven | propext Classical.choice Quot.sound
-CHECK Dyadic proof Band.geometric_thirteen | propext Classical.choice Quot.sound
-CHECK Dyadic proof Band.eighth_root | propext Classical.choice Quot.sound
-CHECK Dyadic proof Band.geom_bound | propext Classical.choice Quot.sound
-MODULE Drop 7
-CHECK Drop proof Band.Mass._proof_1 | propext
-CHECK Drop other Band.Mass | propext Classical.choice Quot.sound
-CHECK Drop proof Band.drop_below | propext Classical.choice Quot.sound
-CHECK Drop other Band.Drop | propext Classical.choice Quot.sound
-CHECK Drop proof Band.drop_height_loss | propext Classical.choice Quot.sound
-CHECK Drop proof Band.drop_loss | propext Classical.choice Quot.sound
-CHECK Drop proof Band.translate_loss | propext Classical.choice Quot.sound
-MODULE Profiles 40
-CHECK Profiles proof Band.Stage.hd | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.kernel_bound._simp_1_1 | propext
-CHECK Profiles proof Band.extension_loss | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.intf | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.kernel_bound._simp_1_5 | propext
-CHECK Profiles other Band.Stage | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.kernel_bound._simp_1_3 | propext
-CHECK Profiles proof Band.Stage.intg | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.decreasing | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.noConfusionType | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.mk.injEq | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.slope | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.mk.sizeOf_spec | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.mk._flat_ctor | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.mk | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.step | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.casesOn | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.mk.inj | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.mk.noConfusion | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.positive_mass | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.ctorIdx | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage._sizeOf_inst | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage._sizeOf_1 | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.cf | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.kernel_bound | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.kernel_bound._simp_1_2 | propext
-CHECK Profiles proof Band.kernel_bound._simp_1_7 | propext
-CHECK Profiles proof Band.kernel_bound._simp_1_6 | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.kernel_bound._simp_1_4 | propext
-CHECK Profiles other Band.Stage.noConfusion | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.recOn | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.drop_mass_antitone | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.rec | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.height | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.H | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.L | propext Classical.choice Quot.sound
-CHECK Profiles other Band.Stage.d | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.hL | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.kernel | propext Classical.choice Quot.sound
-CHECK Profiles proof Band.Stage.cg | propext Classical.choice Quot.sound
-MODULE Comparison 21
-CHECK Comparison other Band.Evolution.recOn | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.rec | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.below.heat | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.drop | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.below.casesOn | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Heat | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Dominates | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.heat | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.below.rec | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.below.start | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.below | propext Classical.choice Quot.sound
-CHECK Comparison proof Band.Evolution.brecOn | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.below.drop | propext Classical.choice Quot.sound
-CHECK Comparison proof Band.propagate_drop | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.casesOn | propext Classical.choice Quot.sound
-CHECK Comparison other Band.Evolution.start | propext Classical.choice Quot.sound
-CHECK Comparison proof Band.cut_comparison | propext Classical.choice Quot.sound
-CHECK Comparison proof Band.propagate | propext Classical.choice Quot.sound
-CHECK Comparison proof Band.initial_bound | propext Classical.choice Quot.sound
-CHECK Comparison proof Band.propagate_heat | propext Classical.choice Quot.sound
-MODULE Grid 5
-CHECK Grid proof Band.grid_upper | propext Classical.choice Quot.sound
-CHECK Grid proof Band.grid_profile | propext Classical.choice Quot.sound
-CHECK Grid proof Band.horizon | propext Classical.choice Quot.sound
-CHECK Grid proof Band.compare_masses | propext Classical.choice Quot.sound
-CHECK Grid proof Band.rounded_budget | propext Classical.choice Quot.sound
-MODULE Tail 3
-CHECK Tail proof Band.tail_mass | propext Classical.choice Quot.sound
-CHECK Tail proof Band.envelope_constants | propext Classical.choice Quot.sound
-CHECK Tail proof Band.finite_grid | propext Classical.choice Quot.sound
-MODULE Geometry 15
-CHECK Geometry proof Band.fresh_frame | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.tangent.eq_1 | propext Classical.choice Quot.sound
-CHECK Geometry other Band.tangent | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.gram.eq_1 | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.stack.eq_1 | propext Classical.choice Quot.sound
-CHECK Geometry other Band.Mat | propext Classical.choice Quot.sound
-CHECK Geometry other Band.Frame | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.fresh_mean | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.stack_gram | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.retract | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.tangent_gram | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.Frame.eq_1 | propext Classical.choice Quot.sound
-CHECK Geometry other Band.gram | propext Classical.choice Quot.sound
-CHECK Geometry other Band.stack | propext Classical.choice Quot.sound
-CHECK Geometry proof Band.orthogonal | propext Classical.choice Quot.sound
-MODULE Descent 6
-CHECK Descent proof Band.contraction | propext Classical.choice Quot.sound
-CHECK Descent proof Band.tangent_bound | propext Classical.choice Quot.sound
-CHECK Descent proof Band.repair | propext Classical.choice Quot.sound
-CHECK Descent other Band.energy | propext Classical.choice Quot.sound
-CHECK Descent proof Band.parallel_step | propext Classical.choice Quot.sound
-CHECK Descent proof Band.descent | propext Classical.choice Quot.sound
+CHECK Dyadic proof Band.normalized_mass
+CHECK Dyadic proof Band.survives_drop
+CHECK Dyadic proof Band.quarter_root
+CHECK Dyadic proof Band.geometric_seven
+CHECK Dyadic proof Band.geometric_thirteen
+CHECK Dyadic proof Band.eighth_root
+CHECK Dyadic proof Band.geom_bound
+MODULE PositiveMass 52
+CHECK PositiveMass proof Band.normalize._simp_1_1
+CHECK PositiveMass proof Band.dyad_mass
+CHECK PositiveMass proof Band.dyad_budget._simp_1_4
+CHECK PositiveMass proof Band.dyad_budget._simp_1_6
+CHECK PositiveMass proof Band.dyad_budget._simp_1_7
+CHECK PositiveMass proof Band.dyad_steps
+CHECK PositiveMass proof Band.normalize._simp_1_5
+CHECK PositiveMass other Band.dyad
+CHECK PositiveMass proof Band.dyad._proof_1
+CHECK PositiveMass proof Band.normalize._simp_1_3
+CHECK PositiveMass other Band.dyad._f
+CHECK PositiveMass proof Band.dyad_loss._simp_1_5
+CHECK PositiveMass proof Band.span_smul
+CHECK PositiveMass proof Band.dyad_steps._proof_1_1
+CHECK PositiveMass proof Band.dyad_budget._simp_1_5
+CHECK PositiveMass proof Band.dyad_mass._proof_1_4
+CHECK PositiveMass proof Band.budget_smul
+CHECK PositiveMass proof Band.dyad_budget._simp_1_8
+CHECK PositiveMass proof Band.dyad_budget._simp_1_9
+CHECK PositiveMass proof Band.dyad_budget
+CHECK PositiveMass proof Band.dyad_loss._simp_1_6
+CHECK PositiveMass proof Band.dyad_loss._simp_1_2
+CHECK PositiveMass proof Band.dyad_loss._simp_1_7
+CHECK PositiveMass proof Band.dyad_loss._simp_1_4
+CHECK PositiveMass other Band.dyad.match_1
+CHECK PositiveMass proof Band.dyad_loss._proof_1_8
+CHECK PositiveMass proof Band.steps_smul
+CHECK PositiveMass other Band.dyad._unsafe_rec
+CHECK PositiveMass proof Band.limitMass_ge
+CHECK PositiveMass other Band.dyad._sunfold
+CHECK PositiveMass proof Band.dyad_budget._proof_1_11
+CHECK PositiveMass proof Band.dyad_evolve
+CHECK PositiveMass proof Band.normalize
+CHECK PositiveMass proof Band.normalize._simp_1_6
+CHECK PositiveMass proof Band.normalize._simp_1_4
+CHECK PositiveMass proof Band.normalize._simp_1_2
+CHECK PositiveMass proof Band.normalize._simp_1_7
+CHECK PositiveMass proof Band.dyad_loss
+CHECK PositiveMass proof Band.dyad_mass._proof_1_5
+CHECK PositiveMass proof Band.dyad.eq_2
+CHECK PositiveMass proof Band.dyad_budget._simp_1_10
+CHECK PositiveMass proof Band.dyad.eq_def
+CHECK PositiveMass proof Band.dyad.eq_1
+CHECK PositiveMass proof Band.dyad_loss._simp_1_3
+CHECK PositiveMass proof Band.dyad_horizon
+CHECK PositiveMass proof _private.PositiveMass.0.Band.dyad.match_1.eq_1
+CHECK PositiveMass other _private.PositiveMass.0.Band.dyad.match_1.splitter
+CHECK PositiveMass proof Band.dyad_span
+CHECK PositiveMass proof Band.dyad_loss._simp_1_1
+CHECK PositiveMass proof Band.answer_smul
+CHECK PositiveMass proof _private.PositiveMass.0.Band.dyad.match_1.eq_2
+CHECK PositiveMass proof Band.base_mass
+MODULE Control 61
+CHECK Control proof Band.stages_budget
+CHECK Control other Band.spot
+CHECK Control proof Band.rate_total
+CHECK Control proof Band.spot.eq_2
+CHECK Control proof Band.answer_le_peak
+CHECK Control proof Band.walk_value._proof_1_6
+CHECK Control proof Band.stages_steps._proof_1_1
+CHECK Control proof Band.push_out
+CHECK Control proof Band.spot.eq_def
+CHECK Control other Band.stages._unsafe_rec
+CHECK Control proof Band.spot_eq
+CHECK Control proof Band.stages.eq_def
+CHECK Control proof Band.price_control._proof_1_2
+CHECK Control proof Band.price_control._proof_1_3
+CHECK Control other Band.stages._sunfold
+CHECK Control proof Band.values._proof_1_2
+CHECK Control proof Band.walk_value._proof_1_5
+CHECK Control other Band.stages
+CHECK Control proof Band.values._proof_1_10
+CHECK Control proof Band.values._proof_1_12
+CHECK Control proof Band.values._proof_1_9
+CHECK Control other Band.spot._sunfold
+CHECK Control proof Band.shifts_pay
+CHECK Control proof Band.walk_value._proof_1_7
+CHECK Control other _private.Control.0.Band.stages.match_1.splitter
+CHECK Control proof Band.stages_span
+CHECK Control proof Band.push_sq
+CHECK Control proof Band.stages.eq_2
+CHECK Control proof Band.values
+CHECK Control proof Band.rate_later._proof_1_1
+CHECK Control proof Band.price_control._proof_1_4
+CHECK Control proof Band.stages.eq_1
+CHECK Control proof Band.values._proof_1_13
+CHECK Control other Band.spot._f
+CHECK Control proof Band.bounded_memLp
+CHECK Control proof Band.spot.eq_1
+CHECK Control proof Band.walk_value
+CHECK Control proof Band.push_meas
+CHECK Control proof _private.Control.0.Band.stages.match_1.eq_1
+CHECK Control proof Band.values._proof_1_11
+CHECK Control proof Band.price_control
+CHECK Control proof Band.push_bound
+CHECK Control proof _private.Control.0.Band.stages.match_1.eq_2
+CHECK Control proof Band.values._proof_1_6
+CHECK Control other Band.push
+CHECK Control proof Band.values._proof_1_8
+CHECK Control proof Band.walk.eq_1
+CHECK Control proof Band.values._proof_1_1
+CHECK Control proof Band.walk._proof_1
+CHECK Control proof Band.rate_later
+CHECK Control other Band.walk
+CHECK Control proof Band.stages_steps
+CHECK Control proof Band.spot_meas
+CHECK Control proof Band.price_control._proof_1_1
+CHECK Control proof Band.selection
+CHECK Control proof Band.walk_value._proof_1_4
+CHECK Control other Band.stages.match_1
+CHECK Control proof Band.values._proof_1_7
+CHECK Control other Band.stages._f
+CHECK Control proof Band.stages_steps._proof_1_2
+CHECK Control other Band.spot._unsafe_rec
+MODULE Mixture 40
+CHECK Mixture proof Band.least.eq_1
+CHECK Mixture proof Band.common_control
+CHECK Mixture proof Band.common_control._simp_1_2
+CHECK Mixture proof Band.common_control._simp_1_4
+CHECK Mixture proof Band.common_control._simp_1_7
+CHECK Mixture proof Band.common_control._simp_1_6
+CHECK Mixture proof Band.bounds_convex
+CHECK Mixture proof Band.priceOf.eq_1
+CHECK Mixture proof Band.mix_before
+CHECK Mixture proof Band.parts
+CHECK Mixture proof Band.bounds._proof_2
+CHECK Mixture other Band.Splits
+CHECK Mixture other Band.mix
+CHECK Mixture proof Band.common_control._simp_1_1
+CHECK Mixture proof Band.weigh
+CHECK Mixture other Band.least
+CHECK Mixture proof Band.mix_memLp
+CHECK Mixture other Band.Leaves.rec
+CHECK Mixture other Band.Leaves.recOn
+CHECK Mixture proof Band.common_control._simp_1_5
+CHECK Mixture proof Band.Leaves.sq
+CHECK Mixture proof Band.common_control._simp_1_3
+CHECK Mixture proof Band.common_control._simp_1_8
+CHECK Mixture other Band.bounds
+CHECK Mixture proof Band.bounds._proof_1
+CHECK Mixture proof Band.mix.eq_1
+CHECK Mixture proof Band.Splits._proof_1
+CHECK Mixture proof Band.mix_law
+CHECK Mixture other Band.priceOf
+CHECK Mixture proof Band.weigh._proof_1_2
+CHECK Mixture other Band.Leaves
+CHECK Mixture proof Band.Leaves.out
+CHECK Mixture proof Band.grid_sum
+CHECK Mixture proof Band.bounds_upper
+CHECK Mixture proof Band.exists_split
+CHECK Mixture other Band.Leaves.mk._flat_ctor
+CHECK Mixture proof Band.Leaves.meas
+CHECK Mixture other Band.Leaves.casesOn
+CHECK Mixture proof Band.mix_integral
+CHECK Mixture other Band.Leaves.mk
+MODULE Outside 46
+CHECK Outside proof Band.even_apply
+CHECK Outside proof Band.walk_memLp
+CHECK Outside other Band.GridDisp.mk._flat_ctor
+CHECK Outside proof Band.GridDisp.sq
+CHECK Outside proof Band.incr_meas
+CHECK Outside proof Band.even.eq_1
+CHECK Outside proof Band.incr._proof_1
+CHECK Outside proof Band.grid_disp._simp_1_8
+CHECK Outside proof Band.grid_disp._simp_1_9
+CHECK Outside proof Band.even_grid._proof_1_2
+CHECK Outside proof Band.dilate_sq
+CHECK Outside proof Band.grid_disp._simp_1_5
+CHECK Outside proof Band.even_schedule._proof_1_3
+CHECK Outside proof Band.incr_memLp
+CHECK Outside other Band.GridDisp.rec
+CHECK Outside proof Band.even_schedule._proof_1_2
+CHECK Outside proof Band.GridDisp.delay
+CHECK Outside proof Band.GridDisp.out
+CHECK Outside other Band.GridDisp.casesOn
+CHECK Outside proof Band.grid_disp._simp_1_6
+CHECK Outside proof Band.grid_disp._simp_1_7
+CHECK Outside proof Band.grid_disp._simp_1_4
+CHECK Outside proof Band.coord_law
+CHECK Outside proof Band.walk_split
+CHECK Outside proof Band.incr.eq_1
+CHECK Outside other Band.even
+CHECK Outside proof Band.even_schedule
+CHECK Outside proof Band.grid_disp._proof_1_1
+CHECK Outside other Band.incr
+CHECK Outside proof Band.grid_disp._proof_1_2
+CHECK Outside proof Band.even_last._proof_1_2
+CHECK Outside proof Band.even_last._proof_1_3
+CHECK Outside proof Band.grid_disp._proof_1_10
+CHECK Outside proof Band.even_last
+CHECK Outside proof Band.GridDisp.meas
+CHECK Outside proof Band.even_grid
+CHECK Outside other Band.GridDisp.mk
+CHECK Outside proof Band.incr_sq
+CHECK Outside proof Band.GridDisp.total
+CHECK Outside proof Band.grid_disp
+CHECK Outside proof Band.walk_before
+CHECK Outside proof Band.even_grid._proof_1_1
+CHECK Outside proof Band.grid_disp._proof_1_11
+CHECK Outside proof Band.grid_disp._simp_1_3
+CHECK Outside other Band.GridDisp
+CHECK Outside other Band.GridDisp.recOn
+MODULE Coarse 35
+CHECK Coarse proof _private.Coarse.0.Band.mark.match_1.eq_1
+CHECK Coarse proof Band.coarse_later._proof_1_4
+CHECK Coarse other Band.lump
+CHECK Coarse proof Band.mark.eq_2
+CHECK Coarse proof Band.cos_block._proof_1_2
+CHECK Coarse proof Band.coarse_sq
+CHECK Coarse proof Band.cos_block
+CHECK Coarse proof Band.coarse.eq_1
+CHECK Coarse other Band.mark
+CHECK Coarse proof Band.mark_memLp
+CHECK Coarse proof Band.coarse_disp
+CHECK Coarse proof Band.lump_sum
+CHECK Coarse proof Band.lump_before
+CHECK Coarse proof Band.coarse_incr
+CHECK Coarse proof Band.pred_error
+CHECK Coarse proof Band.coarse_later
+CHECK Coarse proof _private.Coarse.0.Band.mark.match_1.eq_2
+CHECK Coarse proof Band.energy_le
+CHECK Coarse proof Band.cos_block._proof_1_1
+CHECK Coarse proof Band.mark_sum
+CHECK Coarse proof Band.lump_memLp
+CHECK Coarse proof Band.mark.eq_1
+CHECK Coarse proof Band.coarse_test._proof_1_3
+CHECK Coarse proof Band.coarse_test
+CHECK Coarse other Band.mark.match_1
+CHECK Coarse proof Band.lump.eq_1
+CHECK Coarse other Band.coarse
+CHECK Coarse proof Band.coarse_later._proof_1_2
+CHECK Coarse proof Band.coarse_later._proof_1_3
+CHECK Coarse other _private.Coarse.0.Band.mark.match_1.splitter
+CHECK Coarse proof Band.lump_sum._proof_1_3
+CHECK Coarse proof Band.mark_before
+CHECK Coarse proof Band.coarse_memLp
+CHECK Coarse proof Band.coarse_meas
+CHECK Coarse proof Band.lump_sum._proof_1_1
+MODULE Necessity 13
+CHECK Necessity proof Band.inside_small
+CHECK Necessity proof Band.Clears.law
+CHECK Necessity proof Band.inside_le_sq
+CHECK Necessity proof Band.inside_small._simp_1_1
+CHECK Necessity proof Band.Clears._proof_1
+CHECK Necessity proof Band.products_fail
+CHECK Necessity proof Band.inside_cont
+CHECK Necessity proof Band.inside_le
+CHECK Necessity proof Band.region_far._simp_1_2
+CHECK Necessity proof Access.region.eq_1
+CHECK Necessity proof Band.region_far
+CHECK Necessity other Band.Clears
+CHECK Necessity proof Band.inside_nonneg
+MODULE Attained 39
+CHECK Attained proof Band.seen_coarse._simp_1_1
+CHECK Attained proof MeasureTheory.ProbabilityMeasure.map.congr_simp
+CHECK Attained proof Band.dot0
+CHECK Attained proof Band.outcome_coarse
+CHECK Attained proof Band.seen_coarse._proof_1_8
+CHECK Attained other Band.Seen.casesOn
+CHECK Attained proof Band.seen_coarse._simp_1_5
+CHECK Attained proof Band.seen_coarse._simp_1_3
+CHECK Attained proof Band.vec_sq
+CHECK Attained proof Band.Seen.law
+CHECK Attained proof Band.even_last_step
+CHECK Attained other Band.Seen
+CHECK Attained proof Band.Seen.incr
+CHECK Attained proof Band.Seen.disp
+CHECK Attained proof Band.limit_near._proof_1_2
+CHECK Attained proof Band.Seen.later
+CHECK Attained other Band.Seen.recOn
+CHECK Attained proof Band.Seen.test
+CHECK Attained proof Band.seen_coarse._proof_1_9
+CHECK Attained proof Band.seen_coarse._proof_1_11
+CHECK Attained proof Band.limit_near._proof_1_1
+CHECK Attained other Band.outcome
+CHECK Attained proof Band.even_last_step._proof_1_1
+CHECK Attained proof Band.outcome_meas
+CHECK Attained proof Band.seen_coarse
+CHECK Attained proof Band.GridDisp.last
+CHECK Attained proof Band.seen_coarse._simp_1_6
+CHECK Attained proof Band.seen_coarse._simp_1_7
+CHECK Attained proof Band.seen_coarse._simp_1_4
+CHECK Attained proof Band.seen_coarse._simp_1_2
+CHECK Attained other Band.Seen.rec
+CHECK Attained proof Band.seen_coarse._proof_1_10
+CHECK Attained other Band.Seen.mk
+CHECK Attained proof Band.attained._proof_1_1
+CHECK Attained other Band.Seen.mk._flat_ctor
+CHECK Attained proof Band.attained._simp_1_2
+CHECK Attained proof Band.outcome._proof_1
+CHECK Attained proof Band.attained
+CHECK Attained proof Band.limit_near
 MODULE Counting 7
-CHECK Counting proof Band.count_trials | propext Classical.choice Quot.sound
-CHECK Counting proof Band.trials.eq_1 | propext Classical.choice Quot.sound
-CHECK Counting proof Band.trials._proof_1 | propext
-CHECK Counting other Band.trials | propext Classical.choice Quot.sound
-CHECK Counting proof Band.outer_bound | propext Classical.choice Quot.sound
-CHECK Counting proof Band.union_estimate | propext Classical.choice Quot.sound
-CHECK Counting proof Band.outer_max | propext Classical.choice Quot.sound
+CHECK Counting proof Band.count_trials
+CHECK Counting proof Band.trials.eq_1
+CHECK Counting proof Band.trials._proof_1
+CHECK Counting other Band.trials
+CHECK Counting proof Band.outer_bound
+CHECK Counting proof Band.union_estimate
+CHECK Counting proof Band.outer_max
+MODULE Geometry 15
+CHECK Geometry proof Band.fresh_frame
+CHECK Geometry proof Band.tangent.eq_1
+CHECK Geometry other Band.tangent
+CHECK Geometry proof Band.gram.eq_1
+CHECK Geometry proof Band.stack.eq_1
+CHECK Geometry other Band.Mat
+CHECK Geometry other Band.Frame
+CHECK Geometry proof Band.fresh_mean
+CHECK Geometry proof Band.stack_gram
+CHECK Geometry proof Band.retract
+CHECK Geometry proof Band.tangent_gram
+CHECK Geometry proof Band.Frame.eq_1
+CHECK Geometry other Band.gram
+CHECK Geometry other Band.stack
+CHECK Geometry proof Band.orthogonal
+MODULE Descent 6
+CHECK Descent proof Band.contraction
+CHECK Descent proof Band.tangent_bound
+CHECK Descent proof Band.repair
+CHECK Descent other Band.energy
+CHECK Descent proof Band.parallel_step
+CHECK Descent proof Band.descent
+MODULE FirstMoment 26
+CHECK FirstMoment proof Band.band.eq_1
+CHECK FirstMoment proof Band.first_moment
+CHECK FirstMoment proof Band.Feasible._proof_1
+CHECK FirstMoment proof Band.point_eq
+CHECK FirstMoment proof Band.band_le_one
+CHECK FirstMoment proof Band.miss_one
+CHECK FirstMoment proof Band.point_measurable
+CHECK FirstMoment proof Band.miss_rows._simp_1_2
+CHECK FirstMoment proof Band.miss_rows
+CHECK FirstMoment proof Band.active
+CHECK FirstMoment proof Band.sample.eq_1
+CHECK FirstMoment other Band.Feasible
+CHECK FirstMoment proof Band.point.eq_1
+CHECK FirstMoment other Band.signs
+CHECK FirstMoment proof Band.band_nonneg
+CHECK FirstMoment proof Band.active._abel_1_1
+CHECK FirstMoment proof Band.scaled_law
+CHECK FirstMoment proof Band.first_moment._simp_1_1
+CHECK FirstMoment proof Band.sample._proof_1
+CHECK FirstMoment other Band.band
+CHECK FirstMoment proof Band.inner_law
+CHECK FirstMoment other Band.point
+CHECK FirstMoment proof Band.signs.eq_1
+CHECK FirstMoment proof Band.instIsProbabilityMeasureForallFinEuclideanSpaceRealSample
+CHECK FirstMoment other Band.sample
+CHECK FirstMoment proof Band.miss_rows._simp_1_1
+MODULE DirectionLaw 34
+CHECK DirectionLaw proof Band.tilt_two
+CHECK DirectionLaw proof Band.cosine.eq_1
+CHECK DirectionLaw proof Band.dens_tilt
+CHECK DirectionLaw proof Band.one_int
+CHECK DirectionLaw proof Band.tilt_zero
+CHECK DirectionLaw proof Band.term_int
+CHECK DirectionLaw proof Band.cosine_sq
+CHECK DirectionLaw proof Band.angle_law
+CHECK DirectionLaw proof Band.cosine_pos
+CHECK DirectionLaw proof Band.ratio_law._simp_1_5
+CHECK DirectionLaw proof Band.ratio_law._simp_1_3
+CHECK DirectionLaw proof Band.term_prod
+CHECK DirectionLaw proof Band.exp_size
+CHECK DirectionLaw other Band.cosine
+CHECK DirectionLaw proof Band.ratio_law._simp_1_8
+CHECK DirectionLaw other Band.size
+CHECK DirectionLaw proof Band.angle_product
+CHECK DirectionLaw proof Band.cosine_cont
+CHECK DirectionLaw proof Band.size_int
+CHECK DirectionLaw proof Band.size.eq_1
+CHECK DirectionLaw proof Band.size_nonneg
+CHECK DirectionLaw proof Band.size_two
+CHECK DirectionLaw proof Band.gauss_one
+CHECK DirectionLaw proof Band.size_cont
+CHECK DirectionLaw proof Band.size_zero
+CHECK DirectionLaw proof Band.coords.eq_1
+CHECK DirectionLaw proof Band.ratio_law
+CHECK DirectionLaw proof Band.length_tilt
+CHECK DirectionLaw proof Band.ratio_law._simp_1_2
+CHECK DirectionLaw proof Band.ratio_law._simp_1_4
+CHECK DirectionLaw proof Band.ratio_law._simp_1_7
+CHECK DirectionLaw proof Band.ratio_law._simp_1_6
+CHECK DirectionLaw other Band.coords
+CHECK DirectionLaw proof Band.instIsProbabilityMeasureForallFinRealCoords
+MODULE Shrink 52
+CHECK Shrink proof Band.pairing_comm
+CHECK Shrink proof Band.pairing_smul
+CHECK Shrink other Band.move
+CHECK Shrink proof Band.row_sq
+CHECK Shrink proof Band.pairing_le
+CHECK Shrink proof Band.denom_inv
+CHECK Shrink proof Band.norm_add_two
+CHECK Shrink proof Band.sub_shrink
+CHECK Shrink proof Band.norm_add_two._simp_1_2
+CHECK Shrink proof Band.move._proof_1
+CHECK Shrink proof Band.move_frame
+CHECK Shrink proof Band.move.eq_1
+CHECK Shrink proof Band.move_error
+CHECK Shrink proof Band.denom_inv'
+CHECK Shrink proof Band.keep_sq
+CHECK Shrink proof Band.gram_psd
+CHECK Shrink proof Band.shrink_least
+CHECK Shrink other Band.shrink
+CHECK Shrink proof Band.pairing.eq_1
+CHECK Shrink proof Band.row_resid
+CHECK Shrink proof Band.norm_trans
+CHECK Shrink proof Band.pairing_add
+CHECK Shrink proof Band.norm_sq
+CHECK Shrink other Band.viol
+CHECK Shrink proof Band.row_bound
+CHECK Shrink proof Band.norm_shrink
+CHECK Shrink proof Band.row._proof_1
+CHECK Shrink other Band.row
+CHECK Shrink proof Band.move_frame._abel_1_1
+CHECK Shrink proof Band.shrink_add
+CHECK Shrink proof Band.resid_zero
+CHECK Shrink proof Band.row_le
+CHECK Shrink other Band.keep
+CHECK Shrink proof Band.resid_add
+CHECK Shrink proof Band.trans_resid
+CHECK Shrink proof Band.keep_add
+CHECK Shrink proof Band.shrink_add._abel_1_1
+CHECK Shrink proof Band.resid_le
+CHECK Shrink other Band.pairing
+CHECK Shrink proof Band.shrink_ne
+CHECK Shrink proof Band.pairing_trace
+CHECK Shrink proof Band.denom_pos
+CHECK Shrink proof Band.pairing_self
+CHECK Shrink proof Band.norm_mul_le'
+CHECK Shrink proof Band.norm_rows
+CHECK Shrink proof Band.shrink.eq_1
+CHECK Shrink proof Band.denom_norm
+CHECK Shrink proof Band.keep_le
+CHECK Shrink proof Band.viol_card
+CHECK Shrink other Band.resid
+CHECK Shrink proof Band.pairing_mul
+CHECK Shrink proof Band.keep.eq_1
+MODULE Patch 39
+CHECK Patch other Band.Tame.casesOn
+CHECK Patch proof Band.Tame.trans_le
+CHECK Patch proof Band.energy.eq_1
+CHECK Patch other Band.Tame.mk._flat_ctor
+CHECK Patch proof Band.patch_all._simp_1_10
+CHECK Patch proof Band.patch_all
+CHECK Patch other Band.patch._f
+CHECK Patch proof Band.fix_step._abel_1_5
+CHECK Patch proof _private.Patch.0.Band.patch.match_1.eq_2
+CHECK Patch proof Band.patch.eq_1
+CHECK Patch other Band.Tame.mk
+CHECK Patch other Band.ask
+CHECK Patch proof Band.Tame.mul_le
+CHECK Patch proof _private.Patch.0.Band.patch.match_1.eq_1
+CHECK Patch proof Band.patch.eq_2
+CHECK Patch proof Band.fix_step._abel_1_4
+CHECK Patch proof Band.fix_step._abel_1_3
+CHECK Patch proof Band.Tame.le_trans
+CHECK Patch other Band.patch._sunfold
+CHECK Patch other _private.Patch.0.Band.patch.match_1.splitter
+CHECK Patch proof Band.Tame.lower
+CHECK Patch other Band.patch._unsafe_rec
+CHECK Patch proof Band.patch_all._simp_1_8
+CHECK Patch proof Band.patch_all._simp_1_9
+CHECK Patch other Band.Tame.recOn
+CHECK Patch proof Band.patch_all._simp_1_5
+CHECK Patch other Band.fix
+CHECK Patch proof Band.Tame.upper
+CHECK Patch other Band.patch
+CHECK Patch proof Band.patch_all._abel_1_11
+CHECK Patch proof Band.patch_all._simp_1_4
+CHECK Patch proof Band.patch_all._simp_1_6
+CHECK Patch proof Band.patch_all._simp_1_7
+CHECK Patch proof Band.patch.eq_def
+CHECK Patch other Band.Tame.rec
+CHECK Patch other Band.Tame
+CHECK Patch proof Band.fix_step._simp_1_2
+CHECK Patch other Band.patch.match_1
+CHECK Patch proof Band.fix_step
+MODULE TameEvent 38
+CHECK TameEvent proof Band.oper._proof_8
+CHECK TameEvent proof Band.oper._proof_9
+CHECK TameEvent proof Band.oper_tail
+CHECK TameEvent proof Band.oper._proof_7
+CHECK TameEvent proof Band.trans_bound
+CHECK TameEvent proof Band.unit_dot
+CHECK TameEvent proof Band.right_tail
+CHECK TameEvent proof Access.Exposure.rate.eq_1
+CHECK TameEvent proof Band.oper._proof_5
+CHECK TameEvent proof Band.oper._proof_1
+CHECK TameEvent proof Band.oper._proof_4
+CHECK TameEvent proof Band.dot_norm
+CHECK TameEvent proof Band.right_tail._simp_1_1
+CHECK TameEvent proof Band.oper_tail._simp_1_2
+CHECK TameEvent proof Band.scale_dot
+CHECK TameEvent proof Band.left_tail
+CHECK TameEvent proof Band.ext0_dot
+CHECK TameEvent proof Band.entropy
+CHECK TameEvent proof Band.dot_sq
+CHECK TameEvent proof Band.dot_nonneg
+CHECK TameEvent proof Band.right_law
+CHECK TameEvent proof Band.oper._proof_6
+CHECK TameEvent proof Band.oper_sq
+CHECK TameEvent other Band.ext0
+CHECK TameEvent proof Band.oper._proof_2
+CHECK TameEvent proof Band.oper._proof_3
+CHECK TameEvent proof Band.right_tail._simp_1_2
+CHECK TameEvent proof Band.oper_tail._simp_1_1
+CHECK TameEvent proof Band.sparse_tail
+CHECK TameEvent proof Band.tame_event
+CHECK TameEvent proof Band.left_law
+CHECK TameEvent other Band.oper
+CHECK TameEvent proof Band.oper._proof_11
+CHECK TameEvent proof Band.sparse_tail._simp_1_1
+CHECK TameEvent proof Band.oper._proof_10
+CHECK TameEvent proof Band.oper_tail._simp_1_3
+CHECK TameEvent proof Band.ext0_sub
+CHECK TameEvent proof Band.ext0.eq_1
+MODULE RowCorrection 5
+CHECK RowCorrection proof Band.Tame.mono
+CHECK RowCorrection other Band.correct
+CHECK RowCorrection proof Band.Corrects._proof_1
+CHECK RowCorrection other Band.Corrects
+CHECK RowCorrection proof Band.row_correction
+MODULE Pursue 51
+CHECK Pursue other Band.frameAt
+CHECK Pursue proof Band.frameAt_frame
+CHECK Pursue proof Band.measurable_smulm
+CHECK Pursue other Band.Trail.mk
+CHECK Pursue other Band.Trail
+CHECK Pursue proof Band.measurable_minv
+CHECK Pursue proof Band.recent.eq_1
+CHECK Pursue proof Band.measurable_det
+CHECK Pursue proof Band.measurable_resid
+CHECK Pursue other _private.Pursue.0.Band.frameAt.match_1.splitter
+CHECK Pursue proof Band.replies_late._proof_1_2
+CHECK Pursue proof Band.frameAt_meas
+CHECK Pursue other Band.Trail.mk._flat_ctor
+CHECK Pursue proof Band.frameAt.eq_1
+CHECK Pursue proof Band.Trail.first
+CHECK Pursue proof Band.follow_track._proof_1_1
+CHECK Pursue proof Band.follow_track
+CHECK Pursue proof Band.correct.eq_1
+CHECK Pursue other Band.follow
+CHECK Pursue other Band.recent
+CHECK Pursue other Band.frameAt.match_1
+CHECK Pursue other Band.Trail.casesOn
+CHECK Pursue proof Band.Trail.frame._proof_1_4
+CHECK Pursue proof Access.Procedure.mk.congr_simp
+CHECK Pursue proof Band.follow_track._proof_1_5
+CHECK Pursue proof Band.measurable_recent
+CHECK Pursue proof Band.Trail.old
+CHECK Pursue proof Band.frameAt.eq_def
+CHECK Pursue other Band.frameAt._unsafe_rec
+CHECK Pursue proof Band.recent_update
+CHECK Pursue other Band.Trail.rec
+CHECK Pursue proof Band.follow_track._proof_1_6
+CHECK Pursue proof Band.follow_output
+CHECK Pursue proof Band.follow_replies
+CHECK Pursue proof Band.fix_frame
+CHECK Pursue proof Band.follow._proof_1
+CHECK Pursue other Band.Trail.recOn
+CHECK Pursue proof Band.Trail.back
+CHECK Pursue proof Band.replies_late._proof_1_1
+CHECK Pursue proof Band.frameAt.eq_2
+CHECK Pursue proof Band.recent_replies
+CHECK Pursue proof Band.Trail.frame
+CHECK Pursue proof Band.replies_late
+CHECK Pursue proof Band.follow.eq_1
+CHECK Pursue proof _private.Pursue.0.Band.frameAt.match_1.eq_1
+CHECK Pursue proof Band.measurable_fix
+CHECK Pursue other Band.frameAt._f
+CHECK Pursue proof _private.Pursue.0.Band.frameAt.match_1.eq_2
+CHECK Pursue proof Band.recent_update._proof_1_2
+CHECK Pursue other Band.frameAt._sunfold
+CHECK Pursue proof Band.follow._proof_2
+MODULE Moments 15
+CHECK Moments proof Band.measurable_beyond
+CHECK Moments proof Band.transfer._simp_1_1
+CHECK Moments proof Band.beyond_le
+CHECK Moments proof Band.beyond.eq_1
+CHECK Moments proof Band.measurable_len
+CHECK Moments proof Band.region_moment._abel_1_1
+CHECK Moments proof Band.region_moment._simp_1_2
+CHECK Moments proof Band.transfer
+CHECK Moments proof Band.exists_radius
+CHECK Moments proof Band.beyond_nonneg
+CHECK Moments proof Band.dot_self
+CHECK Moments proof Band.len_eq
+CHECK Moments other Band.beyond
+CHECK Moments proof Band.dot_le_beyond
+CHECK Moments proof Band.region_moment
+MODULE Energy 8
+CHECK Energy proof Band.rows_attained._simp_1_3
+CHECK Energy proof Band.energy_small
+CHECK Energy proof Band.rows_attained._simp_1_1
+CHECK Energy proof Band.energy_small._simp_1_1
+CHECK Energy proof Band.lintegral_rowLaw
+CHECK Energy proof Band.rows_attained._simp_1_2
+CHECK Energy proof Band.rows_attained._simp_1_4
+CHECK Energy proof Band.rows_attained
+MODULE Horizon 37
+CHECK Horizon proof Band.raise_nil
+CHECK Horizon other Band.tail
+CHECK Horizon proof Band.tail_mass
+CHECK Horizon proof Band.tail.eq_2
+CHECK Horizon proof Band.horizon_error
+CHECK Horizon proof Band.tail.eq_def
+CHECK Horizon proof Band.late_height
+CHECK Horizon proof Band.raise.eq_1
+CHECK Horizon proof Band.raise_cons
+CHECK Horizon proof Band.raise_steps
+CHECK Horizon other Band.IsPrice.split.match_1_1
+CHECK Horizon other Band.raise
+CHECK Horizon other Band.tail._sunfold
+CHECK Horizon proof Band.raise_below
+CHECK Horizon proof Band.tail_loss
+CHECK Horizon proof Band.tail_mass._proof_1_5
+CHECK Horizon proof Band.tail_steps._proof_1_4
+CHECK Horizon other Band.tail._f
+CHECK Horizon proof Band.tail_budget._proof_1_4
+CHECK Horizon proof Band.answer_append
+CHECK Horizon proof Band.tail.eq_1
+CHECK Horizon proof Band.tail_mass._proof_1_4
+CHECK Horizon proof Band.IsPrice.split
+CHECK Horizon other Band.tail.match_1
+CHECK Horizon proof Band.two_pow
+CHECK Horizon proof Band.raise_span
+CHECK Horizon proof Band.tail_budget
+CHECK Horizon proof Band.raise_last
+CHECK Horizon proof Band.tail._proof_1
+CHECK Horizon proof Band.tail_span
+CHECK Horizon other Band.tail._unsafe_rec
+CHECK Horizon proof Band.extend
+CHECK Horizon proof Band.raise_budget
+CHECK Horizon proof _private.Horizon.0.Band.tail.match_1.eq_1
+CHECK Horizon proof Band.tail_steps
+CHECK Horizon proof _private.Horizon.0.Band.tail.match_1.eq_2
+CHECK Horizon other _private.Horizon.0.Band.tail.match_1.splitter
+MODULE GridBound 42
+CHECK GridBound proof Band.base_rescale._simp_1_3
+CHECK GridBound proof Band.grid_cons
+CHECK GridBound proof Band.grid.eq_1
+CHECK GridBound proof Band.lower_tail._simp_1_3
+CHECK GridBound proof Band.base_rescale._simp_1_1
+CHECK GridBound proof Band.gridMasses_nonempty
+CHECK GridBound proof Band.round_up
+CHECK GridBound proof Band.base_rescale
+CHECK GridBound proof Band.envelope_small
+CHECK GridBound proof Band.upper.eq_1
+CHECK GridBound other Band.grid
+CHECK GridBound proof Band.upper_nonneg
+CHECK GridBound other Band.gridMass
+CHECK GridBound other Band.upper
+CHECK GridBound proof Band.grid_bounds._simp_1_8
+CHECK GridBound proof Band.grid_bounds._simp_1_9
+CHECK GridBound proof Band.grid_bounds._simp_1_3
+CHECK GridBound proof Band.base_rescale._simp_1_2
+CHECK GridBound proof Band.base_rescale._simp_1_7
+CHECK GridBound proof Band.grid_bounds._simp_1_5
+CHECK GridBound proof Band.base_rescale._simp_1_4
+CHECK GridBound proof Band.base_rescale._simp_1_6
+CHECK GridBound proof Band.lower_tail
+CHECK GridBound proof Band.early
+CHECK GridBound proof Band.round
+CHECK GridBound proof Band.rounded_mass
+CHECK GridBound proof Band.grid_bounds._simp_1_1
+CHECK GridBound proof Band.lower_tail._simp_1_2
+CHECK GridBound proof Band.grid_bounds._simp_1_11
+CHECK GridBound proof Band.lower_tail._simp_1_4
+CHECK GridBound proof Band.gridMass_greatest
+CHECK GridBound proof Band.gridMass_le
+CHECK GridBound proof Band.grid_bounds
+CHECK GridBound proof Band.grid_span
+CHECK GridBound other Band.gridMasses
+CHECK GridBound proof Band.grid_bounds._simp_1_10
+CHECK GridBound proof Band.grid_bounds._simp_1_7
+CHECK GridBound proof Band.base_rescale._simp_1_5
+CHECK GridBound proof Band.gridMasses_finite
+CHECK GridBound proof Band.grid_bounds._simp_1_2
+CHECK GridBound proof Band.grid_bounds._simp_1_6
+CHECK GridBound proof Band.grid_bounds._simp_1_4
+MODULE PairBand 44
+CHECK PairBand proof Band.both_meas
+CHECK PairBand proof Band.both_eq._simp_1_3
+CHECK PairBand proof Band.shifted_nonneg
+CHECK PairBand proof Band.both_parallel._simp_1_8
+CHECK PairBand proof Band.both_parallel._simp_1_9
+CHECK PairBand proof Band.far._proof_1
+CHECK PairBand other Band.far
+CHECK PairBand proof Band.shifted_int
+CHECK PairBand proof Band.height_le
+CHECK PairBand other Band.both
+CHECK PairBand proof Band.both_eq
+CHECK PairBand proof Band.interval_ge
+CHECK PairBand proof Band.shifted_meas
+CHECK PairBand proof Band.shifted_le._simp_1_1
+CHECK PairBand proof Band.tilted_band
+CHECK PairBand proof Band.shifted.eq_1
+CHECK PairBand proof Band.both_parallel._simp_1_5
+CHECK PairBand other Band.shifted
+CHECK PairBand proof Band.both.eq_1
+CHECK PairBand proof Band.height_ge
+CHECK PairBand proof Band.far_pos._simp_1_3
+CHECK PairBand proof Band.both_eq._simp_1_4
+CHECK PairBand proof Band.both_eq._simp_1_6
+CHECK PairBand proof Band.interval_le
+CHECK PairBand proof Band.both_parallel._simp_1_10
+CHECK PairBand proof Band.shifted_law._simp_1_1
+CHECK PairBand proof Band.both_moderate
+CHECK PairBand proof Band.far_pos
+CHECK PairBand proof Band.shifted_law
+CHECK PairBand proof Band.band_ge
+CHECK PairBand proof Band.both_small
+CHECK PairBand proof Band.tilted_band._simp_1_1
+CHECK PairBand proof Band.band_le
+CHECK PairBand proof Band.far_le_one
+CHECK PairBand proof Band.both_parallel
+CHECK PairBand proof Band.real_dens
+CHECK PairBand proof Band.far.eq_1
+CHECK PairBand proof Band.both_parallel._simp_1_4
+CHECK PairBand proof Band.both_parallel._simp_1_6
+CHECK PairBand proof Band.shifted_le
+CHECK PairBand proof Band.both_parallel._simp_1_7
+CHECK PairBand proof Band.shifted_le._simp_1_2
+CHECK PairBand proof Band.both_eq._simp_1_5
+CHECK PairBand proof Band.far_pos._simp_1_2
+MODULE SecondMoment 23
+CHECK SecondMoment proof Band.pair_law
+CHECK SecondMoment proof Band.pair_out._simp_1_3
+CHECK SecondMoment proof Band.out_meas
+CHECK SecondMoment proof Band.Good.eq_1
+CHECK SecondMoment other Band.Good
+CHECK SecondMoment proof Band.dir_norm
+CHECK SecondMoment proof Band.good_two
+CHECK SecondMoment proof Band.direction_ne_zero
+CHECK SecondMoment proof Band.good_meas
+CHECK SecondMoment other Band.out
+CHECK SecondMoment proof Band.pair_out._abel_1_1
+CHECK SecondMoment proof Band.pair_out._simp_1_2
+CHECK SecondMoment proof Band.second_moment_bound
+CHECK SecondMoment proof Band.one_out
+CHECK SecondMoment proof Band.good_two._simp_1_2
+CHECK SecondMoment proof Band.moment_ratio
+CHECK SecondMoment proof Band.good_one
+CHECK SecondMoment proof Band.random_set
+CHECK SecondMoment proof Band.pair_out
+CHECK SecondMoment proof Band.one_out._simp_1_1
+CHECK SecondMoment proof Band.out._proof_1
+CHECK SecondMoment proof Band.out_nonneg
+CHECK SecondMoment proof Band.out.eq_1
+MODULE SearchCapacity 27
+CHECK SearchCapacity proof Band.ratio_bound
+CHECK SearchCapacity proof Band.away._simp_1_4
+CHECK SearchCapacity proof Band.away._simp_1_7
+CHECK SearchCapacity proof Band.away._simp_1_6
+CHECK SearchCapacity proof Band.away._simp_1_2
+CHECK SearchCapacity proof Band.edge.eq_1
+CHECK SearchCapacity proof Band.lev_tendsto
+CHECK SearchCapacity proof Band.edge_pos
+CHECK SearchCapacity proof Band.edge_lt_one
+CHECK SearchCapacity proof Band.lev.eq_1
+CHECK SearchCapacity proof Band.cosine_exp
+CHECK SearchCapacity other Band.lev
+CHECK SearchCapacity proof Band.lead_small
+CHECK SearchCapacity proof Band.cosine_corr
+CHECK SearchCapacity other Band.lead
+CHECK SearchCapacity proof Band.exp_two
+CHECK SearchCapacity proof Band.away._simp_1_5
+CHECK SearchCapacity proof Band.near
+CHECK SearchCapacity proof Band.away._simp_1_3
+CHECK SearchCapacity proof Band.exponent
+CHECK SearchCapacity proof Band.away._simp_1_1
+CHECK SearchCapacity proof Band.lead.eq_1
+CHECK SearchCapacity proof Band.away
+CHECK SearchCapacity other Band.edge
+CHECK SearchCapacity proof Band.away._proof_1_9
+CHECK SearchCapacity proof Band.log_small
+CHECK SearchCapacity proof Band.ratio_bound._proof_1_1
+MODULE SearchLimit 26
+CHECK SearchLimit other Band.Proportional.rec
+CHECK SearchLimit other Band.Proportional.recOn
+CHECK SearchLimit proof Band.search_lower._simp_1_10
+CHECK SearchLimit proof Band.search_lower._simp_1_6
+CHECK SearchLimit proof Band.search_lower._simp_1_4
+CHECK SearchLimit other Band.IsSearchCapacity
+CHECK SearchLimit proof Band.search_lower._simp_1_7
+CHECK SearchLimit proof Band.sqrt_exp_small
+CHECK SearchLimit other Band.Proportional
+CHECK SearchLimit proof Band.search_lower._proof_1_2
+CHECK SearchLimit proof Band.search_lower._proof_1_3
+CHECK SearchLimit other Band.Proportional.mk._flat_ctor
+CHECK SearchLimit other Band.Proportional.casesOn
+CHECK SearchLimit proof Band.exists_proportional
+CHECK SearchLimit other Band.Proportional.mk
+CHECK SearchLimit proof Band.search_lower._proof_1_1
+CHECK SearchLimit proof Band.Proportional.ratio
+CHECK SearchLimit proof Band.search_lower._simp_1_8
+CHECK SearchLimit proof Band.search_lower._simp_1_9
+CHECK SearchLimit proof Band.search_upper
+CHECK SearchLimit proof Band.search_lower._simp_1_5
+CHECK SearchLimit proof Band.search_capacity
+CHECK SearchLimit proof Band.success.eq_1
+CHECK SearchLimit proof Band.search_lower
+CHECK SearchLimit other Band.success
+CHECK SearchLimit proof Band.Proportional.large
+MODULE Success 18
+CHECK Success proof Band.Proportional.growing
+CHECK Success proof Band.products_succeed
+CHECK Success proof Band.Clears.eq_1
+CHECK Success proof Band.measurable_clear
+CHECK Success proof Band.measurable_clears
+CHECK Success proof Band.measurable_targets
+CHECK Success proof Band.targets_close
+CHECK Success proof Band.row.eq_1
+CHECK Success proof Band.price_formula
+CHECK Success other Band.targets
+CHECK Success proof Band.peak_pos
+CHECK Success proof Band.targets.eq_1
+CHECK Success other Band.clear
+CHECK Success other Band.IsProductCapacity
+CHECK Success proof Band.clear_sq
+CHECK Success proof Band.clear_out
+CHECK Success proof Band.IsProductCapacity._proof_1
+CHECK Success proof Band.product_capacity
+MODULE SmallMargin 4
+CHECK SmallMargin proof Band.limitMass_pos
+CHECK SmallMargin proof Band.peak_ratio
+CHECK SmallMargin proof Band.small_margin
+CHECK SmallMargin proof Band.band_ratio
 MODULE Survival 18
-CHECK Survival proof Band.tower.eq_def | propext Classical.choice Quot.sound
-CHECK Survival proof Band.tower.eq_1 | propext Classical.choice Quot.sound
-CHECK Survival proof Band.tower_pos | propext Classical.choice Quot.sound
-CHECK Survival proof Band.cannot_escape | propext Classical.choice Quot.sound
-CHECK Survival other Band.tower.match_1 |
-CHECK Survival proof _private.Survival.0.Band.tower.match_1.eq_1 |
-CHECK Survival other Band.tower._sunfold | propext Classical.choice Quot.sound
-CHECK Survival other Band.tower | propext Classical.choice Quot.sound
-CHECK Survival other Band.tower._f | propext Classical.choice Quot.sound
-CHECK Survival proof Band.tower.eq_2 | propext Classical.choice Quot.sound
-CHECK Survival proof Band.many_light | propext Classical.choice Quot.sound
-CHECK Survival other _private.Survival.0.Band.tower.match_1.splitter |
-CHECK Survival proof Band.tower_mono | propext Classical.choice Quot.sound
-CHECK Survival other Band.tower._unsafe_rec | propext Classical.choice Quot.sound
-CHECK Survival proof Band.survival_tower | propext Classical.choice Quot.sound
-CHECK Survival proof Band.expected_count | propext Classical.choice Quot.sound
-CHECK Survival proof Band.recovery_tower | propext Classical.choice Quot.sound
-CHECK Survival proof _private.Survival.0.Band.tower.match_1.eq_2 |
-MODULE Capacity 5
-CHECK Capacity proof Band.horizon_lower | propext Classical.choice Quot.sound
-CHECK Capacity proof Band.separated | propext Classical.choice Quot.sound
-CHECK Capacity proof Band.restricted_limit | propext Classical.choice Quot.sound
-CHECK Capacity proof Band.central_window | propext Classical.choice Quot.sound
-CHECK Capacity proof Band.unrestricted_leading | propext Classical.choice Quot.sound
-PASS 12 modules, 137 entries, 137 distinct names, 92 theorem entries
+CHECK Survival proof Band.tower.eq_def
+CHECK Survival proof Band.tower.eq_1
+CHECK Survival proof Band.tower_pos
+CHECK Survival proof Band.cannot_escape
+CHECK Survival other Band.tower.match_1
+CHECK Survival proof _private.Survival.0.Band.tower.match_1.eq_1
+CHECK Survival other Band.tower._sunfold
+CHECK Survival other Band.tower
+CHECK Survival other Band.tower._f
+CHECK Survival proof Band.tower.eq_2
+CHECK Survival proof Band.many_light
+CHECK Survival other _private.Survival.0.Band.tower.match_1.splitter
+CHECK Survival proof Band.tower_mono
+CHECK Survival other Band.tower._unsafe_rec
+CHECK Survival proof Band.survival_tower
+CHECK Survival proof Band.expected_count
+CHECK Survival proof Band.recovery_tower
+CHECK Survival proof _private.Survival.0.Band.tower.match_1.eq_2
+AXIOMS Classical.choice Quot.sound propext
+PASS 42 modules, 1302 entries, 1079 theorem entries, 66434 constants reached

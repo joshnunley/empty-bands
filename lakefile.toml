@@ -1,7 +1,13 @@
 name = "emptyBands"
-version = "1.0.0"
+version = "2.0.0"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.33.1"
+
+[[require]]
+name = "ProjectionAccess"
+git = "https://github.com/joshnunley/projection-access"
+rev = "62ff5efbccf22b3aff92fd3fb469df61edd6f552"
+subDir = "lean"

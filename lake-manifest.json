@@ -3,6 +3,18 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "url": "https://github.com/joshnunley/projection-access",
+      "type": "git",
+      "subDir": "lean",
+      "scope": "",
+      "rev": "62ff5efbccf22b3aff92fd3fb469df61edd6f552",
+      "name": "ProjectionAccess",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "62ff5efbccf22b3aff92fd3fb469df61edd6f552",
+      "inherited": false,
+      "configFile": "lakefile.toml"
+    },
+    {
       "url": "https://github.com/leanprover-community/mathlib4",
       "type": "git",
       "subDir": null,

@@ -1,90 +1,302 @@
+import HeatDrop
+import HeatShape
+import PriceList
+import PriceOrder
+import PriceTrack
+import NextStep
+import BandCost
+import GaussFacts
+import Envelope
+import CoverMass
+import MassLimit
+import HeightLimit
 import Prices
 import Dyadic
-import Drop
-import Profiles
-import Comparison
-import Grid
-import Tail
+import PositiveMass
+import Control
+import Mixture
+import Outside
+import Coarse
+import Necessity
+import Attained
+import Counting
 import Geometry
 import Descent
-import Counting
+import FirstMoment
+import DirectionLaw
+import Shrink
+import Patch
+import TameEvent
+import RowCorrection
+import Pursue
+import Moments
+import Energy
+import Horizon
+import GridBound
+import PairBand
+import SecondMoment
+import SearchCapacity
+import SearchLimit
+import Success
+import SmallMargin
 import Survival
-import Capacity
 
-#check Band.split_identity
-#print axioms Band.split_identity
-#check Band.split_minimum
-#print axioms Band.split_minimum
-#check Band.harmonic
-#print axioms Band.harmonic
-#check Band.geom_bound
-#print axioms Band.geom_bound
-#check Band.quarter_root
-#print axioms Band.quarter_root
-#check Band.eighth_root
-#print axioms Band.eighth_root
-#check Band.geometric_seven
-#print axioms Band.geometric_seven
-#check Band.geometric_thirteen
-#print axioms Band.geometric_thirteen
-#check Band.survives_drop
-#print axioms Band.survives_drop
-#check Band.normalized_mass
-#print axioms Band.normalized_mass
-#print Band.Mass
-#print axioms Band.Mass
-#print Band.Drop
-#print axioms Band.Drop
-#check Band.drop_below
-#print axioms Band.drop_below
-#check Band.translate_loss
+/-! ### HeatDrop -/
+
+#print Band.gauss
+#print axioms Band.gauss
+#print Band.heat
+#print axioms Band.heat
+#print Band.drop
+#print axioms Band.drop
+#check @Band.drop_eq
+#print axioms Band.drop_eq
+#print Band.Profile
+#print axioms Band.Profile
+#check @Band.drop_drop
+#print axioms Band.drop_drop
+#check @Band.Profile.drop
+#print axioms Band.Profile.drop
+#check @Band.heat_heat
+#print axioms Band.heat_heat
+#check @Band.heat_drop_le
+#print axioms Band.heat_drop_le
+/-! ### HeatShape -/
+
+#print Band.mass
+#print axioms Band.mass
+#print Band.dens
+#print axioms Band.dens
+#check @Band.heat_le
+#print axioms Band.heat_le
+#check @Band.heat_slope
+#print axioms Band.heat_slope
+#check @Band.heat_mass
+#print axioms Band.heat_mass
+#check @Band.Profile.heat
+#print axioms Band.Profile.heat
+#check @Band.translate_loss
 #print axioms Band.translate_loss
-#check Band.drop_loss
+#check @Band.drop_loss
 #print axioms Band.drop_loss
-#check Band.drop_height_loss
+#check @Band.drop_height_loss
 #print axioms Band.drop_height_loss
-#check Band.drop_mass_antitone
-#print axioms Band.drop_mass_antitone
-#print Band.Stage
-#print axioms Band.Stage
-#check Band.positive_mass
-#print axioms Band.positive_mass
-#check Band.kernel_bound
-#print axioms Band.kernel_bound
-#check Band.extension_loss
-#print axioms Band.extension_loss
-#print Band.Dominates
-#print axioms Band.Dominates
-#check Band.propagate_drop
-#print axioms Band.propagate_drop
-#print Band.Heat
-#print axioms Band.Heat
-#check Band.propagate_heat
-#print axioms Band.propagate_heat
-#print Band.Evolution
-#print axioms Band.Evolution
-#check Band.propagate
-#print axioms Band.propagate
-#check Band.initial_bound
-#print axioms Band.initial_bound
-#check Band.cut_comparison
-#print axioms Band.cut_comparison
-#check Band.compare_masses
-#print axioms Band.compare_masses
-#check Band.grid_profile
-#print axioms Band.grid_profile
-#check Band.grid_upper
-#print axioms Band.grid_upper
-#check Band.horizon
-#print axioms Band.horizon
-#check Band.rounded_budget
-#print axioms Band.rounded_budget
-#check Band.envelope_constants
-#print axioms Band.envelope_constants
-#check Band.tail_mass
-#print axioms Band.tail_mass
-#check Band.finite_grid
-#print axioms Band.finite_grid
+/-! ### PriceList -/
+
+#print Band.base
+#print axioms Band.base
+#print Band.evolve
+#print axioms Band.evolve
+#print Band.answer
+#print axioms Band.answer
+#print Band.span
+#print axioms Band.span
+#print Band.budget
+#print axioms Band.budget
+#print Band.IsPrice
+#print axioms Band.IsPrice
+#print Band.Steps
+#print axioms Band.Steps
+#print Band.last
+#print axioms Band.last
+#check @Band.evolve_affine
+#print axioms Band.evolve_affine
+#check @Band.evolve_le_heat
+#print axioms Band.evolve_le_heat
+/-! ### PriceOrder -/
+
+#check @Band.evolve_below
+#print axioms Band.evolve_below
+#check @Band.answer_below
+#print axioms Band.answer_below
+/-! ### PriceTrack -/
+
+#print Band.Track
+#print axioms Band.Track
+#check @Band.track
+#print axioms Band.track
+#check @Band.answer_track
+#print axioms Band.answer_track
+/-! ### NextStep -/
+
+/-! ### BandCost -/
+
+#print Band.pred
+#print axioms Band.pred
+#print Band.explained
+#print axioms Band.explained
+#print Band.rate
+#print axioms Band.rate
+#print Band.place
+#print axioms Band.place
+#print Band.inside
+#print axioms Band.inside
+#check @Band.answer_le
+#print axioms Band.answer_le
+/-! ### GaussFacts -/
+
+#check @Band.stein_gap
+#print axioms Band.stein_gap
+#check @Band.variance_le
+#print axioms Band.variance_le
+/-! ### Envelope -/
+
+#print Band.gap
+#print axioms Band.gap
+#print Band.part
+#print axioms Band.part
+#check @Band.gap_sq_heat
+#print axioms Band.gap_sq_heat
+#print Band.Enveloped
+#print axioms Band.Enveloped
+#check @Band.Enveloped.evolve
+#print axioms Band.Enveloped.evolve
+#check @Band.enveloped_answer
+#print axioms Band.enveloped_answer
+#print Band.cover
+#print axioms Band.cover
+#check @Band.answer_le_cover
+#print axioms Band.answer_le_cover
+/-! ### CoverMass -/
+
+#print Band.slab
+#print axioms Band.slab
+#check @Band.cover_bounds
+#print axioms Band.cover_bounds
+/-! ### MassLimit -/
+
+#print Band.masses
+#print axioms Band.masses
+#print Band.horizonMass
+#print axioms Band.horizonMass
+#print Band.limitMass
+#print axioms Band.limitMass
+#check @Band.mass_le_eight
+#print axioms Band.mass_le_eight
+#check @Band.horizonMass_anti
+#print axioms Band.horizonMass_anti
+#check @Band.horizonMass_tendsto
+#print axioms Band.horizonMass_tendsto
+#check @Band.heat_second
+#print axioms Band.heat_second
+#check @Band.second_moment
+#print axioms Band.second_moment
+/-! ### HeightLimit -/
+
+#print Band.peak
+#print axioms Band.peak
+#check @Band.peak_ge
+#print axioms Band.peak_ge
+#check @Band.peak_tendsto
+#print axioms Band.peak_tendsto
+/-! ### Prices -/
+
+#check @Band.split_identity
+#print axioms Band.split_identity
+#check @Band.split_minimum
+#print axioms Band.split_minimum
+#check @Band.harmonic
+#print axioms Band.harmonic
+/-! ### Dyadic -/
+
+#check @Band.geom_bound
+#print axioms Band.geom_bound
+#check @Band.quarter_root
+#print axioms Band.quarter_root
+#check @Band.eighth_root
+#print axioms Band.eighth_root
+#check @Band.geometric_seven
+#print axioms Band.geometric_seven
+#check @Band.geometric_thirteen
+#print axioms Band.geometric_thirteen
+#check @Band.survives_drop
+#print axioms Band.survives_drop
+#check @Band.normalized_mass
+#print axioms Band.normalized_mass
+/-! ### PositiveMass -/
+
+#print Band.dyad
+#print axioms Band.dyad
+#check @Band.limitMass_ge
+#print axioms Band.limitMass_ge
+/-! ### Control -/
+
+#print Band.push
+#print axioms Band.push
+#print Band.stages
+#print axioms Band.stages
+#print Band.walk
+#print axioms Band.walk
+#print Band.spot
+#print axioms Band.spot
+#check @Band.shifts_pay
+#print axioms Band.shifts_pay
+#check @Band.price_control
+#print axioms Band.price_control
+/-! ### Mixture -/
+
+#print Band.mix
+#print axioms Band.mix
+#print Band.Splits
+#print axioms Band.Splits
+#print Band.Leaves
+#print axioms Band.Leaves
+#print Band.bounds
+#print axioms Band.bounds
+#print Band.priceOf
+#print axioms Band.priceOf
+#print Band.least
+#print axioms Band.least
+#check @Band.common_control
+#print axioms Band.common_control
+/-! ### Outside -/
+
+#print Band.incr
+#print axioms Band.incr
+#print Band.even
+#print axioms Band.even
+#print Band.GridDisp
+#print axioms Band.GridDisp
+#check @Band.grid_disp
+#print axioms Band.grid_disp
+/-! ### Coarse -/
+
+#print Band.lump
+#print axioms Band.lump
+#print Band.mark
+#print axioms Band.mark
+#print Band.coarse
+#print axioms Band.coarse
+/-! ### Necessity -/
+
+#check @Band.region_far
+#print axioms Band.region_far
+#print Band.Clears
+#print axioms Band.Clears
+#check @Band.products_fail
+#print axioms Band.products_fail
+/-! ### Attained -/
+
+#print Band.outcome
+#print axioms Band.outcome
+#print Band.Seen
+#print axioms Band.Seen
+#check @Band.attained
+#print axioms Band.attained
+/-! ### Counting -/
+
+#print Band.trials
+#print axioms Band.trials
+#check @Band.count_trials
+#print axioms Band.count_trials
+#check @Band.union_estimate
+#print axioms Band.union_estimate
+#check @Band.outer_max
+#print axioms Band.outer_max
+#check @Band.outer_bound
+#print axioms Band.outer_bound
+/-! ### Geometry -/
+
 #print Band.Mat
 #print axioms Band.Mat
 #print Band.gram
@@ -93,65 +305,231 @@ import Capacity
 #print axioms Band.Frame
 #print Band.tangent
 #print axioms Band.tangent
-#check Band.orthogonal
+#check @Band.orthogonal
 #print axioms Band.orthogonal
-#check Band.tangent_gram
+#check @Band.tangent_gram
 #print axioms Band.tangent_gram
-#check Band.retract
+#check @Band.retract
 #print axioms Band.retract
 #print Band.stack
 #print axioms Band.stack
-#check Band.stack_gram
+#check @Band.stack_gram
 #print axioms Band.stack_gram
-#check Band.fresh_frame
+#check @Band.fresh_frame
 #print axioms Band.fresh_frame
-#check Band.fresh_mean
+#check @Band.fresh_mean
 #print axioms Band.fresh_mean
+/-! ### Descent -/
+
 #print Band.energy
 #print axioms Band.energy
-#check Band.tangent_bound
+#check @Band.tangent_bound
 #print axioms Band.tangent_bound
-#check Band.descent
+#check @Band.descent
 #print axioms Band.descent
-#check Band.contraction
+#check @Band.contraction
 #print axioms Band.contraction
-#check Band.repair
+#check @Band.repair
 #print axioms Band.repair
-#check Band.parallel_step
+#check @Band.parallel_step
 #print axioms Band.parallel_step
-#print Band.trials
-#print axioms Band.trials
-#check Band.count_trials
-#print axioms Band.count_trials
-#check Band.union_estimate
-#print axioms Band.union_estimate
-#check Band.outer_max
-#print axioms Band.outer_max
-#check Band.outer_bound
-#print axioms Band.outer_bound
-#check Band.many_light
+/-! ### FirstMoment -/
+
+#print Band.sample
+#print axioms Band.sample
+#print Band.Feasible
+#print axioms Band.Feasible
+#print Band.band
+#print axioms Band.band
+#print Band.point
+#print axioms Band.point
+#print Band.signs
+#print axioms Band.signs
+#check @Band.active
+#print axioms Band.active
+#check @Band.first_moment
+#print axioms Band.first_moment
+/-! ### DirectionLaw -/
+
+#print Band.cosine
+#print axioms Band.cosine
+#print Band.coords
+#print axioms Band.coords
+#print Band.size
+#print axioms Band.size
+#check @Band.angle_law
+#print axioms Band.angle_law
+/-! ### Shrink -/
+
+#print Band.shrink
+#print axioms Band.shrink
+#print Band.pairing
+#print axioms Band.pairing
+#print Band.row
+#print axioms Band.row
+#print Band.keep
+#print axioms Band.keep
+#print Band.resid
+#print axioms Band.resid
+#print Band.viol
+#print axioms Band.viol
+#print Band.move
+#print axioms Band.move
+#check @Band.move_frame
+#print axioms Band.move_frame
+#check @Band.move_error
+#print axioms Band.move_error
+/-! ### Patch -/
+
+#print Band.Tame
+#print axioms Band.Tame
+#print Band.ask
+#print axioms Band.ask
+#print Band.fix
+#print axioms Band.fix
+#print Band.patch
+#print axioms Band.patch
+#check @Band.fix_step
+#print axioms Band.fix_step
+#check @Band.patch_all
+#print axioms Band.patch_all
+/-! ### TameEvent -/
+
+#print Band.oper
+#print axioms Band.oper
+#print Band.ext0
+#print axioms Band.ext0
+#check @Band.tame_event
+#print axioms Band.tame_event
+/-! ### RowCorrection -/
+
+#print Band.correct
+#print axioms Band.correct
+#print Band.Corrects
+#print axioms Band.Corrects
+#check @Band.row_correction
+#print axioms Band.row_correction
+/-! ### Pursue -/
+
+#print Band.recent
+#print axioms Band.recent
+#print Band.frameAt
+#print axioms Band.frameAt
+#print Band.follow
+#print axioms Band.follow
+#print Band.Trail
+#print axioms Band.Trail
+#check @Band.follow_output
+#print axioms Band.follow_output
+/-! ### Moments -/
+
+#print Band.beyond
+#print axioms Band.beyond
+/-! ### Energy -/
+
+#check @Band.rows_attained
+#print axioms Band.rows_attained
+/-! ### Horizon -/
+
+#print Band.raise
+#print axioms Band.raise
+#print Band.tail
+#print axioms Band.tail
+#check @Band.horizon_error
+#print axioms Band.horizon_error
+/-! ### GridBound -/
+
+#print Band.upper
+#print axioms Band.upper
+#check @Band.early
+#print axioms Band.early
+#print Band.grid
+#print axioms Band.grid
+#print Band.gridMasses
+#print axioms Band.gridMasses
+#print Band.gridMass
+#print axioms Band.gridMass
+#check @Band.gridMass_greatest
+#print axioms Band.gridMass_greatest
+#check @Band.grid_bounds
+#print axioms Band.grid_bounds
+/-! ### PairBand -/
+
+#print Band.both
+#print axioms Band.both
+#print Band.shifted
+#print axioms Band.shifted
+#check @Band.both_moderate
+#print axioms Band.both_moderate
+#print Band.far
+#print axioms Band.far
+#check @Band.both_parallel
+#print axioms Band.both_parallel
+#check @Band.both_small
+#print axioms Band.both_small
+/-! ### SecondMoment -/
+
+#print Band.out
+#print axioms Band.out
+#print Band.Good
+#print axioms Band.Good
+#check @Band.second_moment_bound
+#print axioms Band.second_moment_bound
+/-! ### SearchCapacity -/
+
+#print Band.lev
+#print axioms Band.lev
+#print Band.lead
+#print axioms Band.lead
+#print Band.edge
+#print axioms Band.edge
+/-! ### SearchLimit -/
+
+#print Band.Proportional
+#print axioms Band.Proportional
+#print Band.success
+#print axioms Band.success
+#check @Band.search_lower
+#print axioms Band.search_lower
+#check @Band.search_upper
+#print axioms Band.search_upper
+#print Band.IsSearchCapacity
+#print axioms Band.IsSearchCapacity
+#check @Band.search_capacity
+#print axioms Band.search_capacity
+/-! ### Success -/
+
+#print Band.clear
+#print axioms Band.clear
+#print Band.targets
+#print axioms Band.targets
+#check @Band.products_succeed
+#print axioms Band.products_succeed
+#check @Band.price_formula
+#print axioms Band.price_formula
+#print Band.IsProductCapacity
+#print axioms Band.IsProductCapacity
+#check @Band.product_capacity
+#print axioms Band.product_capacity
+/-! ### SmallMargin -/
+
+#check @Band.small_margin
+#print axioms Band.small_margin
+/-! ### Survival -/
+
+#check @Band.many_light
 #print axioms Band.many_light
-#check Band.cannot_escape
+#check @Band.cannot_escape
 #print axioms Band.cannot_escape
-#check Band.expected_count
+#check @Band.expected_count
 #print axioms Band.expected_count
 #print Band.tower
 #print axioms Band.tower
-#check Band.tower_pos
+#check @Band.tower_pos
 #print axioms Band.tower_pos
-#check Band.tower_mono
+#check @Band.tower_mono
 #print axioms Band.tower_mono
-#check Band.survival_tower
+#check @Band.survival_tower
 #print axioms Band.survival_tower
-#check Band.recovery_tower
+#check @Band.recovery_tower
 #print axioms Band.recovery_tower
-#check Band.horizon_lower
-#print axioms Band.horizon_lower
-#check Band.unrestricted_leading
-#print axioms Band.unrestricted_leading
-#check Band.restricted_limit
-#print axioms Band.restricted_limit
-#check Band.separated
-#print axioms Band.separated
-#check Band.central_window
-#print axioms Band.central_window

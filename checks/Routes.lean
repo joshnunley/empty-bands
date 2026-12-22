@@ -1,25 +1,55 @@
+import HeatDrop
+import HeatShape
+import PriceList
+import PriceOrder
+import PriceTrack
+import NextStep
+import BandCost
+import GaussFacts
+import Envelope
+import CoverMass
+import MassLimit
+import HeightLimit
 import Prices
 import Dyadic
-import Drop
-import Profiles
-import Comparison
-import Grid
-import Tail
+import PositiveMass
+import Control
+import Mixture
+import Outside
+import Coarse
+import Necessity
+import Attained
+import Counting
 import Geometry
 import Descent
-import Counting
+import FirstMoment
+import DirectionLaw
+import Shrink
+import Patch
+import TameEvent
+import RowCorrection
+import Pursue
+import Moments
+import Energy
+import Horizon
+import GridBound
+import PairBand
+import SecondMoment
+import SearchCapacity
+import SearchLimit
+import Success
+import SmallMargin
 import Survival
-import Capacity
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
-bodies inside the Band namespace, including opaque theorem proofs.
+bodies inside the namespaces Band and Access, including opaque theorem proofs.
 Type signatures alone are not traversed as separate dependencies. -/
 open Lean
 namespace Routes
 
 def localName (n : Name) : Bool :=
-  (`Band).isPrefixOf n ||
-    (n.toString.startsWith "_private." && n.toString.contains "Band.")
+  (`Band).isPrefixOf n || (`Access).isPrefixOf n ||
+    (n.toString.startsWith "_private." && (n.toString.contains "Band." || n.toString.contains "Access."))
 
 partial def routes (env : Environment) (root : Name) :
     Std.HashMap Name (List Name) := Id.run do
@@ -38,17 +68,28 @@ partial def routes (env : Environment) (root : Name) :
   return table
 
 def tests : List (Name × List Name × List Name) :=
-  [(`Band.split_minimum, [`Band.split_identity], [`Band.separated]),
-   (`Band.positive_mass, [`Band.normalized_mass,`Band.survives_drop,`Band.geometric_seven,`Band.drop_loss,`Band.translate_loss,`Band.drop_below], [`Band.separated]),
-   (`Band.extension_loss, [`Band.drop_height_loss,`Band.translate_loss,`Band.geometric_thirteen], [`Band.separated]),
-   (`Band.finite_grid, [`Band.tail_mass,`Band.horizon,`Band.grid_upper,`Band.compare_masses,`Band.propagate,`Band.cut_comparison,`Band.initial_bound,`Band.propagate_heat,`Band.propagate_drop], [`Band.separated]),
-   (`Band.tangent_bound, [`Band.tangent_gram,`Band.orthogonal], [`Band.separated]),
-   (`Band.fresh_frame, [`Band.stack_gram], [`Band.separated]),
-   (`Band.union_estimate, [`Band.count_trials], [`Band.separated]),
-   (`Band.outer_bound, [`Band.outer_max], [`Band.separated]),
-   (`Band.survival_tower, [`Band.tower_mono], [`Band.separated])]
+  [(`Band.limitMass_ge, [`Band.survives_drop, `Band.drop_loss, `Band.heat_mass],
+      [`Band.row_correction, `Band.answer_le]),
+   (`Band.horizonMass_tendsto, [`Band.horizonMass_anti, `Band.answer_le_cover],
+      [`Band.limitMass_ge]),
+   (`Band.grid_bounds, [`Band.horizon_error, `Band.answer_below, `Band.second_moment],
+      [`Band.row_correction]),
+   (`Band.peak_tendsto, [`Band.horizonMass_tendsto, `Band.peak_ge], [`Band.row_correction]),
+   (`Band.search_capacity, [`Band.first_moment, `Band.count_trials, `Band.second_moment_bound,
+      `Band.angle_law, `Band.both_parallel], [`Band.product_capacity, `Band.row_correction]),
+   (`Band.row_correction, [`Band.tame_event, `Band.fix_step, `Band.move_frame, `Band.move_error],
+      [`Band.answer_le, `Band.attained]),
+   (`Band.products_fail, [`Band.answer_le, `Band.answer_track, `Access.products_confined],
+      [`Band.attained, `Band.row_correction]),
+   (`Band.attained, [`Band.common_control, `Band.price_control, `Access.limit_loose,
+      `Access.tighten], [`Band.row_correction]),
+   (`Band.product_capacity, [`Band.products_fail, `Band.attained, `Band.row_correction,
+      `Band.follow_output, `Access.products_attained], [`Band.search_capacity, `Band.limitMass_ge]),
+   (`Band.small_margin, [`Band.peak_tendsto, `Band.limitMass_ge], [`Band.product_capacity]),
+   (`Band.fresh_frame, [`Band.stack_gram], [`Band.product_capacity]),
+   (`Band.survival_tower, [`Band.tower_mono], [`Band.product_capacity])]
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 20000000 in
 run_cmd do
   let env ← getEnv
   for (root,yes,no) in tests do

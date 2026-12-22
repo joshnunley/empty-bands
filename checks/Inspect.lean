@@ -102,16 +102,53 @@ import TimeChange
 import Isogauss
 import MotionExists
 import Caged
+import CoarseView
+import CoarseRows
 import FreeCapacity
 import Horizon
 import GridBound
 import ListFail
 import ListFit
+import StieltjesSum
+import MatrixPrice
+import MatrixParts
+import PathMotion
+import PathWalk
+import PathRows
+import PathRealize
+import WideLists
+import WideCompact
+import RegionCompact
+import PathLimit
+import PathJoin
+import PathVectors
+import PathExists
+import PathForward
+import PathSplit
+import PathRamp
+import PathConverse
+import OneSchedule
+import QueryAdaptive
+import QueryTensor
+import QueryGrow
+import QueryPick
+import QueryState
+import QueryInv
+import QueryMoves
+import QueryChain
+import QueryWalk
+import QueryRounding
+import QueryOpnorm
+import QueryCover
+import QueryCouple
+import QuerySurvey
+import QueryProtocol
+import QuerySimulation
+import QueryConfined
+import QueryCapacity
 import SmallMargin
 import StableCapacity
 import StableLists
-import WideLists
-import WideCompact
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
 projection-access modules and Mathlib, and list the axioms that are reached. -/
@@ -222,16 +259,53 @@ def wanted : List Name := [
   `Isogauss,
   `MotionExists,
   `Caged,
+  `CoarseView,
+  `CoarseRows,
   `FreeCapacity,
   `Horizon,
   `GridBound,
   `ListFail,
   `ListFit,
+  `StieltjesSum,
+  `MatrixPrice,
+  `MatrixParts,
+  `PathMotion,
+  `PathWalk,
+  `PathRows,
+  `PathRealize,
+  `WideLists,
+  `WideCompact,
+  `RegionCompact,
+  `PathLimit,
+  `PathJoin,
+  `PathVectors,
+  `PathExists,
+  `PathForward,
+  `PathSplit,
+  `PathRamp,
+  `PathConverse,
+  `OneSchedule,
+  `QueryAdaptive,
+  `QueryTensor,
+  `QueryGrow,
+  `QueryPick,
+  `QueryState,
+  `QueryInv,
+  `QueryMoves,
+  `QueryChain,
+  `QueryWalk,
+  `QueryRounding,
+  `QueryOpnorm,
+  `QueryCover,
+  `QueryCouple,
+  `QuerySurvey,
+  `QueryProtocol,
+  `QuerySimulation,
+  `QueryConfined,
+  `QueryCapacity,
   `SmallMargin,
   `StableCapacity,
-  `StableLists,
-  `WideLists,
-  `WideCompact]
+  `StableLists]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
 

@@ -24,7 +24,7 @@ BINARY = {"mathlib", "Qq", "aesop", "batteries", "plausible", "proofwidgets",
 PREFIX = "Pursuit"
 TRUST = {"propext", "Classical.choice", "Quot.sound"}
 LOGS = ["Statements", "Routes", "Inspect", "Kernel"]
-ROUTES = 37
+ROUTES = 47
 
 
 def need(test, reason):
@@ -76,6 +76,21 @@ def imports(text):
     return re.findall(r"^import (\S+)", text, re.M)
 
 
+def declared(text):
+    """The displayed theorems and definitions of a module, with their namespaces."""
+    found, scopes = [], []
+    for line in re.sub(r"/-.*?-/", "", text, flags=re.S).splitlines():
+        if start := re.match(r"(?:noncomputable )?section\b|namespace (\S+)", line):
+            scopes.append(start[1])
+        elif re.match(r"end\b", line):
+            need(scopes, "Unmatched end")
+            scopes.pop()
+        elif item := re.match(r"(?:@\[[^\]]*\] )?(?:theorem|def|structure|abbrev) ([^\s:({\[]+)",
+                              line):
+            found.append(".".join([s for s in scopes if s] + [item[1]]))
+    return found
+
+
 def inventory():
     order = (LEAN/"modules.txt").read_text().splitlines()
     main, seen, outside = [], set(), set()
@@ -89,18 +104,17 @@ def inventory():
             if module not in seen and not module.startswith("Mathlib."):
                 outside.add(module)
         seen.add(name)
-        main += ["Band."+s for s in
-                 re.findall(r"^(?:theorem|def|structure|abbrev) ([^\s:({\[]+)", text, re.M)]
+        main += declared(text)
     need(seen == {p.stem for p in LEAN.glob("*.lean")}, "Module list")
     need(len(main) == len(set(main)), "Repeated name")
     text = (AUDIT/"Statements.lean").read_text()
-    for pattern in [r"^#print axioms (\S+)", r"^#(?:check @|print )(Band\.\S+)"]:
+    for pattern in [r"^#print axioms (\S+)", r"^#(?:check @|print (?!axioms ))(\S+)"]:
         need(re.findall(pattern, text, re.M) == main, "Missing statement or report")
     return order, main, outside
 
 
 def reports(order, main, logs):
-    entries = re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",
+    entries = re.findall(r"^'(\S+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",
                          logs["Statements"], re.M)
     need([n for n, _ in entries] == main, "Dependency report inventory differs")
     for n, dep in entries:
@@ -231,7 +245,8 @@ def negative_build(out, env):
             ("BandRounds", "(hcap : α < 1 / peak (1 / a ^ 2))\n    {n d w",
              "(hcap : 1 / peak (1 / a ^ 2) < α)\n    {n d w"),
             ("Bounded", "(hc : ⨅ μ ∈ region r u, Winf μ ν < ENNReal.ofReal c)",
-             "(hc : ENNReal.ofReal c < ⨅ μ ∈ region r u, Winf μ ν)")]:
+             "(hc : ENNReal.ofReal c < ⨅ μ ∈ region r u, Winf μ ν)"),
+            ("QueryCapacity", "(hu : u ^ 2 < peak (1 / a ^ 2))", "(hu : peak (1 / a ^ 2) < u ^ 2)")]:
         orig = (LEAN/(mod+".lean")).read_text()
         need(orig.count(old) == 1, "Stale mutation for " + mod)
         wrong = out/"Wrong.lean"

@@ -80,13 +80,12 @@ theorem wide_moment : ∃ C : ℝ, 0 ≤ C ∧ ∀ μ ∈ wideRegion Z u,
         have := mul_le_mul_of_nonneg_left hc'.le (by positivity : 0 ≤ 2 * u ^ 2)
         linarith
 
-/-- **The region for unrestricted search is weakly compact.** -/
-theorem wide_compact (hu : u ≠ 0) :
-    IsCompact {μ : ProbabilityMeasure (Fin r → ℝ) | (μ : Measure (Fin r → ℝ)) ∈ wideRegion Z u} := by
-  refine IsCompact.of_isClosed_subset (isCompact_closure_of_isTightMeasureSet ?_)
-    (wide_closed Z hu) subset_closure
+/-- A weakly closed set of laws with bounded second moments is weakly compact. -/
+lemma compact_of_moment {A : Set (ProbabilityMeasure (Fin r → ℝ))} (hA : IsClosed A) {C : ℝ}
+    (hC : 0 ≤ C) (hm : ∀ μ ∈ A, ∫⁻ x, ENNReal.ofReal (x ⬝ᵥ x) ∂(μ : Measure (Fin r → ℝ)) ≤
+      ENNReal.ofReal C) : IsCompact A := by
+  refine IsCompact.of_isClosed_subset (isCompact_closure_of_isTightMeasureSet ?_) hA subset_closure
   refine isTightMeasureSet_iff_exists_isCompact_measure_compl_le.2 fun ε hε => ?_
-  obtain ⟨C, hC, hm⟩ := wide_moment Z (u := u)
   rcases eq_or_ne ε ⊤ with rfl | hT
   · exact ⟨∅, isCompact_empty, fun _ _ => le_top⟩
   have he : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' hT
@@ -116,5 +115,11 @@ theorem wide_compact (hu : u ≠ 0) :
     rw [div_mul_cancel₀ _ he.ne']
     linarith
   exact (ENNReal.mul_le_mul_iff_right (ENNReal.ofReal_pos.2 hR).ne' ENNReal.ofReal_ne_top).1 h2
+
+/-- **The region for unrestricted search is weakly compact.** -/
+theorem wide_compact (hu : u ≠ 0) :
+    IsCompact {μ : ProbabilityMeasure (Fin r → ℝ) | (μ : Measure (Fin r → ℝ)) ∈ wideRegion Z u} := by
+  obtain ⟨C, hC, hm⟩ := wide_moment Z (u := u)
+  exact compact_of_moment (wide_closed Z hu) hC fun μ hμ => hm _ hμ
 
 end Band

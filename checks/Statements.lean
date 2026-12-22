@@ -102,16 +102,53 @@ import TimeChange
 import Isogauss
 import MotionExists
 import Caged
+import CoarseView
+import CoarseRows
 import FreeCapacity
 import Horizon
 import GridBound
 import ListFail
 import ListFit
+import StieltjesSum
+import MatrixPrice
+import MatrixParts
+import PathMotion
+import PathWalk
+import PathRows
+import PathRealize
+import WideLists
+import WideCompact
+import RegionCompact
+import PathLimit
+import PathJoin
+import PathVectors
+import PathExists
+import PathForward
+import PathSplit
+import PathRamp
+import PathConverse
+import OneSchedule
+import QueryAdaptive
+import QueryTensor
+import QueryGrow
+import QueryPick
+import QueryState
+import QueryInv
+import QueryMoves
+import QueryChain
+import QueryWalk
+import QueryRounding
+import QueryOpnorm
+import QueryCover
+import QueryCouple
+import QuerySurvey
+import QueryProtocol
+import QuerySimulation
+import QueryConfined
+import QueryCapacity
 import SmallMargin
 import StableCapacity
 import StableLists
-import WideLists
-import WideCompact
 
 /-! ### Prices -/
 
@@ -1185,6 +1222,26 @@ import WideCompact
 #print axioms Band.Motion.limits_mem
 #check @Band.Motion.trapped
 #print axioms Band.Motion.trapped
+/-! ### CoarseView -/
+
+#print Band.swapAt
+#print axioms Band.swapAt
+#print Band.jumpAt
+#print axioms Band.jumpAt
+#print Band.levels
+#print axioms Band.levels
+#print Band.guess
+#print axioms Band.guess
+/-! ### CoarseRows -/
+
+#print Band.runSum
+#print axioms Band.runSum
+#print Band.runMark
+#print axioms Band.runMark
+#print Band.runRows
+#print axioms Band.runRows
+#print Band.Times
+#print axioms Band.Times
 /-! ### FreeCapacity -/
 
 #check @Band.Motion.reached
@@ -1237,26 +1294,82 @@ import WideCompact
 #print axioms Band.lists_fit
 #check @Band.lists_both
 #print axioms Band.lists_both
-/-! ### SmallMargin -/
+/-! ### StieltjesSum -/
 
-#check @Band.small_margin
-#print axioms Band.small_margin
-/-! ### StableCapacity -/
+#print Band.tagOf
+#print axioms Band.tagOf
+#check @Band.stieltjes_lim
+#print axioms Band.stieltjes_lim
+/-! ### MatrixPrice -/
 
-#check @Band.search_confined
-#print axioms Band.search_confined
-#check @Band.stable_fail
-#print axioms Band.stable_fail
-#print Band.IsStableCapacity
-#print axioms Band.IsStableCapacity
-#check @Band.stable_capacity
-#print axioms Band.stable_capacity
-/-! ### StableLists -/
+#print Band.tracePair
+#print axioms Band.tracePair
+#print Band.MatrixPath
+#print axioms Band.MatrixPath
+#print Band.PathSchedule
+#print axioms Band.PathSchedule
+#print Band.PathPrice
+#print axioms Band.PathPrice
+#print Band.MatrixPath.form
+#print axioms Band.MatrixPath.form
+#print Band.MatrixPath.entry
+#print axioms Band.MatrixPath.entry
+#print Band.MatrixPath.integral
+#print axioms Band.MatrixPath.integral
+#print Band.PathSchedule.budget
+#print axioms Band.PathSchedule.budget
+#print Band.Gentle
+#print axioms Band.Gentle
+#check @Band.MatrixPath.integral_tendsto
+#print axioms Band.MatrixPath.integral_tendsto
+/-! ### MatrixParts -/
 
-#check @Band.stable_lists_fit
-#print axioms Band.stable_lists_fit
-#check @Band.stable_lists_fail
-#print axioms Band.stable_lists_fail
+#check @Band.PathSchedule.budget_parts
+#print axioms Band.PathSchedule.budget_parts
+/-! ### PathMotion -/
+
+#print Band.PathMotion
+#print axioms Band.PathMotion
+#print Band.secondMoment
+#print axioms Band.secondMoment
+#print Band.PathMotion.miss
+#print axioms Band.PathMotion.miss
+#print Band.PathMotion.cost
+#print axioms Band.PathMotion.cost
+#print Band.PathMotion.Admits
+#print axioms Band.PathMotion.Admits
+#print Band.PathMotion.reach
+#print axioms Band.PathMotion.reach
+#print Band.PathMotion.least
+#print axioms Band.PathMotion.least
+#check @Band.PathMotion.cost_le
+#print axioms Band.PathMotion.cost_le
+/-! ### PathWalk -/
+
+#print Band.Dates
+#print axioms Band.Dates
+#print Band.PathMotion.sample
+#print axioms Band.PathMotion.sample
+#print Band.PathMotion.event
+#print axioms Band.PathMotion.event
+#check @Band.PathMotion.sample_law
+#print axioms Band.PathMotion.sample_law
+/-! ### PathRows -/
+
+#print Band.FreshSteps
+#print axioms Band.FreshSteps
+#print Band.PathMotion.guess
+#print axioms Band.PathMotion.guess
+#print Band.PathMotion.mark
+#print axioms Band.PathMotion.mark
+#print Band.PathMotion.rows
+#print axioms Band.PathMotion.rows
+#check @Band.PathMotion.rows_steps
+#print axioms Band.PathMotion.rows_steps
+/-! ### PathRealize -/
+
+#check @Band.PathMotion.realize
+#print axioms Band.PathMotion.realize
 /-! ### WideLists -/
 
 #print Band.wideRegion
@@ -1277,3 +1390,909 @@ import WideCompact
 #print axioms Band.wide_moment
 #check @Band.wide_compact
 #print axioms Band.wide_compact
+/-! ### RegionCompact -/
+
+#check @Band.outputs_limit
+#print axioms Band.outputs_limit
+#check @Band.region_closed
+#print axioms Band.region_closed
+#check @Band.region_moment_le
+#print axioms Band.region_moment_le
+#check @Band.region_compact
+#print axioms Band.region_compact
+/-! ### PathLimit -/
+
+#print Band.clip
+#print axioms Band.clip
+#check @Band.rows_limit
+#print axioms Band.rows_limit
+/-! ### PathJoin -/
+
+#print Band.stepTime
+#print axioms Band.stepTime
+#print Band.stepPart
+#print axioms Band.stepPart
+#print Band.joinPath
+#print axioms Band.joinPath
+#print Band.joinSchedule
+#print axioms Band.joinSchedule
+#check @Band.join_displacement
+#print axioms Band.join_displacement
+/-! ### PathVectors -/
+
+#print Band.pathKernel
+#print axioms Band.pathKernel
+#check @Band.path_vectors
+#print axioms Band.path_vectors
+/-! ### PathExists -/
+
+#print Band.PathMotion.Natural
+#print axioms Band.PathMotion.Natural
+#print Band.gaussPath
+#print axioms Band.gaussPath
+#print Band.gaussMotion
+#print axioms Band.gaussMotion
+#check @Band.pathMotion_exists
+#print axioms Band.pathMotion_exists
+/-! ### PathForward -/
+
+#print Band.gridDate
+#print axioms Band.gridDate
+#print Band.PathMotion.Meets
+#print axioms Band.PathMotion.Meets
+#check @Band.region_schedule
+#print axioms Band.region_schedule
+#check @Band.region_costs
+#print axioms Band.region_costs
+#check @Band.region_prices
+#print axioms Band.region_prices
+/-! ### PathSplit -/
+
+#print Band.rowLaws
+#print axioms Band.rowLaws
+#print Band.remains
+#print axioms Band.remains
+#print Band.moments
+#print axioms Band.moments
+#check @Band.rows_or_weights
+#print axioms Band.rows_or_weights
+/-! ### PathRamp -/
+
+#print Band.climb
+#print axioms Band.climb
+#print Band.climbPrice
+#print axioms Band.climbPrice
+/-! ### PathConverse -/
+
+#print Band.boundDate
+#print axioms Band.boundDate
+#print Band.boundMiss
+#print axioms Band.boundMiss
+#check @Band.rows_of_prices
+#print axioms Band.rows_of_prices
+#check @Band.region_of_prices
+#print axioms Band.region_of_prices
+/-! ### OneSchedule -/
+
+#check @Band.reach_nonempty
+#print axioms Band.reach_nonempty
+#print Band.PathSchedule.Passes
+#print axioms Band.PathSchedule.Passes
+#print Band.pricedRegion
+#print axioms Band.pricedRegion
+#check @Band.pricedRegion_eq
+#print axioms Band.pricedRegion_eq
+#check @Band.one_schedule
+#print axioms Band.one_schedule
+#check @Band.one_sequence
+#print axioms Band.one_sequence
+/-! ### QueryAdaptive -/
+
+#print Simulate.coins
+#print axioms Simulate.coins
+#print Simulate.Predictable
+#print axioms Simulate.Predictable
+#check @Simulate.coin_law
+#print axioms Simulate.coin_law
+#check @Simulate.exp_one
+#print axioms Simulate.exp_one
+#check @Simulate.Predictable.glue_eq
+#print axioms Simulate.Predictable.glue_eq
+#check @Simulate.exp_sum
+#print axioms Simulate.exp_sum
+#check @Simulate.char_sum
+#print axioms Simulate.char_sum
+#check @Simulate.char_const
+#print axioms Simulate.char_const
+#check @Simulate.law_one
+#print axioms Simulate.law_one
+#check @Simulate.law_two
+#print axioms Simulate.law_two
+/-! ### QueryTensor -/
+
+#print Simulate.Mx
+#print axioms Simulate.Mx
+#print Simulate.Vc
+#print axioms Simulate.Vc
+#print Simulate.ten
+#print axioms Simulate.ten
+#check @Simulate.ten_apply
+#print axioms Simulate.ten_apply
+#check @Simulate.ten_add_left
+#print axioms Simulate.ten_add_left
+#check @Simulate.ten_add_right
+#print axioms Simulate.ten_add_right
+#check @Simulate.ten_sub_left
+#print axioms Simulate.ten_sub_left
+#check @Simulate.ten_sub_right
+#print axioms Simulate.ten_sub_right
+#check @Simulate.ten_smul_left
+#print axioms Simulate.ten_smul_left
+#check @Simulate.ten_smul_right
+#print axioms Simulate.ten_smul_right
+#check @Simulate.ten_zero_left
+#print axioms Simulate.ten_zero_left
+#check @Simulate.ten_zero_right
+#print axioms Simulate.ten_zero_right
+#check @Simulate.inner_ten
+#print axioms Simulate.inner_ten
+#check @Simulate.norm_ten
+#print axioms Simulate.norm_ten
+#print Simulate.unit
+#print axioms Simulate.unit
+#check @Simulate.sum_unit
+#print axioms Simulate.sum_unit
+#check @Simulate.ten_left_sum
+#print axioms Simulate.ten_left_sum
+#check @Simulate.ten_right_sum
+#print axioms Simulate.ten_right_sum
+#print Simulate.form
+#print axioms Simulate.form
+#check @Simulate.form_add_le
+#print axioms Simulate.form_add_le
+#check @Simulate.form_cont
+#print axioms Simulate.form_cont
+/-! ### QueryGrow -/
+
+#print Simulate.dyad
+#print axioms Simulate.dyad
+#check @Simulate.dyad_apply
+#print axioms Simulate.dyad_apply
+#check @Simulate.dyad_cont
+#print axioms Simulate.dyad_cont
+#print Simulate.IsP
+#print axioms Simulate.IsP
+#check @Simulate.IsP.norm_sq
+#print axioms Simulate.IsP.norm_sq
+#check @Simulate.IsP.norm_le
+#print axioms Simulate.IsP.norm_le
+#check @Simulate.IsP.zero
+#print axioms Simulate.IsP.zero
+#check @Simulate.IsP.one
+#print axioms Simulate.IsP.one
+#check @Simulate.IsP.drop
+#print axioms Simulate.IsP.drop
+#print Simulate.grow
+#print axioms Simulate.grow
+#check @Simulate.grow_apply
+#print axioms Simulate.grow_apply
+#check @Simulate.scale
+#print axioms Simulate.scale
+#check @Simulate.res_zero
+#print axioms Simulate.res_zero
+#check @Simulate.res_orth
+#print axioms Simulate.res_orth
+#check @Simulate.grow_up
+#print axioms Simulate.grow_up
+#check @Simulate.grow_fix
+#print axioms Simulate.grow_fix
+#check @Simulate.grow_self
+#print axioms Simulate.grow_self
+#check @Simulate.grow_isP
+#print axioms Simulate.grow_isP
+#check @Simulate.grow_mem
+#print axioms Simulate.grow_mem
+#check @Simulate.grow_norm
+#print axioms Simulate.grow_norm
+#check @Simulate.grow_meas
+#print axioms Simulate.grow_meas
+#print Simulate.growAll
+#print axioms Simulate.growAll
+#check @Simulate.growAll_isP
+#print axioms Simulate.growAll_isP
+#check @Simulate.growAll_fix
+#print axioms Simulate.growAll_fix
+#check @Simulate.growAll_self
+#print axioms Simulate.growAll_self
+#check @Simulate.growAll_mem
+#print axioms Simulate.growAll_mem
+#check @Simulate.growAll_meas
+#print axioms Simulate.growAll_meas
+#check @Simulate.mx_sum
+#print axioms Simulate.mx_sum
+#print Simulate.act
+#print axioms Simulate.act
+#check @Simulate.act_apply
+#print axioms Simulate.act_apply
+#check @Simulate.act_ten
+#print axioms Simulate.act_ten
+#check @Simulate.act_ext
+#print axioms Simulate.act_ext
+#check @Simulate.act_act
+#print axioms Simulate.act_act
+#check @Simulate.act_sym
+#print axioms Simulate.act_sym
+#check @Simulate.act_isP
+#print axioms Simulate.act_isP
+#check @Simulate.ten_cont
+#print axioms Simulate.ten_cont
+#check @Simulate.act_cont
+#print axioms Simulate.act_cont
+#check @Simulate.act_dyad_left
+#print axioms Simulate.act_dyad_left
+#check @Simulate.act_dyad_right
+#print axioms Simulate.act_dyad_right
+#check @Simulate.act_sub_left
+#print axioms Simulate.act_sub_left
+#check @Simulate.act_sub_right
+#print axioms Simulate.act_sub_right
+#check @Simulate.trace_drop
+#print axioms Simulate.trace_drop
+/-! ### QueryPick -/
+
+#print Simulate.marg
+#print axioms Simulate.marg
+#check @Simulate.inner_marg
+#print axioms Simulate.inner_marg
+#check @Simulate.marg_sym
+#print axioms Simulate.marg_sym
+#check @Simulate.marg_meas
+#print axioms Simulate.marg_meas
+#check @Simulate.top_vector
+#print axioms Simulate.top_vector
+#print Simulate.Good
+#print axioms Simulate.Good
+#print Simulate.cand
+#print axioms Simulate.cand
+#print Simulate.Hit
+#print axioms Simulate.Hit
+#print Simulate.pick
+#print axioms Simulate.pick
+#check @Simulate.pick_spec
+#print axioms Simulate.pick_spec
+#check @Simulate.pick_zero
+#print axioms Simulate.pick_zero
+#check @Simulate.pick_meas
+#print axioms Simulate.pick_meas
+/-! ### QueryState -/
+
+#print Simulate.Pr
+#print axioms Simulate.Pr
+#print Simulate.fst₀
+#print axioms Simulate.fst₀
+#check @Simulate.inner_fst₀
+#print axioms Simulate.inner_fst₀
+#print Simulate.tilt
+#print axioms Simulate.tilt
+#check @Simulate.tilt_apply
+#print axioms Simulate.tilt_apply
+#check @Simulate.inner_tilt
+#print axioms Simulate.inner_tilt
+#check @Simulate.norm_tilt
+#print axioms Simulate.norm_tilt
+#print Simulate.St
+#print axioms Simulate.St
+#print Simulate.St.K
+#print axioms Simulate.St.K
+#print Simulate.St.q
+#print axioms Simulate.St.q
+#print Simulate.St.p
+#print axioms Simulate.St.p
+#print Simulate.St.r
+#print axioms Simulate.St.r
+#print Simulate.St.x
+#print axioms Simulate.St.x
+#print Simulate.St.j
+#print axioms Simulate.St.j
+#print Simulate.St.m
+#print axioms Simulate.St.m
+#print Simulate.St.y
+#print axioms Simulate.St.y
+#print Simulate.St.P
+#print axioms Simulate.St.P
+#print Simulate.St.rows
+#print axioms Simulate.St.rows
+#print Simulate.St.wp
+#print axioms Simulate.St.wp
+#print Simulate.St.zp
+#print axioms Simulate.St.zp
+#print Simulate.St.shift
+#print axioms Simulate.St.shift
+#print Simulate.start
+#print axioms Simulate.start
+#print Simulate.ask
+#print axioms Simulate.ask
+#print Simulate.colK
+#print axioms Simulate.colK
+#print Simulate.rowK
+#print axioms Simulate.rowK
+#print Simulate.col
+#print axioms Simulate.col
+#print Simulate.row
+#print axioms Simulate.row
+#print Simulate.fin
+#print axioms Simulate.fin
+#check @Simulate.ap_meas
+#print axioms Simulate.ap_meas
+#check @Simulate.ten_meas
+#print axioms Simulate.ten_meas
+#check @Simulate.dyad_meas
+#print axioms Simulate.dyad_meas
+#check @Simulate.update_meas
+#print axioms Simulate.update_meas
+#check @Simulate.K_meas
+#print axioms Simulate.K_meas
+#check @Simulate.q_meas
+#print axioms Simulate.q_meas
+#check @Simulate.p_meas
+#print axioms Simulate.p_meas
+#check @Simulate.r_meas
+#print axioms Simulate.r_meas
+#check @Simulate.tail_meas
+#print axioms Simulate.tail_meas
+#check @Simulate.x_meas
+#print axioms Simulate.x_meas
+#check @Simulate.j_meas
+#print axioms Simulate.j_meas
+#check @Simulate.m_meas
+#print axioms Simulate.m_meas
+#check @Simulate.y_meas
+#print axioms Simulate.y_meas
+#check @Simulate.P_meas
+#print axioms Simulate.P_meas
+#check @Simulate.rows_meas
+#print axioms Simulate.rows_meas
+#check @Simulate.wp_meas
+#print axioms Simulate.wp_meas
+#check @Simulate.zp_meas
+#print axioms Simulate.zp_meas
+#check @Simulate.shift_meas
+#print axioms Simulate.shift_meas
+#check @Simulate.colK_meas
+#print axioms Simulate.colK_meas
+#check @Simulate.rowK_meas
+#print axioms Simulate.rowK_meas
+#check @Simulate.col_meas
+#print axioms Simulate.col_meas
+#check @Simulate.row_meas
+#print axioms Simulate.row_meas
+#check @Simulate.fin_meas
+#print axioms Simulate.fin_meas
+#check @Simulate.ask_meas
+#print axioms Simulate.ask_meas
+/-! ### QueryInv -/
+
+#check @Simulate.ten_map_left
+#print axioms Simulate.ten_map_left
+#check @Simulate.ten_map_right
+#print axioms Simulate.ten_map_right
+#print Simulate.reach
+#print axioms Simulate.reach
+#check @Simulate.reach_tilt
+#print axioms Simulate.reach_tilt
+#check @Simulate.reach_fst
+#print axioms Simulate.reach_fst
+#check @Simulate.reach_elim
+#print axioms Simulate.reach_elim
+#check @Simulate.reach_mono
+#print axioms Simulate.reach_mono
+#print Simulate.Inv
+#print axioms Simulate.Inv
+#check @Simulate.inner_tilt_fst
+#print axioms Simulate.inner_tilt_fst
+#check @Simulate.Inv.PP
+#print axioms Simulate.Inv.PP
+#check @Simulate.Inv.upper
+#print axioms Simulate.Inv.upper
+#check @Simulate.Inv.lower
+#print axioms Simulate.Inv.lower
+#check @Simulate.Inv.P_fix
+#print axioms Simulate.Inv.P_fix
+#check @Simulate.inner_rows
+#print axioms Simulate.inner_rows
+#check @Simulate.inner_cols
+#print axioms Simulate.inner_cols
+#check @Simulate.rows_range
+#print axioms Simulate.rows_range
+#check @Simulate.cols_range
+#print axioms Simulate.cols_range
+#check @Simulate.rows_small
+#print axioms Simulate.rows_small
+#check @Simulate.cols_small
+#print axioms Simulate.cols_small
+#check @Simulate.sum_right
+#print axioms Simulate.sum_right
+#check @Simulate.sum_left
+#print axioms Simulate.sum_left
+#check @Simulate.sum_both
+#print axioms Simulate.sum_both
+#print Simulate.phi
+#print axioms Simulate.phi
+#print Simulate.Step
+#print axioms Simulate.Step
+#check @Simulate.Step.refl
+#print axioms Simulate.Step.refl
+/-! ### QueryMoves -/
+
+#check @Simulate.ask_inv
+#print axioms Simulate.ask_inv
+#check @Simulate.proj_drop
+#print axioms Simulate.proj_drop
+#check @Simulate.col_inv
+#print axioms Simulate.col_inv
+#check @Simulate.row_inv
+#print axioms Simulate.row_inv
+#check @Simulate.start_inv
+#print axioms Simulate.start_inv
+#check @Simulate.start_phi
+#print axioms Simulate.start_phi
+#check @Simulate.phi_nonneg
+#print axioms Simulate.phi_nonneg
+/-! ### QueryChain -/
+
+#print Simulate.Chain
+#print axioms Simulate.Chain
+#check @Simulate.Chain.Kle
+#print axioms Simulate.Chain.Kle
+#check @Simulate.Chain.Kle'
+#print axioms Simulate.Chain.Kle'
+#check @Simulate.Chain.Ple
+#print axioms Simulate.Chain.Ple
+#check @Simulate.Chain.Ple'
+#print axioms Simulate.Chain.Ple'
+#check @Simulate.Chain.Knorm
+#print axioms Simulate.Chain.Knorm
+#check @Simulate.Chain.Pnorm
+#print axioms Simulate.Chain.Pnorm
+#check @Simulate.Chain.Nnorm
+#print axioms Simulate.Chain.Nnorm
+#check @Simulate.Chain.Dnorm
+#print axioms Simulate.Chain.Dnorm
+#check @Simulate.Chain.Nsum
+#print axioms Simulate.Chain.Nsum
+#check @Simulate.Chain.Dsum
+#print axioms Simulate.Chain.Dsum
+#check @Simulate.Chain.Nsym
+#print axioms Simulate.Chain.Nsym
+#check @Simulate.Chain.Dsym
+#print axioms Simulate.Chain.Dsym
+#check @Simulate.Chain.cross
+#print axioms Simulate.Chain.cross
+#check @Simulate.Chain.error
+#print axioms Simulate.Chain.error
+#check @Simulate.Chain.error_le
+#print axioms Simulate.Chain.error_le
+#check @Simulate.Chain.error_shift
+#print axioms Simulate.Chain.error_shift
+#check @Simulate.Chain.known_part
+#print axioms Simulate.Chain.known_part
+#check @Simulate.Chain.block
+#print axioms Simulate.Chain.block
+/-! ### QueryWalk -/
+
+#print Simulate.Setup
+#print axioms Simulate.Setup
+#print Simulate.Setup.T
+#print axioms Simulate.Setup.T
+#print Simulate.Setup.tick
+#print axioms Simulate.Setup.tick
+#print Simulate.Setup.walk
+#print axioms Simulate.Setup.walk
+#check @Simulate.Setup.tick_cases
+#print axioms Simulate.Setup.tick_cases
+#check @Simulate.Setup.tick_inv
+#print axioms Simulate.Setup.tick_inv
+#check @Simulate.Setup.walk_inv
+#print axioms Simulate.Setup.walk_inv
+#check @Simulate.Setup.walk_step
+#print axioms Simulate.Setup.walk_step
+#check @Simulate.Setup.walk_fin
+#print axioms Simulate.Setup.walk_fin
+#check @Simulate.Setup.walk_end
+#print axioms Simulate.Setup.walk_end
+#check @Simulate.Setup.act_zero
+#print axioms Simulate.Setup.act_zero
+#check @Simulate.Setup.end_K
+#print axioms Simulate.Setup.end_K
+#check @Simulate.Setup.end_P
+#print axioms Simulate.Setup.end_P
+#check @Simulate.Setup.chain
+#print axioms Simulate.Setup.chain
+#check @Simulate.Setup.ask_j
+#print axioms Simulate.Setup.ask_j
+#check @Simulate.Setup.col_j
+#print axioms Simulate.Setup.col_j
+#check @Simulate.Setup.row_j
+#print axioms Simulate.Setup.row_j
+#check @Simulate.Setup.j_le
+#print axioms Simulate.Setup.j_le
+#check @Simulate.Setup.pot_le
+#print axioms Simulate.Setup.pot_le
+#check @Simulate.Setup.count
+#print axioms Simulate.Setup.count
+#print Simulate.Setup.Done
+#print axioms Simulate.Setup.Done
+#check @Simulate.Setup.done_tick
+#print axioms Simulate.Setup.done_tick
+#check @Simulate.Setup.done_walk
+#print axioms Simulate.Setup.done_walk
+#check @Simulate.Setup.T_lt
+#print axioms Simulate.Setup.T_lt
+#check @Simulate.Setup.mod_eq
+#print axioms Simulate.Setup.mod_eq
+#check @Simulate.Setup.tick_ask
+#print axioms Simulate.Setup.tick_ask
+#check @Simulate.Setup.tick_col
+#print axioms Simulate.Setup.tick_col
+#check @Simulate.Setup.tick_row
+#print axioms Simulate.Setup.tick_row
+#check @Simulate.Setup.asks
+#print axioms Simulate.Setup.asks
+#check @Simulate.Setup.round
+#print axioms Simulate.Setup.round
+#check @Simulate.Setup.done
+#print axioms Simulate.Setup.done
+#print Simulate.Setup.err
+#print axioms Simulate.Setup.err
+#print Simulate.Setup.cap
+#print axioms Simulate.Setup.cap
+#check @Simulate.Setup.err_le
+#print axioms Simulate.Setup.err_le
+#check @Simulate.Setup.err_row
+#print axioms Simulate.Setup.err_row
+#check @Simulate.Setup.err_col
+#print axioms Simulate.Setup.err_col
+#check @Simulate.Setup.walk_x
+#print axioms Simulate.Setup.walk_x
+#print Simulate.Setup.whole
+#print axioms Simulate.Setup.whole
+#check @Simulate.Setup.known_x
+#print axioms Simulate.Setup.known_x
+#print Simulate.Setup.reply
+#print axioms Simulate.Setup.reply
+#check @Simulate.Setup.walk_y
+#print axioms Simulate.Setup.walk_y
+#check @Simulate.Setup.answers
+#print axioms Simulate.Setup.answers
+#check @Simulate.Setup.walk_past
+#print axioms Simulate.Setup.walk_past
+#check @Simulate.Setup.tick_meas
+#print axioms Simulate.Setup.tick_meas
+#check @Simulate.Setup.walk_meas
+#print axioms Simulate.Setup.walk_meas
+/-! ### QueryRounding -/
+
+#print Simulate.rnd
+#print axioms Simulate.rnd
+#check @Simulate.rnd_int
+#print axioms Simulate.rnd_int
+#check @Simulate.rnd_mean
+#print axioms Simulate.rnd_mean
+#check @Simulate.rnd_centered
+#print axioms Simulate.rnd_centered
+#check @Simulate.rnd_square
+#print axioms Simulate.rnd_square
+#check @Simulate.rnd_abs
+#print axioms Simulate.rnd_abs
+#print Simulate.rounds
+#print axioms Simulate.rounds
+#check @Simulate.rounds_one
+#print axioms Simulate.rounds_one
+#check @Simulate.rounds_pair
+#print axioms Simulate.rounds_pair
+#check @Simulate.rounds_quad
+#print axioms Simulate.rounds_quad
+#print Simulate.grid
+#print axioms Simulate.grid
+#check @Simulate.grid_diff
+#print axioms Simulate.grid_diff
+#check @Simulate.quad_left
+#print axioms Simulate.quad_left
+#check @Simulate.quad_right
+#print axioms Simulate.quad_right
+#check @Simulate.grid_mean
+#print axioms Simulate.grid_mean
+#print Simulate.pen
+#print axioms Simulate.pen
+#check @Simulate.pen_mean
+#print axioms Simulate.pen_mean
+/-! ### QueryOpnorm -/
+
+#check @Simulate.norm_grid_mean
+#print axioms Simulate.norm_grid_mean
+#check @Simulate.average
+#print axioms Simulate.average
+#check @Simulate.grid_bound
+#print axioms Simulate.grid_bound
+/-! ### QueryCover -/
+
+#check @Simulate.weight_one
+#print axioms Simulate.weight_one
+#check @Simulate.tsum_vec
+#print axioms Simulate.tsum_vec
+#check @Simulate.weights_one
+#print axioms Simulate.weights_one
+#check @Simulate.grid_tail
+#print axioms Simulate.grid_tail
+#check @Simulate.norm_tail
+#print axioms Simulate.norm_tail
+/-! ### QueryCouple -/
+
+#print Simulate.Cn
+#print axioms Simulate.Cn
+#print Simulate.zs
+#print axioms Simulate.zs
+#check @Simulate.zs_meas
+#print axioms Simulate.zs_meas
+#check @Simulate.snd_meas
+#print axioms Simulate.snd_meas
+#check @Simulate.pfst_meas
+#print axioms Simulate.pfst_meas
+#check @Simulate.psnd_meas
+#print axioms Simulate.psnd_meas
+#print Simulate.join
+#print axioms Simulate.join
+#check @Simulate.inner_join
+#print axioms Simulate.inner_join
+#check @Simulate.norm_join
+#print axioms Simulate.norm_join
+#check @Simulate.join_meas
+#print axioms Simulate.join_meas
+#check @Simulate.inner_fst₀'
+#print axioms Simulate.inner_fst₀'
+#check @Simulate.fst_add
+#print axioms Simulate.fst_add
+#check @Simulate.fst_sub
+#print axioms Simulate.fst_sub
+#check @Simulate.fst_fst₀
+#print axioms Simulate.fst_fst₀
+#print Simulate.Setup.D
+#print axioms Simulate.Setup.D
+#print Simulate.Setup.N
+#print axioms Simulate.Setup.N
+#check @Simulate.Setup.tick_KP
+#print axioms Simulate.Setup.tick_KP
+#check @Simulate.Setup.D_past
+#print axioms Simulate.Setup.D_past
+#check @Simulate.Setup.N_past
+#print axioms Simulate.Setup.N_past
+#check @Simulate.Setup.D_meas
+#print axioms Simulate.Setup.D_meas
+#check @Simulate.Setup.N_meas
+#print axioms Simulate.Setup.N_meas
+#check @Simulate.Setup.whole_meas
+#print axioms Simulate.Setup.whole_meas
+#check @Simulate.Setup.D_add
+#print axioms Simulate.Setup.D_add
+#check @Simulate.Setup.D_sub
+#print axioms Simulate.Setup.D_sub
+#check @Simulate.Setup.D_sym
+#print axioms Simulate.Setup.D_sym
+#check @Simulate.Setup.N_sym
+#print axioms Simulate.Setup.N_sym
+#check @Simulate.Setup.D_idem
+#print axioms Simulate.Setup.D_idem
+#print Simulate.Setup.X
+#print axioms Simulate.Setup.X
+#print Simulate.Setup.G
+#print axioms Simulate.Setup.G
+#print Simulate.Setup.Sd
+#print axioms Simulate.Setup.Sd
+#print Simulate.Setup.seed
+#print axioms Simulate.Setup.seed
+#check @Simulate.Setup.X_meas
+#print axioms Simulate.Setup.X_meas
+#check @Simulate.Setup.z_meas
+#print axioms Simulate.Setup.z_meas
+#check @Simulate.Setup.G_meas
+#print axioms Simulate.Setup.G_meas
+#check @Simulate.Setup.seed_meas
+#print axioms Simulate.Setup.seed_meas
+#check @Simulate.Setup.inner_X
+#print axioms Simulate.Setup.inner_X
+#check @Simulate.Setup.inner_G
+#print axioms Simulate.Setup.inner_G
+#check @Simulate.Setup.zs_past
+#print axioms Simulate.Setup.zs_past
+#check @Simulate.Setup.X_law
+#print axioms Simulate.Setup.X_law
+#print Simulate.Setup.coef
+#print axioms Simulate.Setup.coef
+#check @Simulate.Setup.seed_law
+#print axioms Simulate.Setup.seed_law
+#check @Simulate.Setup.restore
+#print axioms Simulate.Setup.restore
+#print Simulate.Setup.lin
+#print axioms Simulate.Setup.lin
+#check @Simulate.Setup.lin_apply
+#print axioms Simulate.Setup.lin_apply
+#print Simulate.Setup.vr
+#print axioms Simulate.Setup.vr
+#check @Simulate.Setup.form_vr
+#print axioms Simulate.Setup.form_vr
+#check @Simulate.Setup.shift_norm
+#print axioms Simulate.Setup.shift_norm
+#check @Simulate.Setup.form_err
+#print axioms Simulate.Setup.form_err
+#check @Simulate.Setup.form_le
+#print axioms Simulate.Setup.form_le
+#check @Simulate.Setup.form_col
+#print axioms Simulate.Setup.form_col
+#check @Simulate.Setup.form_row
+#print axioms Simulate.Setup.form_row
+#check @Simulate.Setup.lin_meas
+#print axioms Simulate.Setup.lin_meas
+#check @Simulate.Setup.diff_exp
+#print axioms Simulate.Setup.diff_exp
+#check @Simulate.Setup.diff_pred
+#print axioms Simulate.Setup.diff_pred
+#check @Simulate.close
+#print axioms Simulate.close
+/-! ### QuerySurvey -/
+
+#print Multi.answer
+#print axioms Multi.answer
+#check @Multi.answer_sum
+#print axioms Multi.answer_sum
+#check @Multi.answer_meas
+#print axioms Multi.answer_meas
+#print Multi.tell
+#print axioms Multi.tell
+#check @Multi.tell_ge
+#print axioms Multi.tell_ge
+#check @Multi.tell_lt
+#print axioms Multi.tell_lt
+#check @Multi.tell_meas
+#print axioms Multi.tell_meas
+#print Multi.Survey
+#print axioms Multi.Survey
+#print Multi.Survey.output
+#print axioms Multi.Survey.output
+#check @Multi.Survey.output_meas
+#print axioms Multi.Survey.output_meas
+#print Multi.Reads
+#print axioms Multi.Reads
+#check @Multi.reads_const
+#print axioms Multi.reads_const
+#check @Multi.Reads.map
+#print axioms Multi.Reads.map
+#print Multi.keep
+#print axioms Multi.keep
+#check @Multi.keep_meas
+#print axioms Multi.keep_meas
+#check @Multi.Reads.more
+#print axioms Multi.Reads.more
+#print Multi.rowAsk
+#print axioms Multi.rowAsk
+#print Multi.colAsk
+#print axioms Multi.colAsk
+#check @Multi.rowAsk_answer
+#print axioms Multi.rowAsk_answer
+#check @Multi.colAsk_answer
+#print axioms Multi.colAsk_answer
+#check @Multi.replies_read
+#print axioms Multi.replies_read
+#check @Multi.survey_exists
+#print axioms Multi.survey_exists
+/-! ### QueryProtocol -/
+
+#print Simulate.mat
+#print axioms Simulate.mat
+#print Simulate.unmat
+#print axioms Simulate.unmat
+#check @Simulate.mat_meas
+#print axioms Simulate.mat_meas
+#check @Simulate.unmat_meas
+#print axioms Simulate.unmat_meas
+#check @Simulate.mat_sub
+#print axioms Simulate.mat_sub
+#check @Simulate.inner_unmat
+#print axioms Simulate.inner_unmat
+#check @Simulate.mat_law
+#print axioms Simulate.mat_law
+#print Simulate.column
+#print axioms Simulate.column
+#print Simulate.uncol
+#print axioms Simulate.uncol
+#check @Simulate.column_meas
+#print axioms Simulate.column_meas
+#check @Simulate.uncol_meas
+#print axioms Simulate.uncol_meas
+#check @Simulate.act_col
+#print axioms Simulate.act_col
+#check @Simulate.act_row
+#print axioms Simulate.act_row
+#check @Simulate.big_of
+#print axioms Simulate.big_of
+#print Simulate.Setup.shown
+#print axioms Simulate.Setup.shown
+#check @Simulate.Setup.shown_eq
+#print axioms Simulate.Setup.shown_eq
+#print Simulate.Setup.coin
+#print axioms Simulate.Setup.coin
+#print Simulate.Setup.run
+#print axioms Simulate.Setup.run
+#check @Simulate.Setup.run_meas
+#print axioms Simulate.Setup.run_meas
+#print Simulate.Setup.Right
+#print axioms Simulate.Setup.Right
+#check @Simulate.Setup.run_eq
+#print axioms Simulate.Setup.run_eq
+#print Simulate.Setup.proc
+#print axioms Simulate.Setup.proc
+#check @Simulate.Setup.replies_right
+#print axioms Simulate.Setup.replies_right
+#print Simulate.Setup.read
+#print axioms Simulate.Setup.read
+#check @Simulate.Setup.read_meas
+#print axioms Simulate.Setup.read_meas
+#check @Simulate.Setup.read_eq
+#print axioms Simulate.Setup.read_eq
+/-! ### QuerySimulation -/
+
+#check @Simulate.big_meas
+#print axioms Simulate.big_meas
+#check @Simulate.reply_tell
+#print axioms Simulate.reply_tell
+#check @Simulate.params
+#print axioms Simulate.params
+#check @Simulate.questions_by_products
+#print axioms Simulate.questions_by_products
+/-! ### QueryConfined -/
+
+#print Band.reframe
+#print axioms Band.reframe
+#check @Band.queries_products
+#print axioms Band.queries_products
+#print Band.fixSeed
+#print axioms Band.fixSeed
+#check @Band.queries_upper
+#print axioms Band.queries_upper
+#check @Band.queries_confined
+#print axioms Band.queries_confined
+/-! ### QueryCapacity -/
+
+#check @Band.queries_fail
+#print axioms Band.queries_fail
+#check @Band.queries_lists_fail
+#print axioms Band.queries_lists_fail
+#check @Band.rounds_questions
+#print axioms Band.rounds_questions
+#check @Band.queries_succeed
+#print axioms Band.queries_succeed
+#check @Band.queries_lists_fit
+#print axioms Band.queries_lists_fit
+#print Band.IsQueryCapacity
+#print axioms Band.IsQueryCapacity
+#check @Band.query_capacity
+#print axioms Band.query_capacity
+/-! ### SmallMargin -/
+
+#check @Band.small_margin
+#print axioms Band.small_margin
+/-! ### StableCapacity -/
+
+#check @Band.search_confined
+#print axioms Band.search_confined
+#check @Band.stable_fail
+#print axioms Band.stable_fail
+#print Band.IsStableCapacity
+#print axioms Band.IsStableCapacity
+#check @Band.stable_capacity
+#print axioms Band.stable_capacity
+/-! ### StableLists -/
+
+#check @Band.stable_lists_fit
+#print axioms Band.stable_lists_fit
+#check @Band.stable_lists_fail
+#print axioms Band.stable_lists_fail

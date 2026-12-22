@@ -3484,6 +3484,50 @@ fun k n =>
                         ∀ (μ : MeasureTheory.ProbabilityMeasure (Fin 1 → ℝ)),
                           (MapClusterPt μ Filter.atTop fun k => Band.rowProb ⋯ (X k ω * Q k)) → ↑μ ∈ M.search u
 'Band.Motion.trapped' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.swapAt : {r J : ℕ} → Fin J → Access.Input r J × (Fin r → ℝ) → Access.Input r J :=
+fun {r J} j z => (z.1.1, Function.update z.1.2 j z.2)
+'Band.swapAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.jumpAt : {r J : ℕ} → ℕ → Access.Input r J → Fin r → ℝ :=
+fun {r J} i p => if h : i < J then p.2 ⟨i, h⟩ else 0
+'Band.jumpAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.levels : (ℕ → ℝ) → ℝ → ℕ → ℕ → ℕ :=
+fun f e J x =>
+  match x with
+  | 0 => 0
+  | i.succ => Nat.findGreatest (fun t => f t ≤ ↑i * e) J
+'Band.levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.guess : {r J : ℕ} →
+  (ℕ → Matrix (Fin r) (Fin r) ℝ) → (Access.Input r J → Fin r → ℝ) → ℕ → Access.Input r J → Fin r → ℝ :=
+fun {r J} S D j => (Access.inputs J S)[D | Access.before r J j]
+'Band.guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.runSum : {r J : ℕ} → ℕ → ℕ → Access.Input r J → Fin r → ℝ :=
+fun {r J} i k p => ∑ l ∈ Finset.Ico i k, Band.jumpAt l p
+'Band.runSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.runMark : {r J : ℕ} →
+  (ℕ → Matrix (Fin r) (Fin r) ℝ) → (Access.Input r J → Fin r → ℝ) → (ℕ → ℕ) → ℕ → Access.Input r J → Fin r → ℝ :=
+fun {r J} S D τ x =>
+  match (motive := ℕ → Access.Input r J → Fin r → ℝ) x with
+  | 0 => Band.guess S D (τ 0)
+  | i.succ => Band.guess S D (τ (i + 1)) - Band.guess S D (τ i)
+'Band.runMark' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.runRows : {r J : ℕ} →
+  (ℕ → Matrix (Fin r) (Fin r) ℝ) →
+    (Access.Input r J → Fin r → ℝ) → (ℕ → ℕ) → (n : ℕ) → Access.Input r J → Access.Rows r n :=
+fun {r J} S D τ n p => (fun i => Band.runSum (τ ↑i) (τ (↑i + 1)) p, fun i => Band.runMark S D τ (↑i) p)
+'Band.runRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Times {r : ℕ} (J m : ℕ) (S : ℕ → Matrix (Fin r) (Fin r) ℝ) (e : ℝ) (τ : ℕ → ℕ) : Prop
+number of parameters: 6
+fields:
+  Band.Times.zero : τ 0 = 0
+  Band.Times.mono : Monotone τ
+  Band.Times.le : ∀ (i : ℕ), τ i ≤ J
+  Band.Times.last : τ m = J
+  Band.Times.gap : ∀ (i : ℕ), τ i < J → (S (τ (i + 1))).trace ≤ (S (τ i + 1)).trace + e
+constructor:
+  Band.Times.mk {r J m : ℕ} {S : ℕ → Matrix (Fin r) (Fin r) ℝ} {e : ℝ} {τ : ℕ → ℕ} (zero : τ 0 = 0) (mono : Monotone τ)
+    (le : ∀ (i : ℕ), τ i ≤ J) (last : τ m = J)
+    (gap : ∀ (i : ℕ), τ i < J → (S (τ (i + 1))).trace ≤ (S (τ i + 1)).trace + e) : Band.Times J m S e τ
+'Band.Times' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.Motion.reached : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
   [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {u : ℝ},
   0 < u →
@@ -3693,74 +3737,289 @@ fun S N u => sSup (Band.gridMasses S N u)
                               Filter.atTop (nhds 0) ∧
                             Band.Stable (fun x => MeasureTheory.Measure.dirac ()) fun k ω X => (P k).output (m k) ω X
 'Band.lists_both' depends on axioms: [propext, Classical.choice, Quot.sound]
-Band.small_margin : Filter.Tendsto (fun a => Band.band a * (1 / Band.peak (1 / a ^ 2))) (nhdsWithin 0 (Set.Ioi 0))
-  (nhds (2 / Band.limitMass))
-'Band.small_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.search_confined : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
-  0 < u → Access.Growing n d u → ∀ (S : Band.Search n d r), Band.Stable S.μ S.run → Band.Confined S.law S.rows u
-'Band.search_confined' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.stable_fail : ∀ {a u : ℝ},
-  0 < a →
-    0 < u →
-      u ^ 2 < Band.peak (1 / a ^ 2) →
-        ∀ {n d : ℕ → ℕ},
-          Access.Growing n d u →
-            ∀ (S : Band.Search n d 1),
-              Band.Stable S.μ S.run →
-                Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)
-'Band.stable_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
-def Band.IsStableCapacity : ℝ → ℝ → Prop :=
-fun a c =>
-  ∀ (α : ℝ),
-    0 < α →
-      ∀ (n d : ℕ → ℕ),
-        (∀ (k : ℕ), 0 < n k ∧ 0 < d k) →
-          Band.Proportional Filter.atTop n d α →
-            (α < c →
-                ∃ S,
-                  Band.Stable S.μ S.run ∧
-                    Filter.Tendsto (fun k => (S.law k) {x | ¬Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)) ∧
-              (c < α →
-                ∀ (S : Band.Search n d 1),
-                  Band.Stable S.μ S.run →
-                    Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0))
-'Band.IsStableCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.stable_capacity : ∀ {a : ℝ}, 0 < a → Band.IsStableCapacity a (1 / Band.peak (1 / a ^ 2))
-'Band.stable_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.stable_lists_fit : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
-  0 < r →
-    0 < u →
-      Access.Growing n d u →
-        (∀ (k : ℕ), r ≤ d k) →
-          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
-            {Y : (k : ℕ) → Band.Mat (n k) r},
-            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
-              ∀ {c : ℝ},
-                ⨅ μ ∈ Access.region r u, Band.Winf μ ν < ENNReal.ofReal c →
-                  ∃ S,
-                    Band.Stable S.μ S.run ∧
-                      Filter.Tendsto
-                        (fun k =>
-                          (S.law k)
-                            {x | ¬Band.Winf (Access.rowLaw (S.rows k x)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
-                        Filter.atTop (nhds 0)
-'Band.stable_lists_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.stable_lists_fail : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
-  0 < u →
-    Access.Growing n d u →
-      ∀ (S : Band.Search n d r),
-        Band.Stable S.μ S.run →
-          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
-            {Y : (k : ℕ) → Band.Mat (n k) r},
-            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
-              ∀ {c : ℝ},
-                0 ≤ c →
-                  ENNReal.ofReal c < ⨅ μ ∈ Access.region r u, Band.Winf μ ν →
-                    Filter.Tendsto
-                      (fun k =>
-                        (S.law k) {x | Band.Winf (Access.rowLaw (S.rows k x)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
-                      Filter.atTop (nhds 0)
-'Band.stable_lists_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.tagOf : ℝ → ℕ → ℝ → ℝ :=
+fun θ N t => (↑⌈(↑N + 1) * t⌉ - 1 + θ) / (↑N + 1)
+'Band.tagOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stieltjes_lim : ∀ {f : StieltjesFunction ℝ},
+  Continuous ↑f →
+    ∀ {g : ℝ → ℝ} {C : ℝ},
+      (∀ t ∈ Set.Icc 0 1, |g t| ≤ C) →
+        {t | ¬ContinuousAt g t}.Countable →
+          ∀ {θ : ℝ},
+            0 ≤ θ →
+              θ ≤ 1 →
+                Filter.Tendsto
+                  (fun N =>
+                    ∑ l ∈ Finset.range (N + 1),
+                      g ((↑l + θ) / (↑N + 1)) * (↑f (↑(l + 1) / (↑N + 1)) - ↑f (↑l / (↑N + 1))))
+                  Filter.atTop (nhds (∫ (t : ℝ) in Set.Ioc 0 1, g t ∂f.measure))
+'Band.stieltjes_lim' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.tracePair : {r : ℕ} → Matrix (Fin r) (Fin r) ℝ → Matrix (Fin r) (Fin r) ℝ → ℝ :=
+fun {r} A B => ∑ i, ∑ j, A i j * B i j
+'Band.tracePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.MatrixPath (r : ℕ) : Type
+number of parameters: 1
+fields:
+  Band.MatrixPath.val : ℝ → Matrix (Fin r) (Fin r) ℝ
+  Band.MatrixPath.cont : Continuous self.val
+  Band.MatrixPath.mono : ∀ (s t : ℝ), s ≤ t → (self.val t - self.val s).PosSemidef
+constructor:
+  Band.MatrixPath.mk {r : ℕ} (val : ℝ → Matrix (Fin r) (Fin r) ℝ) (cont : Continuous val)
+    (mono : ∀ (s t : ℝ), s ≤ t → (val t - val s).PosSemidef) : Band.MatrixPath r
+'Band.MatrixPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.PathSchedule (r : ℕ) : Type
+number of parameters: 1
+parents:
+  Band.PathSchedule.toMatrixPath : Band.MatrixPath r
+fields:
+  Band.MatrixPath.val : ℝ → Matrix (Fin r) (Fin r) ℝ
+  Band.MatrixPath.cont : Continuous self.val
+  Band.MatrixPath.mono : ∀ (s t : ℝ), s ≤ t → (self.val t - self.val s).PosSemidef
+  Band.PathSchedule.zero : self.val 0 = 0
+  Band.PathSchedule.one : self.val 1 = 1
+constructor:
+  Band.PathSchedule.mk {r : ℕ} (toMatrixPath : Band.MatrixPath r) (zero : toMatrixPath.val 0 = 0)
+    (one : toMatrixPath.val 1 = 1) : Band.PathSchedule r
+field notation resolution order:
+  Band.PathSchedule, Band.MatrixPath
+'Band.PathSchedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.PathPrice (r : ℕ) : Type
+number of parameters: 1
+parents:
+  Band.PathPrice.toMatrixPath : Band.MatrixPath r
+fields:
+  Band.MatrixPath.val : ℝ → Matrix (Fin r) (Fin r) ℝ
+  Band.MatrixPath.cont : Continuous self.val
+  Band.MatrixPath.mono : ∀ (s t : ℝ), s ≤ t → (self.val t - self.val s).PosSemidef
+  Band.PathPrice.pos : ∀ (t : ℝ), (self.val t).PosDef
+constructor:
+  Band.PathPrice.mk {r : ℕ} (toMatrixPath : Band.MatrixPath r) (pos : ∀ (t : ℝ), (toMatrixPath.val t).PosDef) :
+    Band.PathPrice r
+field notation resolution order:
+  Band.PathPrice, Band.MatrixPath
+'Band.PathPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.MatrixPath.form : {r : ℕ} → Band.MatrixPath r → (Fin r → ℝ) → StieltjesFunction ℝ :=
+fun {r} A a => { toFun := fun t => a ⬝ᵥ (A.val t).mulVec a, mono' := ⋯, right_continuous' := ⋯ }
+'Band.MatrixPath.form' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.MatrixPath.entry : {r : ℕ} → Band.MatrixPath r → (ℝ → ℝ) → Fin r → Fin r → ℝ :=
+fun {r} A g i j =>
+  (∫ (t : ℝ) in Set.Ioc 0 1, g t ∂(A.form (Pi.single i 1 + Pi.single j 1)).measure -
+        ∫ (t : ℝ) in Set.Ioc 0 1, g t ∂(A.form (Pi.single i 1)).measure -
+      ∫ (t : ℝ) in Set.Ioc 0 1, g t ∂(A.form (Pi.single j 1)).measure) /
+    2
+'Band.MatrixPath.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.MatrixPath.integral : {r : ℕ} → Band.MatrixPath r → (ℝ → Matrix (Fin r) (Fin r) ℝ) → ℝ :=
+fun {r} A g => ∑ i, ∑ j, A.entry (fun t => g t i j) i j
+'Band.MatrixPath.integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathSchedule.budget : {r : ℕ} → Band.PathSchedule r → Band.PathPrice r → ℝ :=
+fun {r} S K => S.integral K.val
+'Band.PathSchedule.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Gentle {r : ℕ} (g : ℝ → Matrix (Fin r) (Fin r) ℝ) : Prop
+number of parameters: 2
+fields:
+  Band.Gentle.bound : ∃ C, ∀ t ∈ Set.Icc 0 1, ∀ (i j : Fin r), |g t i j| ≤ C
+  Band.Gentle.jumps : ∀ (i j : Fin r), {t | ¬ContinuousAt (fun t => g t i j) t}.Countable
+constructor:
+  Band.Gentle.mk {r : ℕ} {g : ℝ → Matrix (Fin r) (Fin r) ℝ}
+    (bound : ∃ C, ∀ t ∈ Set.Icc 0 1, ∀ (i j : Fin r), |g t i j| ≤ C)
+    (jumps : ∀ (i j : Fin r), {t | ¬ContinuousAt (fun t => g t i j) t}.Countable) : Band.Gentle g
+'Band.Gentle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.MatrixPath.integral_tendsto : ∀ {r : ℕ} (A : Band.MatrixPath r) {g : ℝ → Matrix (Fin r) (Fin r) ℝ},
+  Band.Gentle g →
+    ∀ {θ : ℝ},
+      0 ≤ θ →
+        θ ≤ 1 →
+          Filter.Tendsto
+            (fun N =>
+              ∑ l ∈ Finset.range (N + 1),
+                Band.tracePair (g ((↑l + θ) / (↑N + 1))) (A.val (↑(l + 1) / (↑N + 1)) - A.val (↑l / (↑N + 1))))
+            Filter.atTop (nhds (A.integral g))
+'Band.MatrixPath.integral_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.PathSchedule.budget_parts : ∀ {r : ℕ} (S : Band.PathSchedule r) (K : Band.PathPrice r),
+  S.budget K = Band.tracePair (K.val 0) 1 + K.integral fun t => 1 - S.val t
+'Band.PathSchedule.budget_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.PathMotion.{u_1} {r : ℕ} {Ω : Type u_1} [m : MeasurableSpace Ω] (S : Band.PathSchedule r)
+  (P : MeasureTheory.Measure Ω) : Type u_1
+number of parameters: 5
+fields:
+  Band.PathMotion.past : ℝ → MeasurableSpace Ω
+  Band.PathMotion.path : ℝ → Ω → Fin r → ℝ
+  Band.PathMotion.seed : Ω → ↑unitInterval
+  Band.PathMotion.le : ∀ (t : ℝ), self.past t ≤ m
+  Band.PathMotion.mono : Monotone self.past
+  Band.PathMotion.zero : ∀ (ω : Ω), self.path 0 ω = 0
+  Band.PathMotion.known : ∀ t ∈ Set.Icc 0 1, Measurable (self.path t)
+  Band.PathMotion.fresh : ∀ (s t : ℝ),
+      0 ≤ s →
+        s ≤ t →
+          t ≤ 1 →
+            ProbabilityTheory.Indep (self.past s)
+              (MeasurableSpace.comap (fun ω => self.path t ω - self.path s ω) inferInstance) P
+  Band.PathMotion.step : ∀ (s t : ℝ),
+      0 ≤ s →
+        s ≤ t →
+          t ≤ 1 →
+            MeasureTheory.Measure.map (fun ω => self.path t ω - self.path s ω) P = Access.gauss (S.val t - S.val s)
+  Band.PathMotion.seed_known : Measurable self.seed
+  Band.PathMotion.seed_law : MeasureTheory.Measure.map self.seed P = MeasureTheory.volume
+constructor:
+  Band.PathMotion.mk.{u_1} {r : ℕ} {Ω : Type u_1} [m : MeasurableSpace Ω] {S : Band.PathSchedule r}
+    {P : MeasureTheory.Measure Ω} (past : ℝ → MeasurableSpace Ω) (path : ℝ → Ω → Fin r → ℝ) (seed : Ω → ↑unitInterval)
+    (le : ∀ (t : ℝ), past t ≤ m) (mono : Monotone past) (zero : ∀ (ω : Ω), path 0 ω = 0)
+    (known : ∀ t ∈ Set.Icc 0 1, Measurable (path t))
+    (fresh :
+      ∀ (s t : ℝ),
+        0 ≤ s →
+          s ≤ t →
+            t ≤ 1 →
+              ProbabilityTheory.Indep (past s) (MeasurableSpace.comap (fun ω => path t ω - path s ω) inferInstance) P)
+    (step :
+      ∀ (s t : ℝ),
+        0 ≤ s →
+          s ≤ t → t ≤ 1 → MeasureTheory.Measure.map (fun ω => path t ω - path s ω) P = Access.gauss (S.val t - S.val s))
+    (seed_known : Measurable seed) (seed_law : MeasureTheory.Measure.map seed P = MeasureTheory.volume) :
+    Band.PathMotion S P
+'Band.PathMotion' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.secondMoment.{u_1} : {r : ℕ} →
+  {Ω : Type u_1} → [m0 : MeasurableSpace Ω] → MeasureTheory.Measure Ω → (Ω → Fin r → ℝ) → Matrix (Fin r) (Fin r) ℝ :=
+fun {r} {Ω} [MeasurableSpace Ω] P D => Matrix.of fun i j => ∫ (ω : Ω), D ω i * D ω j ∂P
+'Band.secondMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.miss.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} → Band.PathMotion S P → (Ω → Fin r → ℝ) → ℝ → Matrix (Fin r) (Fin r) ℝ :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M D t => Band.secondMoment P fun ω => D ω - P[D | M.past t] ω
+'Band.PathMotion.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.cost.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} → Band.PathMotion S P → Band.PathPrice r → (Ω → Fin r → ℝ) → ℝ :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M K D =>
+  Band.tracePair (K.val 0) (Band.secondMoment P D) + K.integral (M.miss D)
+'Band.PathMotion.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.PathMotion.Admits.{u_1} {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} (M : Band.PathMotion S P) (D : Ω → Fin r → ℝ) : Prop
+number of parameters: 7
+fields:
+  Band.PathMotion.Admits.known : Measurable D
+  Band.PathMotion.Admits.sq : MeasureTheory.MemLp D 2 P
+constructor:
+  Band.PathMotion.Admits.mk.{u_1} {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+    {P : MeasureTheory.Measure Ω} {M : Band.PathMotion S P} {D : Ω → Fin r → ℝ} (known : Measurable D)
+    (sq : MeasureTheory.MemLp D 2 P) : M.Admits D
+'Band.PathMotion.Admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.reach.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} →
+          Band.PathMotion S P → ℝ → MeasureTheory.Measure (Fin r → ℝ) → Set (Ω → Fin r → ℝ) :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M u ν =>
+  {D | M.Admits D ∧ MeasureTheory.Measure.map (fun ω => M.path 1 ω + u • D ω) P = ν}
+'Band.PathMotion.reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.least.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} →
+          Band.PathMotion S P → Band.PathPrice r → ℝ → MeasureTheory.Measure (Fin r → ℝ) → ENNReal :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M K u ν => ⨅ D ∈ M.reach u ν, ENNReal.ofReal (M.cost K D)
+'Band.PathMotion.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.PathMotion.cost_le : ∀ {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} (M : Band.PathMotion S P) {D : Ω → Fin r → ℝ} [MeasureTheory.IsProbabilityMeasure P],
+  MeasureTheory.MemLp D 2 P →
+    ∀ (K : Band.PathPrice r) {w : ℝ},
+      (∀ (a : Fin r → ℝ), ∫ (ω : Ω), (a ⬝ᵥ D ω) ^ 2 ∂P ≤ a ⬝ᵥ a) →
+        (∀ t ∈ Set.Icc 0 1, ∀ (a : Fin r → ℝ), a ⬝ᵥ (M.miss D t).mulVec a ≤ a ⬝ᵥ (1 - S.val t).mulVec a + w * a ⬝ᵥ a) →
+          M.cost K D ≤ S.budget K + w * (K.val 1 - K.val 0).trace
+'Band.PathMotion.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Dates (J : ℕ) (d : ℕ → ℝ) : Prop
+number of parameters: 2
+fields:
+  Band.Dates.zero : d 0 = 0
+  Band.Dates.mono : Monotone d
+  Band.Dates.last : d J = 1
+constructor:
+  Band.Dates.mk {J : ℕ} {d : ℕ → ℝ} (zero : d 0 = 0) (mono : Monotone d) (last : d J = 1) : Band.Dates J d
+'Band.Dates' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.sample.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} → Band.PathMotion S P → (J : ℕ) → (ℕ → ℝ) → Ω → Access.Input r J :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M J d ω => (M.seed ω, fun j => M.path (d (↑j + 1)) ω - M.path (d ↑j) ω)
+'Band.PathMotion.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.event.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} →
+          Band.PathMotion S P → (J : ℕ) → (ℕ → ℝ) → Set ↑unitInterval → (Fin J → Set (Fin r → ℝ)) → ℕ → Set Ω :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M J d s b m =>
+  {ω | M.seed ω ∈ s ∧ ∀ (j : Fin J), ↑j < m → (M.sample J d ω).2 j ∈ b j}
+'Band.PathMotion.event' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.PathMotion.sample_law : ∀ {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} (M : Band.PathMotion S P) {J : ℕ} {d : ℕ → ℝ} [MeasureTheory.IsProbabilityMeasure P],
+  Band.Dates J d → MeasureTheory.Measure.map (M.sample J d) P = Access.inputs J fun j => S.val (d j)
+'Band.PathMotion.sample_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.FreshSteps : {r J : ℕ} → (ℕ → Matrix (Fin r) (Fin r) ℝ) → MeasureTheory.Measure (Access.Rows r J) → Prop :=
+fun {r J} T ρ =>
+  ∀ (j : Fin J),
+    MeasureTheory.Measure.map (fun x => ((Access.cut (↑j) x.1, Access.cut (↑j + 1) x.2), x.1 j)) ρ =
+      (MeasureTheory.Measure.map (fun x => (Access.cut (↑j) x.1, Access.cut (↑j + 1) x.2)) ρ).prod
+        (Access.gauss (T (↑j + 1) - T ↑j))
+'Band.FreshSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.guess.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} → Band.PathMotion S P → (Ω → Fin r → ℝ) → (ℕ → ℝ) → ℕ → Ω → Fin r → ℝ :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M D d j => P[D | M.past (d j)]
+'Band.PathMotion.guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.mark.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} → Band.PathMotion S P → (Ω → Fin r → ℝ) → (ℕ → ℝ) → ℕ → Ω → Fin r → ℝ :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M D d x =>
+  match (motive := ℕ → Ω → Fin r → ℝ) x with
+  | 0 => M.guess D d 0
+  | i.succ => M.guess D d (i + 1) - M.guess D d i
+'Band.PathMotion.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.rows.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [m0 : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} →
+          Band.PathMotion S P → (Ω → Fin r → ℝ) → (ℕ → ℝ) → (n : ℕ) → Ω → Access.Rows r n :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M D d n ω =>
+  (fun i => M.path (d (↑i + 1)) ω - M.path (d ↑i) ω, fun i => M.mark D d (↑i) ω)
+'Band.PathMotion.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.PathMotion.rows_steps : ∀ {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} (M : Band.PathMotion S P) {m : ℕ} {d : ℕ → ℝ} {D : Ω → Fin r → ℝ}
+  [MeasureTheory.IsProbabilityMeasure P],
+  Band.Dates (m + 1) d → Band.FreshSteps (fun j => S.val (d j)) (MeasureTheory.Measure.map (M.rows D d (m + 1)) P)
+'Band.PathMotion.rows_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.PathMotion.realize : ∀ {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} (M : Band.PathMotion S P) {m : ℕ} {d : ℕ → ℝ} [MeasureTheory.IsProbabilityMeasure P],
+  Band.Dates (m + 1) d →
+    ∀ {ρ : MeasureTheory.Measure (Access.Rows r (m + 1))} [MeasureTheory.IsProbabilityMeasure ρ],
+      MeasureTheory.MemLp (fun x => x) 2 ρ →
+        Band.FreshSteps (fun j => S.val (d j)) ρ →
+          ∀ (u : ℝ),
+            ∃ D,
+              M.Admits D ∧
+                MeasureTheory.Measure.map (fun ω => M.path 1 ω + u • D ω) P =
+                    MeasureTheory.Measure.map (Access.out u) ρ ∧
+                  (∀ (a : Fin r → ℝ),
+                      ∫ (ω : Ω), (a ⬝ᵥ D ω) ^ 2 ∂P = ∫ (x : Access.Rows r (m + 1)), (a ⬝ᵥ Access.disp x) ^ 2 ∂ρ) ∧
+                    ∀ i ≤ m,
+                      ∀ (a : Fin r → ℝ),
+                        a ⬝ᵥ (M.miss D (d i)).mulVec a ≤
+                          ∫ (x : Access.Rows r (m + 1)), (a ⬝ᵥ ∑ j, if i < ↑j then x.2 j else 0) ^ 2 ∂ρ
+'Band.PathMotion.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
 def Band.wideRegion : {r : ℕ} →
   Projection.Law.Systems r (MeasureTheory.Measure.dirac 0) → ℝ → Set (MeasureTheory.Measure (Fin r → ℝ)) :=
 fun {r} Z u =>
@@ -3841,3 +4100,2172 @@ fun {r} Z u =>
 @Band.wide_compact : ∀ {r : ℕ} (Z : Projection.Law.Systems r (MeasureTheory.Measure.dirac 0)) {u : ℝ},
   u ≠ 0 → IsCompact {μ | ↑μ ∈ Band.wideRegion Z u}
 'Band.wide_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.outputs_limit : ∀ {r : ℕ} {u : ℝ} {α : Type u_1} (l : Ultrafilter α)
+  {μ : α → MeasureTheory.ProbabilityMeasure (Fin r → ℝ)} {ν : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)},
+  Filter.Tendsto μ (↑l) (nhds ν) → (∀ (k : α), ↑(μ k) ∈ Access.outputs r u) → ↑ν ∈ Access.region r u
+'Band.outputs_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_closed : ∀ {r : ℕ} {u : ℝ}, IsClosed {μ | ↑μ ∈ Access.region r u}
+'Band.region_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_moment_le : ∀ {r : ℕ} {u : ℝ} {μ : MeasureTheory.Measure (Fin r → ℝ)},
+  μ ∈ Access.region r u → ∫⁻ (x : Fin r → ℝ), ENNReal.ofReal (x ⬝ᵥ x) ∂μ ≤ ENNReal.ofReal (4 * ↑r * (1 + u ^ 2) + 2)
+'Band.region_moment_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_compact : ∀ {r : ℕ} {u : ℝ}, IsCompact {μ | ↑μ ∈ Access.region r u}
+'Band.region_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.clip : ℝ → ℝ :=
+fun t => max 0 (min 1 t)
+'Band.clip' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.rows_limit : ∀ {r : ℕ} {α : Type u_1} (l : Ultrafilter α) {G : α → Band.PathSchedule r} {S : Band.PathSchedule r},
+  (∀ t ∈ Set.Icc 0 1, Filter.Tendsto (fun k => (G k).val t) (↑l) (nhds (S.val t))) →
+    ∀ {Ω : α → Type} [inst : (k : α) → MeasurableSpace (Ω k)] {P : (k : α) → MeasureTheory.Measure (Ω k)}
+      [∀ (k : α), MeasureTheory.IsProbabilityMeasure (P k)] (M : (k : α) → Band.PathMotion (G k) (P k))
+      {D : (k : α) → Ω k → Fin r → ℝ},
+      (∀ (k : α), (M k).Admits (D k)) →
+        (∀ (k : α) (a : Fin r → ℝ), ∫ (ω : Ω k), (a ⬝ᵥ D k ω) ^ 2 ∂P k ≤ a ⬝ᵥ a) →
+          (∀ (k : α),
+              ∀ t ∈ Set.Icc 0 1,
+                ∀ (a : Fin r → ℝ), a ⬝ᵥ ((M k).miss (D k) t).mulVec a ≤ a ⬝ᵥ (1 - (G k).val t).mulVec a) →
+            ∀ {u : ℝ} {μ : α → MeasureTheory.ProbabilityMeasure (Fin r → ℝ)}
+              {ν : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)},
+              Filter.Tendsto μ (↑l) (nhds ν) →
+                (∀ (k : α), ↑(μ k) = MeasureTheory.Measure.map (fun ω => (M k).path 1 ω + u • D k ω) (P k)) →
+                  ∀ {m : ℕ} {d : ℕ → ℝ},
+                    Band.Dates (m + 1) d →
+                      d m = 1 →
+                        ∃ ρ,
+                          MeasureTheory.MemLp (fun x => x) 2 ↑ρ ∧
+                            MeasureTheory.Measure.map (Access.out u) ↑ρ = ↑ν ∧
+                              Band.FreshSteps (fun j => S.val (d j)) ↑ρ ∧
+                                (∀ (a : Fin r → ℝ),
+                                    ∫ (x : Access.Rows r (m + 1)), (a ⬝ᵥ Access.disp x) ^ 2 ∂↑ρ ≤ a ⬝ᵥ a) ∧
+                                  ∀ i ≤ m,
+                                    ∀ (a : Fin r → ℝ),
+                                      ∫ (x : Access.Rows r (m + 1)), (a ⬝ᵥ ∑ j, if i < ↑j then x.2 j else 0) ^ 2 ∂↑ρ ≤
+                                        a ⬝ᵥ (1 - S.val (d i)).mulVec a
+'Band.rows_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.stepTime : {r : ℕ} → ℕ → (ℕ → Matrix (Fin r) (Fin r) ℝ) → ℕ → ℝ :=
+fun {r} J T j => ((T (min j J)).trace + ↑(min j J) / ↑J) / (↑r + 1)
+'Band.stepTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.stepPart : {r : ℕ} → ℕ → (ℕ → Matrix (Fin r) (Fin r) ℝ) → ℕ → ℝ → ℝ :=
+fun {r} J T j t =>
+  (min t (Band.stepTime J T (j + 1)) - min t (Band.stepTime J T j)) / (Band.stepTime J T (j + 1) - Band.stepTime J T j)
+'Band.stepPart' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.joinPath : {r : ℕ} → ℕ → (ℕ → Matrix (Fin r) (Fin r) ℝ) → ℝ → Matrix (Fin r) (Fin r) ℝ :=
+fun {r} J T t => ∑ j ∈ Finset.range J, Band.stepPart J T j t • (T (j + 1) - T j)
+'Band.joinPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.joinSchedule : {r J : ℕ} →
+  {T : ℕ → Matrix (Fin r) (Fin r) ℝ} → Access.Schedule J T → 0 < J → Band.PathSchedule r :=
+fun {r J} {T} hT hJ => { val := Band.joinPath J T, cont := ⋯, mono := ⋯, zero := ⋯, one := ⋯ }
+'Band.joinSchedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.join_displacement : ∀ {r J : ℕ} {T : ℕ → Matrix (Fin r) (Fin r) ℝ} {Ω : Type u_1} [m0 : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] (hT : Access.Schedule J T) (hJ : 0 < J)
+  (M : Band.PathMotion (Band.joinSchedule hT hJ) P) {D : Access.Input r J → Fin r → ℝ},
+  Access.Delayed J T 1 D →
+    ∀ (u : ℝ),
+      ∃ D',
+        M.Admits D' ∧
+          MeasureTheory.Measure.map (fun ω => M.path 1 ω + u • D' ω) P = Access.outputLaw J T u D ∧
+            (∀ (a : Fin r → ℝ), ∫ (ω : Ω), (a ⬝ᵥ D' ω) ^ 2 ∂P ≤ a ⬝ᵥ a) ∧
+              ∀ t ∈ Set.Icc 0 1,
+                ∀ (a : Fin r → ℝ), a ⬝ᵥ (M.miss D' t).mulVec a ≤ a ⬝ᵥ (1 - (Band.joinSchedule hT hJ).val t).mulVec a
+'Band.join_displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.pathKernel : {r : ℕ} →
+  Band.PathSchedule r → Matrix ℝ ℝ (EuclideanSpace ℝ (Fin r) →L[ℝ] EuclideanSpace ℝ (Fin r)) :=
+fun {r} S => Matrix.of fun s t => Matrix.toEuclideanCLM (S.val (Band.clip (min s t)))
+'Band.pathKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.path_vectors : ∀ {r : ℕ} (S : Band.PathSchedule r),
+  ∃ H x x_1,
+    ∃ (_ : CompleteSpace H), ∃ φ, ∀ (s t : ℝ) (a b : Fin r), inner ℝ (φ s a) (φ t b) = S.val (Band.clip (min s t)) a b
+'Band.path_vectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathMotion.Natural.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} → [inst : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.PathMotion S P → Prop :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M =>
+  ∀ (t : ℝ), M.past t = MeasurableSpace.comap (fun ω => (M.seed ω, fun s => M.path (↑s) ω)) inferInstance
+'Band.PathMotion.Natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.gaussPath : {r : ℕ} →
+  {H : Type} →
+    [inst : NormedAddCommGroup H] →
+      [inst_1 : InnerProductSpace ℝ H] →
+        {Ω : Type} →
+          [inst_2 : MeasurableSpace Ω] →
+            {P : MeasureTheory.Measure Ω} →
+              (ℝ → Fin r → H) → (H →ₗᵢ[ℝ] ↥(MeasureTheory.Lp ℝ 2 P)) → ℝ → Ω → Fin r → ℝ :=
+fun {r} {H} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {Ω} [MeasurableSpace Ω] {P} φ Ψ t ω a =>
+  ↑↑(Ψ (φ t a)) ω - ↑↑(Ψ (φ 0 a)) ω
+'Band.gaussPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.gaussMotion : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {H : Type} →
+      [inst : NormedAddCommGroup H] →
+        [inst_1 : InnerProductSpace ℝ H] →
+          {φ : ℝ → Fin r → H} →
+            {Ω : Type} →
+              [inst_2 : MeasurableSpace Ω] →
+                {P : MeasureTheory.Measure Ω} →
+                  [MeasureTheory.IsProbabilityMeasure P] →
+                    {Ψ : H →ₗᵢ[ℝ] ↥(MeasureTheory.Lp ℝ 2 P)} →
+                      (∀ (s t : ℝ) (a b : Fin r), inner ℝ (φ s a) (φ t b) = S.val (Band.clip (min s t)) a b) →
+                        (∀ (h : H) (t : ℝ), Band.wave (Ψ h) t = Complex.exp (-↑(t ^ 2 * ‖h‖ ^ 2 / 2))) →
+                          Band.PathMotion S (MeasureTheory.volume.prod P) :=
+fun {r} {S} {H} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {φ} {Ω} [MeasurableSpace Ω] {P}
+    [MeasureTheory.IsProbabilityMeasure P] {Ψ} hφ hΨ =>
+  { past := fun t => MeasurableSpace.comap (fun ω => (ω.1, fun s => Band.gaussPath φ Ψ (↑s) ω.2)) inferInstance,
+    path := fun t ω => Band.gaussPath φ Ψ t ω.2, seed := Prod.fst, le := ⋯, mono := ⋯, zero := ⋯, known := ⋯,
+    fresh := ⋯, step := ⋯, seed_known := ⋯, seed_law := ⋯ }
+'Band.gaussMotion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.pathMotion_exists : ∀ {r : ℕ} (S : Band.PathSchedule r),
+  ∃ Ω x P, ∃ (_ : MeasureTheory.IsProbabilityMeasure P), ∃ M, M.Natural
+'Band.pathMotion_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.gridDate : ℕ → ℕ → ℝ :=
+fun N j => min (↑j / (↑N + 1)) 1
+'Band.gridDate' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.PathMotion.Meets.{u_1} {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} (M : Band.PathMotion S P) (D : Ω → Fin r → ℝ) (w : ℝ) : Prop
+number of parameters: 8
+fields:
+  Band.PathMotion.Meets.total : ∀ (a : Fin r → ℝ), ∫ (ω : Ω), (a ⬝ᵥ D ω) ^ 2 ∂P ≤ a ⬝ᵥ a
+  Band.PathMotion.Meets.later : ∀ t ∈ Set.Icc 0 1,
+      ∀ (a : Fin r → ℝ), a ⬝ᵥ (M.miss D t).mulVec a ≤ a ⬝ᵥ (1 - S.val t).mulVec a + w * a ⬝ᵥ a
+constructor:
+  Band.PathMotion.Meets.mk.{u_1} {r : ℕ} {S : Band.PathSchedule r} {Ω : Type u_1} [MeasurableSpace Ω]
+    {P : MeasureTheory.Measure Ω} {M : Band.PathMotion S P} {D : Ω → Fin r → ℝ} {w : ℝ}
+    (total : ∀ (a : Fin r → ℝ), ∫ (ω : Ω), (a ⬝ᵥ D ω) ^ 2 ∂P ≤ a ⬝ᵥ a)
+    (later :
+      ∀ t ∈ Set.Icc 0 1, ∀ (a : Fin r → ℝ), a ⬝ᵥ (M.miss D t).mulVec a ≤ a ⬝ᵥ (1 - S.val t).mulVec a + w * a ⬝ᵥ a) :
+    M.Meets D w
+'Band.PathMotion.Meets' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_schedule : ∀ {r : ℕ} {u : ℝ} {ν : MeasureTheory.Measure (Fin r → ℝ)},
+  ν ∈ Access.region r u →
+    ∃ S,
+      ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
+        (M : Band.PathMotion S P),
+        ∃ D w, Filter.Tendsto w Filter.atTop (nhds 0) ∧ ∀ (l : ℕ), D l ∈ M.reach u ν ∧ M.Meets (D l) (w l)
+'Band.region_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_costs : ∀ {r : ℕ} {u : ℝ} {ν : MeasureTheory.Measure (Fin r → ℝ)},
+  ν ∈ Access.region r u →
+    ∃ S,
+      ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
+        (M : Band.PathMotion S P),
+        ∃ D,
+          (∀ (l : ℕ), D l ∈ M.reach u ν) ∧
+            ∀ (K : Band.PathPrice r),
+              Filter.limsup (fun l => ENNReal.ofReal (M.cost K (D l))) Filter.atTop ≤ ENNReal.ofReal (S.budget K)
+'Band.region_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_prices : ∀ {r : ℕ} {u : ℝ} {ν : MeasureTheory.Measure (Fin r → ℝ)},
+  ν ∈ Access.region r u →
+    ∃ S,
+      ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
+        (M : Band.PathMotion S P) (K : Band.PathPrice r), M.least K u ν ≤ ENNReal.ofReal (S.budget K)
+'Band.region_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.rowLaws : {r : ℕ} →
+  (n : ℕ) →
+    (ℕ → Matrix (Fin r) (Fin r) ℝ) →
+      ℝ → MeasureTheory.Measure (Fin r → ℝ) → Set (MeasureTheory.Measure (Access.Rows r n)) :=
+fun {r} n T u ν =>
+  {ρ |
+    MeasureTheory.IsProbabilityMeasure ρ ∧
+      MeasureTheory.MemLp (fun x => x) 2 ρ ∧ Band.FreshSteps T ρ ∧ MeasureTheory.Measure.map (Access.out u) ρ = ν}
+'Band.rowLaws' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.remains : {r n : ℕ} → ℕ → Access.Rows r n → Fin r → ℝ :=
+fun {r n} x x_1 =>
+  match (motive := ℕ → Access.Rows r n → Fin r → ℝ) x, x_1 with
+  | 0, x => Access.disp x
+  | i.succ, x => ∑ j, if i < ↑j then x.2 j else 0
+'Band.remains' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.moments : {r : ℕ} → (n k : ℕ) → MeasureTheory.Measure (Access.Rows r n) → Fin k → Fin r → Fin r → ℝ :=
+fun {r} n k ρ i => Band.secondMoment ρ (Band.remains ↑i)
+'Band.moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.rows_or_weights : ∀ {r n k : ℕ} {T : ℕ → Matrix (Fin r) (Fin r) ℝ} {u : ℝ} {ν : MeasureTheory.Measure (Fin r → ℝ)}
+  (C : Fin k → Matrix (Fin r) (Fin r) ℝ) {δ : ℝ},
+  0 < δ →
+    (∃ ρ ∈ Band.rowLaws n T u ν,
+        ∀ (i : Fin k) (a : Fin r → ℝ),
+          ∫ (x : Access.Rows r n), (a ⬝ᵥ Band.remains (↑i) x) ^ 2 ∂ρ ≤ a ⬝ᵥ (C i).mulVec a + δ * a ⬝ᵥ a) ∨
+      ∃ B α,
+        (∀ (i : Fin k), (B i).PosSemidef) ∧
+          ((∀ (i : Fin k), (C i).transpose = C i) → ∑ i, Band.tracePair (B i) (C i) < α) ∧
+            ∀ ρ ∈ Band.rowLaws n T u ν, α ≤ ∑ i, Band.tracePair (B i) (Band.secondMoment ρ (Band.remains ↑i))
+'Band.rows_or_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.climb : ℝ → ℝ → ℝ → ℝ :=
+fun τ h t => max 0 (min 1 ((t - (τ - h)) / h))
+'Band.climb' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.climbPrice : {r k : ℕ} →
+  (B : Fin k → Matrix (Fin r) (Fin r) ℝ) →
+    (∀ (i : Fin k), (B i).PosSemidef) → (Fin k → ℝ) → {h ε : ℝ} → 0 < h → 0 < ε → Band.PathPrice r :=
+fun {r k} B hB τ {h ε} hh hε =>
+  { val := fun t => ε • 1 + ∑ i, Band.climb (τ i) h t • B i, cont := ⋯, mono := ⋯, pos := ⋯ }
+'Band.climbPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.boundDate : (ℕ → ℝ) → ℕ → ℝ :=
+fun d x =>
+  match x with
+  | 0 => 0
+  | i.succ => d i
+'Band.boundDate' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.boundMiss.{u_1} : {r : ℕ} →
+  {S : Band.PathSchedule r} →
+    {Ω : Type u_1} →
+      [inst : MeasurableSpace Ω] →
+        {P : MeasureTheory.Measure Ω} →
+          Band.PathMotion S P → (Ω → Fin r → ℝ) → (ℕ → ℝ) → ℕ → Matrix (Fin r) (Fin r) ℝ :=
+fun {r} {S} {Ω} [MeasurableSpace Ω] {P} M D d x =>
+  match x with
+  | 0 => Band.secondMoment P D
+  | i.succ => M.miss D (d i)
+'Band.boundMiss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.rows_of_prices : ∀ {r : ℕ} {u : ℝ} {S : Band.PathSchedule r} {Ω : Type u_1} [inst : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] (M : Band.PathMotion S P)
+  {ν : MeasureTheory.Measure (Fin r → ℝ)},
+  (∀ (K : Band.PathPrice r), M.least K u ν ≤ ENNReal.ofReal (S.budget K)) →
+    ∀ {m : ℕ} {d : ℕ → ℝ},
+      Band.Dates (m + 1) d →
+        d m = 1 →
+          ∀ {δ : ℝ},
+            0 < δ →
+              ∃ ρ ∈ Band.rowLaws (m + 1) (fun j => S.val (d j)) u ν,
+                ∀ i ≤ m + 1,
+                  ∀ (a : Fin r → ℝ),
+                    ∫ (x : Access.Rows r (m + 1)), (a ⬝ᵥ Band.remains i x) ^ 2 ∂ρ ≤
+                      a ⬝ᵥ (1 - S.val (Band.boundDate d i)).mulVec a + δ * a ⬝ᵥ a
+'Band.rows_of_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.region_of_prices : ∀ {r : ℕ} {u : ℝ} {S : Band.PathSchedule r} {Ω : Type u_1} [inst : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] (M : Band.PathMotion S P)
+  {ν : MeasureTheory.Measure (Fin r → ℝ)},
+  (∀ (K : Band.PathPrice r), M.least K u ν ≤ ENNReal.ofReal (S.budget K)) → ν ∈ Access.region r u
+'Band.region_of_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.reach_nonempty : ∀ {r : ℕ} {u : ℝ} {S : Band.PathSchedule r} {Ω : Type u_1} [inst : MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] (M : Band.PathMotion S P),
+  u ≠ 0 →
+    ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν],
+      MeasureTheory.MemLp (fun x => x) 2 ν → (M.reach u ν).Nonempty
+'Band.reach_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.PathSchedule.Passes : {r : ℕ} → Band.PathSchedule r → ℝ → MeasureTheory.Measure (Fin r → ℝ) → Prop :=
+fun {r} S u ν =>
+  ∀ (Ω : Type) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
+    (M : Band.PathMotion S P), M.Natural → ∀ (K : Band.PathPrice r), M.least K u ν ≤ ENNReal.ofReal (S.budget K)
+'Band.PathSchedule.Passes' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.pricedRegion : (r : ℕ) → ℝ → Set (MeasureTheory.Measure (Fin r → ℝ)) :=
+fun r u => {ν | ∃ S, S.Passes u ν}
+'Band.pricedRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.pricedRegion_eq : ∀ (r : ℕ) (u : ℝ), Band.pricedRegion r u = Access.region r u
+'Band.pricedRegion_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.one_schedule : ∀ {r : ℕ} (u : ℝ) (ν : MeasureTheory.Measure (Fin r → ℝ)),
+  [ν ∈ Access.region r u, ∃ S, S.Passes u ν,
+      ∃ S,
+        ∀ (Ω : Type) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
+          (M : Band.PathMotion S P) (K : Band.PathPrice r), M.least K u ν ≤ ENNReal.ofReal (S.budget K),
+      ∃ S Ω x P,
+        ∃ (_ : MeasureTheory.IsProbabilityMeasure P),
+          ∃ M, ∀ (K : Band.PathPrice r), M.least K u ν ≤ ENNReal.ofReal (S.budget K)].TFAE
+'Band.one_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.one_sequence : ∀ {r : ℕ} {u : ℝ} {ν : MeasureTheory.Measure (Fin r → ℝ)},
+  ν ∈ Access.region r u →
+    ∃ S,
+      ∀ (Ω : Type) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
+        (M : Band.PathMotion S P),
+        ∃ D,
+          (∀ (l : ℕ), M.Admits (D l) ∧ MeasureTheory.Measure.map (fun ω => M.path 1 ω + u • D l ω) P = ν) ∧
+            ∀ (K : Band.PathPrice r),
+              Filter.limsup (fun l => ENNReal.ofReal (M.cost K (D l))) Filter.atTop ≤ ENNReal.ofReal (S.budget K)
+'Band.one_sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.coins.{u_2} : (Z : Type u_2) →
+  [inst : NormedAddCommGroup Z] →
+    [inst_1 : InnerProductSpace ℝ Z] →
+      [FiniteDimensional ℝ Z] → [inst_3 : MeasurableSpace Z] → [BorelSpace Z] → MeasureTheory.Measure (ℕ → Z) :=
+fun Z [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z] [MeasurableSpace Z] [BorelSpace Z] =>
+  MeasureTheory.Measure.infinitePi fun x => ProbabilityTheory.stdGaussian Z
+'Simulate.coins' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.Predictable.{u_1, u_2} {Z : Type u_1} [MeasurableSpace Z] {V : Type u_2} [MeasurableSpace V]
+  (a : ℕ → (ℕ → Z) → V) : Prop
+number of parameters: 5
+fields:
+  Simulate.Predictable.meas : ∀ (i : ℕ), Measurable (a i)
+  Simulate.Predictable.past : ∀ (i : ℕ) (ξ ζ : ℕ → Z), (∀ l < i, ξ l = ζ l) → a i ξ = a i ζ
+constructor:
+  Simulate.Predictable.mk.{u_1, u_2} {Z : Type u_1} [MeasurableSpace Z] {V : Type u_2} [MeasurableSpace V]
+    {a : ℕ → (ℕ → Z) → V} (meas : ∀ (i : ℕ), Measurable (a i))
+    (past : ∀ (i : ℕ) (ξ ζ : ℕ → Z), (∀ l < i, ξ l = ζ l) → a i ξ = a i ζ) : Simulate.Predictable a
+'Simulate.Predictable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.coin_law : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [inst_4 : BorelSpace Z] (i : ℕ),
+  MeasureTheory.Measure.map (fun ξ => ξ i) (Simulate.coins Z) = ProbabilityTheory.stdGaussian Z
+'Simulate.coin_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.exp_one : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [BorelSpace Z] (a : Z),
+  ∫⁻ (z : Z), ENNReal.ofReal (Real.exp (inner ℝ a z - ‖a‖ ^ 2 / 2)) ∂ProbabilityTheory.stdGaussian Z = 1
+'Simulate.exp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Predictable.glue_eq : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [BorelSpace Z] {V : Type u_2} [inst : MeasurableSpace V]
+  {a : ℕ → (ℕ → Z) → V},
+  Simulate.Predictable a → ∀ {i M : ℕ}, i ≤ M → ∀ (ξ ζ : ℕ → Z), a i (Access.Exposure.glue M (ξ, ζ)) = a i ξ
+'Simulate.Predictable.glue_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.exp_sum : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [inst_4 : BorelSpace Z] {a : ℕ → (ℕ → Z) → Z},
+  Simulate.Predictable a →
+    ∀ (M : ℕ),
+      ∫⁻ (ξ : ℕ → Z),
+          ENNReal.ofReal
+            (Real.exp (∑ i ∈ Finset.range M, (inner ℝ (a i ξ) (ξ i) - ‖a i ξ‖ ^ 2 / 2))) ∂Simulate.coins Z =
+        1
+'Simulate.exp_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.char_sum : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [inst_4 : BorelSpace Z] {a : ℕ → (ℕ → Z) → Z},
+  Simulate.Predictable a →
+    ∀ {C : ℝ} (M : ℕ),
+      (∀ (ξ : ℕ → Z), ∑ i ∈ Finset.range M, ‖a i ξ‖ ^ 2 ≤ C) →
+        ∫ (ξ : ℕ → Z),
+            Complex.exp
+              (∑ i ∈ Finset.range M, (↑(inner ℝ (a i ξ) (ξ i)) * Complex.I + ↑(‖a i ξ‖ ^ 2 / 2))) ∂Simulate.coins Z =
+          1
+'Simulate.char_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.char_const : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [inst_4 : BorelSpace Z] {a : ℕ → (ℕ → Z) → Z},
+  Simulate.Predictable a →
+    ∀ (M : ℕ) {c : ℝ},
+      (∀ (ξ : ℕ → Z), ∑ i ∈ Finset.range M, ‖a i ξ‖ ^ 2 = c) →
+        ∀ {f : (ℕ → Z) → ℝ},
+          (∀ (ξ : ℕ → Z), f ξ = ∑ i ∈ Finset.range M, inner ℝ (a i ξ) (ξ i)) →
+            ∫ (ξ : ℕ → Z), Complex.exp (↑(f ξ) * Complex.I) ∂Simulate.coins Z = Complex.exp (-↑c / 2)
+'Simulate.char_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.law_one : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [inst_4 : BorelSpace Z] {F : Type u_2}
+  [inst_5 : NormedAddCommGroup F] [inst_6 : InnerProductSpace ℝ F] [inst_7 : FiniteDimensional ℝ F]
+  [inst_8 : MeasurableSpace F] [BorelSpace F] {X : (ℕ → Z) → F},
+  Measurable X →
+    ∀ (M : ℕ),
+      (∀ (b : F),
+          ∃ a,
+            Simulate.Predictable a ∧
+              (∀ (ξ : ℕ → Z), inner ℝ b (X ξ) = ∑ i ∈ Finset.range M, inner ℝ (a i ξ) (ξ i)) ∧
+                ∀ (ξ : ℕ → Z), ∑ i ∈ Finset.range M, ‖a i ξ‖ ^ 2 = ‖b‖ ^ 2) →
+        MeasureTheory.Measure.map X (Simulate.coins Z) = ProbabilityTheory.stdGaussian F
+'Simulate.law_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.law_two : ∀ {Z : Type u_1} [inst : NormedAddCommGroup Z] [inst_1 : InnerProductSpace ℝ Z]
+  [inst_2 : FiniteDimensional ℝ Z] [inst_3 : MeasurableSpace Z] [inst_4 : BorelSpace Z] {F : Type u_2} {F' : Type u_3}
+  [inst_5 : NormedAddCommGroup F] [inst_6 : InnerProductSpace ℝ F] [inst_7 : FiniteDimensional ℝ F]
+  [inst_8 : MeasurableSpace F] [BorelSpace F] [inst_10 : NormedAddCommGroup F'] [inst_11 : InnerProductSpace ℝ F']
+  [inst_12 : FiniteDimensional ℝ F'] [inst_13 : MeasurableSpace F'] [BorelSpace F'] {X : (ℕ → Z) → F}
+  {Y : (ℕ → Z) → F'},
+  Measurable X →
+    Measurable Y →
+      ∀ (M : ℕ),
+        (∀ (b : F) (c : F'),
+            ∃ a,
+              Simulate.Predictable a ∧
+                (∀ (ξ : ℕ → Z), inner ℝ b (X ξ) + inner ℝ c (Y ξ) = ∑ i ∈ Finset.range M, inner ℝ (a i ξ) (ξ i)) ∧
+                  ∀ (ξ : ℕ → Z), ∑ i ∈ Finset.range M, ‖a i ξ‖ ^ 2 = ‖b‖ ^ 2 + ‖c‖ ^ 2) →
+          MeasureTheory.Measure.map (fun ξ => (X ξ, Y ξ)) (Simulate.coins Z) =
+            (ProbabilityTheory.stdGaussian F).prod (ProbabilityTheory.stdGaussian F')
+'Simulate.law_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.Mx : ℕ → ℕ → Type :=
+fun n d => EuclideanSpace ℝ (Fin n × Fin d)
+'Simulate.Mx' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.Vc : ℕ → Type :=
+fun n => EuclideanSpace ℝ (Fin n)
+'Simulate.Vc' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.ten : {n d : ℕ} → Simulate.Vc n → Simulate.Vc d → Simulate.Mx n d :=
+fun {n d} u v => WithLp.toLp 2 fun x => u.ofLp x.1 * v.ofLp x.2
+'Simulate.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_apply : ∀ {n d : ℕ} (u : Simulate.Vc n) (v : Simulate.Vc d) (x : Fin n × Fin d),
+  (Simulate.ten u v).ofLp x = u.ofLp x.1 * v.ofLp x.2
+'Simulate.ten_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_add_left : ∀ {n d : ℕ} (u u' : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten (u + u') v = Simulate.ten u v + Simulate.ten u' v
+'Simulate.ten_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_add_right : ∀ {n d : ℕ} (u : Simulate.Vc n) (v v' : Simulate.Vc d),
+  Simulate.ten u (v + v') = Simulate.ten u v + Simulate.ten u v'
+'Simulate.ten_add_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_sub_left : ∀ {n d : ℕ} (u u' : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten (u - u') v = Simulate.ten u v - Simulate.ten u' v
+'Simulate.ten_sub_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_sub_right : ∀ {n d : ℕ} (u : Simulate.Vc n) (v v' : Simulate.Vc d),
+  Simulate.ten u (v - v') = Simulate.ten u v - Simulate.ten u v'
+'Simulate.ten_sub_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_smul_left : ∀ {n d : ℕ} (c : ℝ) (u : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten (c • u) v = c • Simulate.ten u v
+'Simulate.ten_smul_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_smul_right : ∀ {n d : ℕ} (c : ℝ) (u : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten u (c • v) = c • Simulate.ten u v
+'Simulate.ten_smul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_zero_left : ∀ {n d : ℕ} (v : Simulate.Vc d), Simulate.ten 0 v = 0
+'Simulate.ten_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_zero_right : ∀ {n d : ℕ} (u : Simulate.Vc n), Simulate.ten u 0 = 0
+'Simulate.ten_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_ten : ∀ {n d : ℕ} (u u' : Simulate.Vc n) (v v' : Simulate.Vc d),
+  inner ℝ (Simulate.ten u v) (Simulate.ten u' v') = inner ℝ u u' * inner ℝ v v'
+'Simulate.inner_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.norm_ten : ∀ {n d : ℕ} (u : Simulate.Vc n) (v : Simulate.Vc d), ‖Simulate.ten u v‖ ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2
+'Simulate.norm_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.unit : {n : ℕ} → Fin n → Simulate.Vc n :=
+fun {n} i => EuclideanSpace.single i 1
+'Simulate.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.sum_unit : ∀ {n : ℕ} (u : Simulate.Vc n), ∑ i, u.ofLp i • Simulate.unit i = u
+'Simulate.sum_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_left_sum : ∀ {n d : ℕ} (u : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten u v = ∑ i, u.ofLp i • Simulate.ten (Simulate.unit i) v
+'Simulate.ten_left_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_right_sum : ∀ {n d : ℕ} (u : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten u v = ∑ j, v.ofLp j • Simulate.ten u (Simulate.unit j)
+'Simulate.ten_right_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.form.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst_1 : InnerProductSpace ℝ E] → (E →L[ℝ] E) → E → ℝ :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] S b => inner ℝ b (S b)
+'Simulate.form' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.form_add_le : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {S : E →L[ℝ] E},
+  (∀ (b : E), 0 ≤ Simulate.form S b) →
+    ∀ (x y : E), Simulate.form S (x + y) ≤ 2 * Simulate.form S x + 2 * Simulate.form S y
+'Simulate.form_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.form_cont : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E],
+  Continuous fun p => Simulate.form p.1 p.2
+'Simulate.form_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.dyad.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst_1 : InnerProductSpace ℝ E] → E → E → E →L[ℝ] E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] u v => ((innerSL ℝ) v).smulRight u
+'Simulate.dyad' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.dyad_apply : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] (u v x : E),
+  (Simulate.dyad u v) x = inner ℝ v x • u
+'Simulate.dyad_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.dyad_cont : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E],
+  Continuous fun x => Simulate.dyad x.1 x.2
+'Simulate.dyad_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.IsP.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : E →L[ℝ] E) : Prop
+number of parameters: 4
+fields:
+  Simulate.IsP.sym : ∀ (x y : E), inner ℝ (K x) y = inner ℝ x (K y)
+  Simulate.IsP.idem : ∀ (x : E), K (K x) = K x
+constructor:
+  Simulate.IsP.mk.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : E →L[ℝ] E}
+    (sym : ∀ (x y : E), inner ℝ (K x) y = inner ℝ x (K y)) (idem : ∀ (x : E), K (K x) = K x) : Simulate.IsP K
+'Simulate.IsP' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.IsP.norm_sq : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (x : E), ‖K x‖ ^ 2 = inner ℝ (K x) x
+'Simulate.IsP.norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.IsP.norm_le : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (x : E), ‖K x‖ ≤ ‖x‖
+'Simulate.IsP.norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.IsP.zero : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E], Simulate.IsP 0
+'Simulate.IsP.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.IsP.one : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E],
+  Simulate.IsP (ContinuousLinearMap.id ℝ E)
+'Simulate.IsP.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.IsP.drop : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ {w : E}, K w = w → w = 0 ∨ ‖w‖ = 1 → Simulate.IsP (K - Simulate.dyad w w)
+'Simulate.IsP.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.grow.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst_1 : InnerProductSpace ℝ E] → (E →L[ℝ] E) → E → E →L[ℝ] E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] K t => K + ‖t - K t‖⁻¹ ^ 2 • Simulate.dyad (t - K t) (t - K t)
+'Simulate.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_apply : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] (K : E →L[ℝ] E)
+  (t x : E), (Simulate.grow K t) x = K x + (‖t - K t‖⁻¹ ^ 2 * inner ℝ (t - K t) x) • (t - K t)
+'Simulate.grow_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.scale : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] (q : E),
+  (‖q‖⁻¹ ^ 2 * inner ℝ q q) • q = q
+'Simulate.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.res_zero : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t : E), K (t - K t) = 0
+'Simulate.res_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.res_orth : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t x : E), inner ℝ (t - K t) (K x) = 0
+'Simulate.res_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_up : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t x : E), (Simulate.grow K t) (K x) = K x
+'Simulate.grow_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_fix : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t : E) {x : E}, K x = x → (Simulate.grow K t) x = x
+'Simulate.grow_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_self : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t : E), (Simulate.grow K t) t = t
+'Simulate.grow_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_isP : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t : E), Simulate.IsP (Simulate.grow K t)
+'Simulate.grow_isP' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_mem : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E}
+  {V : Submodule ℝ E}, (∀ (x : E), K x ∈ V) → ∀ {t : E}, t ∈ V → ∀ (x : E), (Simulate.grow K t) x ∈ V
+'Simulate.grow_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_norm : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E},
+  Simulate.IsP K → ∀ (t : E), ∃ s, ‖s‖ ≤ 1 ∧ ∀ (x : E), ‖(Simulate.grow K t) x‖ ^ 2 = ‖K x‖ ^ 2 + inner ℝ s x ^ 2
+'Simulate.grow_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grow_meas : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E], Measurable fun x => Simulate.grow x.1 x.2
+'Simulate.grow_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.growAll.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst_1 : InnerProductSpace ℝ E] → (E →L[ℝ] E) → (ℕ → E) → ℕ → E →L[ℝ] E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] K f x => Nat.brecOn x (Simulate.growAll._f K f)
+'Simulate.growAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.growAll_isP : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E}
+  {f : ℕ → E}, Simulate.IsP K → ∀ (m : ℕ), Simulate.IsP (Simulate.growAll K f m)
+'Simulate.growAll_isP' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.growAll_fix : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E}
+  {f : ℕ → E}, Simulate.IsP K → ∀ (m : ℕ) {x : E}, K x = x → (Simulate.growAll K f m) x = x
+'Simulate.growAll_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.growAll_self : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E}
+  {f : ℕ → E}, Simulate.IsP K → ∀ {m i : ℕ}, i < m → (Simulate.growAll K f m) (f i) = f i
+'Simulate.growAll_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.growAll_mem : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : E →L[ℝ] E}
+  {f : ℕ → E} {V : Submodule ℝ E},
+  (∀ (x : E), K x ∈ V) → (∀ (i : ℕ), f i ∈ V) → ∀ (m : ℕ) (x : E), (Simulate.growAll K f m) x ∈ V
+'Simulate.growAll_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.growAll_meas : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {α : Type u_2} [inst_5 : MeasurableSpace α]
+  {K : α → E →L[ℝ] E} {f : ℕ → α → E},
+  Measurable K →
+    (∀ (i : ℕ), Measurable (f i)) → ∀ (m : ℕ), Measurable fun a => Simulate.growAll (K a) (fun i => f i a) m
+'Simulate.growAll_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.mx_sum : ∀ {n d : ℕ} (b : Simulate.Mx n d),
+  b = ∑ x, b.ofLp x • Simulate.ten (Simulate.unit x.1) (Simulate.unit x.2)
+'Simulate.mx_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.act : {n d : ℕ} →
+  (Simulate.Vc n →L[ℝ] Simulate.Vc n) → (Simulate.Vc d →L[ℝ] Simulate.Vc d) → Simulate.Mx n d →L[ℝ] Simulate.Mx n d :=
+fun {n d} p r =>
+  ∑ x,
+    Simulate.dyad (Simulate.ten (p (Simulate.unit x.1)) (r (Simulate.unit x.2)))
+      (Simulate.ten (Simulate.unit x.1) (Simulate.unit x.2))
+'Simulate.act' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_apply : ∀ {n d : ℕ} (p : Simulate.Vc n →L[ℝ] Simulate.Vc n) (r : Simulate.Vc d →L[ℝ] Simulate.Vc d)
+  (b : Simulate.Mx n d),
+  (Simulate.act p r) b = ∑ x, b.ofLp x • Simulate.ten (p (Simulate.unit x.1)) (r (Simulate.unit x.2))
+'Simulate.act_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_ten : ∀ {n d : ℕ} (p : Simulate.Vc n →L[ℝ] Simulate.Vc n) (r : Simulate.Vc d →L[ℝ] Simulate.Vc d)
+  (u : Simulate.Vc n) (v : Simulate.Vc d), (Simulate.act p r) (Simulate.ten u v) = Simulate.ten (p u) (r v)
+'Simulate.act_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_ext : ∀ {n d : ℕ} {L L' : Simulate.Mx n d →L[ℝ] Simulate.Mx n d},
+  (∀ (u : Simulate.Vc n) (v : Simulate.Vc d), L (Simulate.ten u v) = L' (Simulate.ten u v)) →
+    ∀ (b : Simulate.Mx n d), L b = L' b
+'Simulate.act_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_act : ∀ {n d : ℕ} (p p' : Simulate.Vc n →L[ℝ] Simulate.Vc n) (r r' : Simulate.Vc d →L[ℝ] Simulate.Vc d)
+  (b : Simulate.Mx n d), (Simulate.act p r) ((Simulate.act p' r') b) = (Simulate.act (p ∘SL p') (r ∘SL r')) b
+'Simulate.act_act' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_sym : ∀ {n d : ℕ} {p : Simulate.Vc n →L[ℝ] Simulate.Vc n} {r : Simulate.Vc d →L[ℝ] Simulate.Vc d},
+  (∀ (x y : Simulate.Vc n), inner ℝ (p x) y = inner ℝ x (p y)) →
+    (∀ (x y : Simulate.Vc d), inner ℝ (r x) y = inner ℝ x (r y)) →
+      ∀ (b c : Simulate.Mx n d), inner ℝ ((Simulate.act p r) b) c = inner ℝ b ((Simulate.act p r) c)
+'Simulate.act_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_isP : ∀ {n d : ℕ} {p : Simulate.Vc n →L[ℝ] Simulate.Vc n} {r : Simulate.Vc d →L[ℝ] Simulate.Vc d},
+  Simulate.IsP p → Simulate.IsP r → Simulate.IsP (Simulate.act p r)
+'Simulate.act_isP' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_cont : ∀ {n d : ℕ}, Continuous fun x => Simulate.ten x.1 x.2
+'Simulate.ten_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_cont : ∀ {n d : ℕ}, Continuous fun x => Simulate.act x.1 x.2
+'Simulate.act_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_dyad_left : ∀ {n d : ℕ} (w : Simulate.Vc n) (r : Simulate.Vc d →L[ℝ] Simulate.Vc d) (b : Simulate.Mx n d),
+  (Simulate.act (Simulate.dyad w w) r) b = ∑ j, (∑ i, b.ofLp (i, j) * w.ofLp i) • Simulate.ten w (r (Simulate.unit j))
+'Simulate.act_dyad_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_dyad_right : ∀ {n d : ℕ} (p : Simulate.Vc n →L[ℝ] Simulate.Vc n) (z : Simulate.Vc d)
+  (b : Simulate.Mx n d),
+  (Simulate.act p (Simulate.dyad z z)) b = ∑ i, (∑ j, b.ofLp (i, j) * z.ofLp j) • Simulate.ten (p (Simulate.unit i)) z
+'Simulate.act_dyad_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_sub_left : ∀ {n d : ℕ} (p p' : Simulate.Vc n →L[ℝ] Simulate.Vc n) (r : Simulate.Vc d →L[ℝ] Simulate.Vc d)
+  (b : Simulate.Mx n d), (Simulate.act (p - p') r) b = (Simulate.act p r) b - (Simulate.act p' r) b
+'Simulate.act_sub_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_sub_right : ∀ {n d : ℕ} (p : Simulate.Vc n →L[ℝ] Simulate.Vc n) (r r' : Simulate.Vc d →L[ℝ] Simulate.Vc d)
+  (b : Simulate.Mx n d), (Simulate.act p (r - r')) b = (Simulate.act p r) b - (Simulate.act p r') b
+'Simulate.act_sub_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.trace_drop : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] {m : ℕ}
+  {r : Simulate.Vc m →L[ℝ] Simulate.Vc m} {z : Simulate.Vc m},
+  r z = z →
+    z = 0 ∨ ‖z‖ = 1 →
+      ∀ (C : Simulate.Vc m →ₗ[ℝ] H),
+        ∑ l, ‖C (r (Simulate.unit l))‖ ^ 2 = ∑ l, ‖C ((r - Simulate.dyad z z) (Simulate.unit l))‖ ^ 2 + ‖C z‖ ^ 2
+'Simulate.trace_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.marg.{u_1} : {m l : ℕ} →
+  {H : Type u_1} →
+    [inst : NormedAddCommGroup H] → [InnerProductSpace ℝ H] → (Fin m → Fin l → H) → Simulate.Vc m →L[ℝ] Simulate.Vc m :=
+fun {m l} {H} [NormedAddCommGroup H] [InnerProductSpace ℝ H] B =>
+  ∑ i, ∑ i', (∑ j, inner ℝ (B i j) (B i' j)) • Simulate.dyad (Simulate.unit i) (Simulate.unit i')
+'Simulate.marg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_marg : ∀ {m l : ℕ} {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (B : Fin m → Fin l → H) (u u' : Simulate.Vc m),
+  inner ℝ u ((Simulate.marg B) u') = ∑ j, inner ℝ (∑ i, u.ofLp i • B i j) (∑ i, u'.ofLp i • B i j)
+'Simulate.inner_marg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.marg_sym : ∀ {m l : ℕ} {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  (B : Fin m → Fin l → H) (u u' : Simulate.Vc m), inner ℝ ((Simulate.marg B) u) u' = inner ℝ u ((Simulate.marg B) u')
+'Simulate.marg_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.marg_meas : ∀ {m l : ℕ} {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H]
+  {α : Type u_2} [inst_2 : MeasurableSpace α] [inst_3 : MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
+  {B : α → Fin m → Fin l → H},
+  (∀ (i : Fin m) (j : Fin l), Measurable fun a => B a i j) → Measurable fun a => Simulate.marg (B a)
+'Simulate.marg_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.top_vector : ∀ {m : ℕ} {M : Simulate.Vc m →L[ℝ] Simulate.Vc m},
+  (∀ (x y : Simulate.Vc m), inner ℝ (M x) y = inner ℝ x (M y)) →
+    ∀ {h : ℝ} {u : Simulate.Vc m}, h * ‖u‖ ^ 2 < inner ℝ u (M u) → ∃ w c, ‖w‖ = 1 ∧ h < c ∧ M w = c • w
+'Simulate.top_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.Good {m : ℕ} (h : ℝ) (M p : Simulate.Vc m →L[ℝ] Simulate.Vc m) (w : Simulate.Vc m) : Prop
+number of parameters: 5
+fields:
+  Simulate.Good.fix : p w = w
+  Simulate.Good.unit : ‖w‖ = 1
+  Simulate.Good.big : h / 2 < inner ℝ w (M w)
+  Simulate.Good.eigen : ‖M w - inner ℝ w (M w) • w‖ < 1
+constructor:
+  Simulate.Good.mk {m : ℕ} {h : ℝ} {M p : Simulate.Vc m →L[ℝ] Simulate.Vc m} {w : Simulate.Vc m} (fix : p w = w)
+    (unit : ‖w‖ = 1) (big : h / 2 < inner ℝ w (M w)) (eigen : ‖M w - inner ℝ w (M w) • w‖ < 1) : Simulate.Good h M p w
+'Simulate.Good' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.cand : {m : ℕ} → (Simulate.Vc m →L[ℝ] Simulate.Vc m) → ℕ → Simulate.Vc m :=
+fun {m} p j => ‖p (TopologicalSpace.denseSeq (Simulate.Vc m) j)‖⁻¹ • p (TopologicalSpace.denseSeq (Simulate.Vc m) j)
+'Simulate.cand' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Hit : {m : ℕ} → ℝ → (Simulate.Vc m →L[ℝ] Simulate.Vc m) → (Simulate.Vc m →L[ℝ] Simulate.Vc m) → ℕ → Prop :=
+fun {m} h M p j =>
+  ‖Simulate.cand p j‖ = 1 ∧
+    h / 2 < inner ℝ (Simulate.cand p j) (M (Simulate.cand p j)) ∧
+      ‖M (Simulate.cand p j) - inner ℝ (Simulate.cand p j) (M (Simulate.cand p j)) • Simulate.cand p j‖ < 1
+'Simulate.Hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.pick : {m : ℕ} →
+  ℝ → (Simulate.Vc m →L[ℝ] Simulate.Vc m) → (Simulate.Vc m →L[ℝ] Simulate.Vc m) → Simulate.Vc m :=
+fun {m} h M p => if hh : ∃ j, Simulate.Hit h M p j then Simulate.cand p (Nat.find hh) else 0
+'Simulate.pick' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.pick_spec : ∀ {m : ℕ} (h : ℝ) (M : Simulate.Vc m →L[ℝ] Simulate.Vc m) {p : Simulate.Vc m →L[ℝ] Simulate.Vc m},
+  Simulate.IsP p → Simulate.pick h M p = 0 ∨ Simulate.Good h M p (Simulate.pick h M p)
+'Simulate.pick_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.pick_zero : ∀ {m : ℕ} {h : ℝ},
+  0 < h →
+    ∀ {M p : Simulate.Vc m →L[ℝ] Simulate.Vc m},
+      (∀ (x y : Simulate.Vc m), inner ℝ (M x) y = inner ℝ x (M y)) →
+        (∀ (x : Simulate.Vc m), p (M x) = M x) →
+          Simulate.pick h M p = 0 → ∀ (u : Simulate.Vc m), inner ℝ u (M u) ≤ h * ‖u‖ ^ 2
+'Simulate.pick_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.pick_meas : ∀ {m : ℕ} {α : Type u_1} [inst : MeasurableSpace α] (h : ℝ)
+  {M p : α → Simulate.Vc m →L[ℝ] Simulate.Vc m},
+  Measurable M → Measurable p → Measurable fun a => Simulate.pick h (M a) (p a)
+'Simulate.pick_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.Pr : ℕ → ℕ → Type :=
+fun n d => WithLp 2 (Simulate.Mx n d × Simulate.Mx n d)
+'Simulate.Pr' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.fst₀ : {n d : ℕ} → Simulate.Mx n d →ₗᵢ[ℝ] Simulate.Pr n d :=
+fun {n d} => { toFun := fun b => WithLp.toLp 2 (b, 0), map_add' := ⋯, map_smul' := ⋯, norm_map' := ⋯ }
+'Simulate.fst₀' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_fst₀ : ∀ {n d : ℕ} (b : Simulate.Mx n d) (x : Simulate.Pr n d),
+  inner ℝ (Simulate.fst₀ b) x = inner ℝ b (WithLp.fst x)
+'Simulate.inner_fst₀' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.tilt : {n d : ℕ} → ℝ → ℝ → Simulate.Mx n d →L[ℝ] Simulate.Pr n d :=
+fun {n d} c s =>
+  LinearMap.toContinuousLinearMap { toFun := fun b => WithLp.toLp 2 (c • b, s • b), map_add' := ⋯, map_smul' := ⋯ }
+'Simulate.tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.tilt_apply : ∀ {n d : ℕ} (c s : ℝ) (b : Simulate.Mx n d), (Simulate.tilt c s) b = WithLp.toLp 2 (c • b, s • b)
+'Simulate.tilt_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_tilt : ∀ {n d : ℕ} (c s : ℝ) (b : Simulate.Mx n d) (x : Simulate.Pr n d),
+  inner ℝ ((Simulate.tilt c s) b) x = inner ℝ b (c • WithLp.fst x + s • WithLp.snd x)
+'Simulate.inner_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.norm_tilt : ∀ {n d : ℕ} {c s : ℝ}, c ^ 2 + s ^ 2 = 1 → ∀ (b : Simulate.Mx n d), ‖(Simulate.tilt c s) b‖ = ‖b‖
+'Simulate.norm_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St : ℕ → ℕ → Type :=
+fun n d =>
+  (Simulate.Pr n d →L[ℝ] Simulate.Pr n d) ×
+    (Simulate.Mx n d →L[ℝ] Simulate.Mx n d) ×
+      (Simulate.Vc n →L[ℝ] Simulate.Vc n) × (Simulate.Vc d →L[ℝ] Simulate.Vc d) × Simulate.Pr n d × ℕ × ℕ × (ℕ → ℝ)
+'Simulate.St' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.K : {n d : ℕ} → Simulate.St n d → Simulate.Pr n d →L[ℝ] Simulate.Pr n d :=
+fun {n d} s => s.1
+'Simulate.St.K' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.q : {n d : ℕ} → Simulate.St n d → Simulate.Mx n d →L[ℝ] Simulate.Mx n d :=
+fun {n d} s => s.2.1
+'Simulate.St.q' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.p : {n d : ℕ} → Simulate.St n d → Simulate.Vc n →L[ℝ] Simulate.Vc n :=
+fun {n d} s => s.2.2.1
+'Simulate.St.p' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.r : {n d : ℕ} → Simulate.St n d → Simulate.Vc d →L[ℝ] Simulate.Vc d :=
+fun {n d} s => s.2.2.2.1
+'Simulate.St.r' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.x : {n d : ℕ} → Simulate.St n d → Simulate.Pr n d :=
+fun {n d} s => s.2.2.2.2.1
+'Simulate.St.x' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.j : {n d : ℕ} → Simulate.St n d → ℕ :=
+fun {n d} s => s.2.2.2.2.2.1
+'Simulate.St.j' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.m : {n d : ℕ} → Simulate.St n d → ℕ :=
+fun {n d} s => s.2.2.2.2.2.2.1
+'Simulate.St.m' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.y : {n d : ℕ} → Simulate.St n d → ℕ → ℝ :=
+fun {n d} s => s.2.2.2.2.2.2.2
+'Simulate.St.y' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.St.P : {n d : ℕ} → Simulate.St n d → Simulate.Mx n d →L[ℝ] Simulate.Mx n d :=
+fun {n d} s => Simulate.act s.p s.r
+'Simulate.St.P' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.St.rows : {n d : ℕ} → Simulate.St n d → Fin n → Fin d → Simulate.Pr n d :=
+fun {n d} s i l => s.K (Simulate.fst₀ (Simulate.ten (s.p (Simulate.unit i)) (s.r (Simulate.unit l))))
+'Simulate.St.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.St.wp : {n d : ℕ} → ℝ → Simulate.St n d → Simulate.Vc n :=
+fun {n d} h s => Simulate.pick h (Simulate.marg s.rows) s.p
+'Simulate.St.wp' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.St.zp : {n d : ℕ} → ℝ → Simulate.St n d → Simulate.Vc d :=
+fun {n d} h s => Simulate.pick h (Simulate.marg fun l i => s.rows i l) s.r
+'Simulate.St.zp' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.St.shift : {n d : ℕ} →
+  Simulate.St n d → (Simulate.Pr n d →L[ℝ] Simulate.Pr n d) → Simulate.Pr n d → Simulate.Pr n d :=
+fun {n d} s K' z => s.x + (K' z - s.K z)
+'Simulate.St.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.start : {n d : ℕ} → Simulate.St n d :=
+fun {n d} => (0, 0, ContinuousLinearMap.id ℝ (Simulate.Vc n), ContinuousLinearMap.id ℝ (Simulate.Vc d), 0, 0, 0, 0)
+'Simulate.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.ask : {n d : ℕ} →
+  (ℕ → (ℕ → ℝ) → Simulate.Mx n d) → ℝ → ℝ → ℝ → ℕ → Simulate.St n d → Simulate.Pr n d → Simulate.St n d :=
+fun {n d} Q c s₀ h k s z =>
+  if Simulate.St.wp h s = 0 ∧ Simulate.St.zp h s = 0 ∧ s.j < k then
+    (Simulate.grow s.K ((Simulate.tilt c s₀) (Q s.j s.y)), Simulate.grow s.q (Q s.j s.y), s.p, s.r,
+      s.shift (Simulate.grow s.K ((Simulate.tilt c s₀) (Q s.j s.y))) z, s.j + 1, s.m,
+      Function.update s.y s.j
+        (inner ℝ ((Simulate.tilt c s₀) (Q s.j s.y)) (s.shift (Simulate.grow s.K ((Simulate.tilt c s₀) (Q s.j s.y))) z)))
+  else s
+'Simulate.ask' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.colK : {n d : ℕ} → ℝ → Simulate.St n d → Simulate.Pr n d →L[ℝ] Simulate.Pr n d :=
+fun {n d} h s =>
+  Simulate.growAll s.K
+    (fun i => if hi : i < n then Simulate.fst₀ (Simulate.ten (s.p (Simulate.unit ⟨i, hi⟩)) (Simulate.St.zp h s)) else 0)
+    n
+'Simulate.colK' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.rowK : {n d : ℕ} → ℝ → Simulate.St n d → Simulate.Pr n d →L[ℝ] Simulate.Pr n d :=
+fun {n d} h s =>
+  Simulate.growAll s.K
+    (fun l => if hl : l < d then Simulate.fst₀ (Simulate.ten (Simulate.St.wp h s) (s.r (Simulate.unit ⟨l, hl⟩))) else 0)
+    d
+'Simulate.rowK' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.col : {n d : ℕ} → ℝ → Simulate.St n d → Simulate.Pr n d → Simulate.St n d :=
+fun {n d} h s z =>
+  if Simulate.St.zp h s = 0 then s
+  else
+    (Simulate.colK h s, s.q, s.p, s.r - Simulate.dyad (Simulate.St.zp h s) (Simulate.St.zp h s),
+      s.shift (Simulate.colK h s) z, s.j, s.m + 1, s.y)
+'Simulate.col' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.row : {n d : ℕ} → ℝ → Simulate.St n d → Simulate.Pr n d → Simulate.St n d :=
+fun {n d} h s z =>
+  if Simulate.St.wp h s = 0 then s
+  else
+    (Simulate.rowK h s, s.q, s.p - Simulate.dyad (Simulate.St.wp h s) (Simulate.St.wp h s), s.r,
+      s.shift (Simulate.rowK h s) z, s.j, s.m + 1, s.y)
+'Simulate.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.fin : {n d : ℕ} → Simulate.St n d → Simulate.Pr n d → Simulate.St n d :=
+fun {n d} s z =>
+  (ContinuousLinearMap.id ℝ (Simulate.Pr n d), s.q, 0, s.r, s.shift (ContinuousLinearMap.id ℝ (Simulate.Pr n d)) z, s.j,
+    s.m, s.y)
+'Simulate.fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ap_meas : ∀ {α : Type u_1} [inst : MeasurableSpace α] {E : Type u_2} {F : Type u_3}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [inst_4 : MeasurableSpace E]
+  [BorelSpace E] [inst_6 : NormedAddCommGroup F] [inst_7 : InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [inst_9 : MeasurableSpace F] [BorelSpace F] {f : α → E →L[ℝ] F} {g : α → E},
+  Measurable f → Measurable g → Measurable fun a => (f a) (g a)
+'Simulate.ap_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {u : α → Simulate.Vc n}
+  {v : α → Simulate.Vc d}, Measurable u → Measurable v → Measurable fun a => Simulate.ten (u a) (v a)
+'Simulate.ten_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.dyad_meas : ∀ {α : Type u_1} [inst : MeasurableSpace α] {m : ℕ} {u : α → Simulate.Vc m},
+  Measurable u → Measurable fun a => Simulate.dyad (u a) (u a)
+'Simulate.dyad_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.update_meas : ∀ {α : Type u_1} [inst : MeasurableSpace α] {y : α → ℕ → ℝ} {j : α → ℕ} {g : α → ℝ},
+  Measurable y → Measurable j → Measurable g → Measurable fun a => Function.update (y a) (j a) (g a)
+'Simulate.update_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.K_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).K
+'Simulate.K_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.q_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).q
+'Simulate.q_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.p_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).p
+'Simulate.p_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.r_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).r
+'Simulate.r_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.tail_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).2.2.2.2
+'Simulate.tail_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.x_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).x
+'Simulate.x_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.j_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).j
+'Simulate.j_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.m_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).m
+'Simulate.m_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.y_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).y
+'Simulate.y_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.P_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → Measurable fun a => (s a).P
+'Simulate.P_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rows_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (i : Fin n) (l : Fin d), Measurable fun a => (s a).rows i l
+'Simulate.rows_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.wp_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (h : ℝ), Measurable fun a => Simulate.St.wp h (s a)
+'Simulate.wp_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.zp_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (h : ℝ), Measurable fun a => Simulate.St.zp h (s a)
+'Simulate.zp_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.shift_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s →
+    ∀ {K' : α → Simulate.Pr n d →L[ℝ] Simulate.Pr n d} {z : α → Simulate.Pr n d},
+      Measurable K' → Measurable z → Measurable fun a => (s a).shift (K' a) (z a)
+'Simulate.shift_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.colK_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (h : ℝ), Measurable fun a => Simulate.colK h (s a)
+'Simulate.colK_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rowK_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (h : ℝ), Measurable fun a => Simulate.rowK h (s a)
+'Simulate.rowK_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.col_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (h : ℝ) {z : α → Simulate.Pr n d}, Measurable z → Measurable fun a => Simulate.col h (s a) (z a)
+'Simulate.col_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.row_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ (h : ℝ) {z : α → Simulate.Pr n d}, Measurable z → Measurable fun a => Simulate.row h (s a) (z a)
+'Simulate.row_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.fin_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s → ∀ {z : α → Simulate.Pr n d}, Measurable z → Measurable fun a => Simulate.fin (s a) (z a)
+'Simulate.fin_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ask_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {s : α → Simulate.St n d},
+  Measurable s →
+    ∀ {Q : ℕ → (ℕ → ℝ) → Simulate.Mx n d},
+      (∀ (j : ℕ), Measurable (Q j)) →
+        ∀ (c s₀ h : ℝ) (k : ℕ) {z : α → Simulate.Pr n d},
+          Measurable z → Measurable fun a => Simulate.ask Q c s₀ h k (s a) (z a)
+'Simulate.ask_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_map_left : ∀ {n d : ℕ} (p : Simulate.Vc n →L[ℝ] Simulate.Vc n) (u : Simulate.Vc n) (w : Simulate.Vc d),
+  Simulate.ten (p u) w = ∑ i, u.ofLp i • Simulate.ten (p (Simulate.unit i)) w
+'Simulate.ten_map_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ten_map_right : ∀ {n d : ℕ} (r : Simulate.Vc d →L[ℝ] Simulate.Vc d) (w : Simulate.Vc n) (v : Simulate.Vc d),
+  Simulate.ten w (r v) = ∑ l, v.ofLp l • Simulate.ten w (r (Simulate.unit l))
+'Simulate.ten_map_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.reach : {n d : ℕ} → ℝ → ℝ → Simulate.St n d → Submodule ℝ (Simulate.Pr n d) :=
+fun {n d} c s₀ s => (↑(Simulate.tilt c s₀ ∘SL s.q)).range ⊔ Submodule.map Simulate.fst₀.toLinearMap (↑s.P).ker
+'Simulate.reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.reach_tilt : ∀ {n d : ℕ} (c s₀ : ℝ) (s : Simulate.St n d) (a : Simulate.Mx n d),
+  (Simulate.tilt c s₀) (s.q a) ∈ Simulate.reach c s₀ s
+'Simulate.reach_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.reach_fst : ∀ {n d : ℕ} (c s₀ : ℝ) (s : Simulate.St n d) {b : Simulate.Mx n d},
+  s.P b = 0 → Simulate.fst₀ b ∈ Simulate.reach c s₀ s
+'Simulate.reach_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.reach_elim : ∀ {n d : ℕ} {c s₀ : ℝ} {s : Simulate.St n d} {x : Simulate.Pr n d},
+  x ∈ Simulate.reach c s₀ s → ∃ a b, x = (Simulate.tilt c s₀) (s.q a) + Simulate.fst₀ b ∧ s.P b = 0
+'Simulate.reach_elim' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.reach_mono : ∀ {n d : ℕ} {c s₀ : ℝ} {s s' : Simulate.St n d},
+  (∀ (a : Simulate.Mx n d), s'.q (s.q a) = s.q a) →
+    (∀ (b : Simulate.Mx n d), s.P b = 0 → s'.P b = 0) → Simulate.reach c s₀ s ≤ Simulate.reach c s₀ s'
+'Simulate.reach_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.Inv {n d : ℕ} (c s₀ h : ℝ) (s : Simulate.St n d) : Prop
+number of parameters: 6
+fields:
+  Simulate.Inv.kP : Simulate.IsP s.K
+  Simulate.Inv.qP : Simulate.IsP s.q
+  Simulate.Inv.pP : Simulate.IsP s.p
+  Simulate.Inv.rP : Simulate.IsP s.r
+  Simulate.Inv.known : ∀ (b : Simulate.Mx n d), s.P b = 0 → s.K (Simulate.fst₀ b) = Simulate.fst₀ b
+  Simulate.Inv.seen : ∀ (a : Simulate.Mx n d), s.K ((Simulate.tilt c s₀) (s.q a)) = (Simulate.tilt c s₀) (s.q a)
+  Simulate.Inv.inside : ∀ (x : Simulate.Pr n d), s.K x ∈ Simulate.reach c s₀ s
+  Simulate.Inv.capR : ∀ (u : Simulate.Vc n),
+      ∑ l, ‖s.q (Simulate.ten (s.p u) (s.r (Simulate.unit l)))‖ ^ 2 ≤ (h / c ^ 2 + 1) * ‖u‖ ^ 2
+  Simulate.Inv.capC : ∀ (v : Simulate.Vc d),
+      ∑ i, ‖s.q (Simulate.ten (s.p (Simulate.unit i)) (s.r v))‖ ^ 2 ≤ (h / c ^ 2 + 1) * ‖v‖ ^ 2
+constructor:
+  Simulate.Inv.mk {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d} (kP : Simulate.IsP s.K) (qP : Simulate.IsP s.q)
+    (pP : Simulate.IsP s.p) (rP : Simulate.IsP s.r)
+    (known : ∀ (b : Simulate.Mx n d), s.P b = 0 → s.K (Simulate.fst₀ b) = Simulate.fst₀ b)
+    (seen : ∀ (a : Simulate.Mx n d), s.K ((Simulate.tilt c s₀) (s.q a)) = (Simulate.tilt c s₀) (s.q a))
+    (inside : ∀ (x : Simulate.Pr n d), s.K x ∈ Simulate.reach c s₀ s)
+    (capR :
+      ∀ (u : Simulate.Vc n), ∑ l, ‖s.q (Simulate.ten (s.p u) (s.r (Simulate.unit l)))‖ ^ 2 ≤ (h / c ^ 2 + 1) * ‖u‖ ^ 2)
+    (capC :
+      ∀ (v : Simulate.Vc d),
+        ∑ i, ‖s.q (Simulate.ten (s.p (Simulate.unit i)) (s.r v))‖ ^ 2 ≤ (h / c ^ 2 + 1) * ‖v‖ ^ 2) :
+    Simulate.Inv c s₀ h s
+'Simulate.Inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_tilt_fst : ∀ {n d : ℕ} (c s₀ : ℝ) (a b : Simulate.Mx n d),
+  inner ℝ ((Simulate.tilt c s₀) a) (Simulate.fst₀ b) = c * inner ℝ a b
+'Simulate.inner_tilt_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Inv.PP : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d}, Simulate.Inv c s₀ h s → Simulate.IsP s.P
+'Simulate.Inv.PP' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Inv.upper : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d},
+  Simulate.Inv c s₀ h s →
+    0 < s₀ → 0 < c → ∀ {b : Simulate.Mx n d}, s.P b = b → ‖s.K (Simulate.fst₀ b)‖ ^ 2 ≤ (c / s₀) ^ 2 * ‖s.q b‖ ^ 2
+'Simulate.Inv.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Inv.lower : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d},
+  Simulate.Inv c s₀ h s →
+    0 < c → c ^ 2 + s₀ ^ 2 = 1 → ∀ (b : Simulate.Mx n d), ‖s.q b‖ ^ 2 ≤ ‖s.K (Simulate.fst₀ b)‖ ^ 2 / c ^ 2
+'Simulate.Inv.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Inv.P_fix : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d},
+  Simulate.Inv c s₀ h s →
+    ∀ (u : Simulate.Vc n) (v : Simulate.Vc d), s.P (Simulate.ten (s.p u) (s.r v)) = Simulate.ten (s.p u) (s.r v)
+'Simulate.Inv.P_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_rows : ∀ {n d : ℕ} (s : Simulate.St n d) (u u' : Simulate.Vc n),
+  inner ℝ u ((Simulate.marg s.rows) u') =
+    ∑ l,
+      inner ℝ (s.K (Simulate.fst₀ (Simulate.ten (s.p u) (s.r (Simulate.unit l)))))
+        (s.K (Simulate.fst₀ (Simulate.ten (s.p u') (s.r (Simulate.unit l)))))
+'Simulate.inner_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_cols : ∀ {n d : ℕ} (s : Simulate.St n d) (v v' : Simulate.Vc d),
+  inner ℝ v ((Simulate.marg fun l i => s.rows i l) v') =
+    ∑ i,
+      inner ℝ (s.K (Simulate.fst₀ (Simulate.ten (s.p (Simulate.unit i)) (s.r v))))
+        (s.K (Simulate.fst₀ (Simulate.ten (s.p (Simulate.unit i)) (s.r v'))))
+'Simulate.inner_cols' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rows_range : ∀ {n d : ℕ} {s : Simulate.St n d},
+  Simulate.IsP s.p → ∀ (x : Simulate.Vc n), s.p ((Simulate.marg s.rows) x) = (Simulate.marg s.rows) x
+'Simulate.rows_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.cols_range : ∀ {n d : ℕ} {s : Simulate.St n d},
+  Simulate.IsP s.r →
+    ∀ (x : Simulate.Vc d), s.r ((Simulate.marg fun l i => s.rows i l) x) = (Simulate.marg fun l i => s.rows i l) x
+'Simulate.cols_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rows_small : ∀ {n d : ℕ} {s : Simulate.St n d} {h : ℝ},
+  0 < h →
+    Simulate.IsP s.p →
+      Simulate.St.wp h s = 0 →
+        ∀ (u : Simulate.Vc n),
+          ∑ l, ‖s.K (Simulate.fst₀ (Simulate.ten (s.p u) (s.r (Simulate.unit l))))‖ ^ 2 ≤ h * ‖u‖ ^ 2
+'Simulate.rows_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.cols_small : ∀ {n d : ℕ} {s : Simulate.St n d} {h : ℝ},
+  0 < h →
+    Simulate.IsP s.r →
+      Simulate.St.zp h s = 0 →
+        ∀ (v : Simulate.Vc d),
+          ∑ i, ‖s.K (Simulate.fst₀ (Simulate.ten (s.p (Simulate.unit i)) (s.r v)))‖ ^ 2 ≤ h * ‖v‖ ^ 2
+'Simulate.cols_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.sum_right : ∀ {n d : ℕ} (g : Simulate.Mx n d) (a : Simulate.Vc n) {r : Simulate.Vc d →L[ℝ] Simulate.Vc d},
+  Simulate.IsP r → ∑ l, inner ℝ g (Simulate.ten a (r (Simulate.unit l))) ^ 2 ≤ ‖g‖ ^ 2 * ‖a‖ ^ 2
+'Simulate.sum_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.sum_left : ∀ {n d : ℕ} (g : Simulate.Mx n d) (a : Simulate.Vc d) {p : Simulate.Vc n →L[ℝ] Simulate.Vc n},
+  Simulate.IsP p → ∑ i, inner ℝ g (Simulate.ten (p (Simulate.unit i)) a) ^ 2 ≤ ‖g‖ ^ 2 * ‖a‖ ^ 2
+'Simulate.sum_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.sum_both : ∀ {n d : ℕ} (g : Simulate.Mx n d) {p : Simulate.Vc n →L[ℝ] Simulate.Vc n}
+  {r : Simulate.Vc d →L[ℝ] Simulate.Vc d},
+  Simulate.IsP p →
+    Simulate.IsP r → ∑ i, ∑ l, inner ℝ g (Simulate.ten (p (Simulate.unit i)) (r (Simulate.unit l))) ^ 2 ≤ ‖g‖ ^ 2
+'Simulate.sum_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.phi : {n d : ℕ} → Simulate.St n d → ℝ :=
+fun {n d} s => ∑ i, ∑ l, ‖s.q (Simulate.ten (s.p (Simulate.unit i)) (s.r (Simulate.unit l)))‖ ^ 2
+'Simulate.phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.Step {n d : ℕ} (c s₀ h : ℝ) (s s' : Simulate.St n d) : Prop
+number of parameters: 7
+fields:
+  Simulate.Step.up : ∀ (x : Simulate.Pr n d), s'.K (s.K x) = s.K x
+  Simulate.Step.down : ∀ (b : Simulate.Mx n d), s.P (s'.P b) = s'.P b
+  Simulate.Step.tr : ∀ (u : Simulate.Vc n),
+      ∑ l,
+          inner ℝ (s.K (Simulate.fst₀ (s.P (Simulate.ten u (Simulate.unit l)))))
+            (s.K (Simulate.fst₀ (s.P (Simulate.ten u (Simulate.unit l)) - s'.P (Simulate.ten u (Simulate.unit l))))) ≤
+        (c / s₀) ^ 2 * (h / c ^ 2 + 1) * (‖s.p u‖ ^ 2 - ‖s'.p u‖ ^ 2) + (↑s'.m - ↑s.m) * ‖u‖ ^ 2
+  Simulate.Step.tc : ∀ (v : Simulate.Vc d),
+      ∑ i,
+          inner ℝ (s.K (Simulate.fst₀ (s.P (Simulate.ten (Simulate.unit i) v))))
+            (s.K (Simulate.fst₀ (s.P (Simulate.ten (Simulate.unit i) v) - s'.P (Simulate.ten (Simulate.unit i) v)))) ≤
+        (c / s₀) ^ 2 * (h / c ^ 2 + 1) * (‖s.r v‖ ^ 2 - ‖s'.r v‖ ^ 2) + (↑s'.m - ↑s.m) * ‖v‖ ^ 2
+  Simulate.Step.pot : Simulate.phi s' + h / 2 / (c / s₀) ^ 2 * ↑s'.m - ↑s'.j ≤
+      Simulate.phi s + h / 2 / (c / s₀) ^ 2 * ↑s.m - ↑s.j
+constructor:
+  Simulate.Step.mk {n d : ℕ} {c s₀ h : ℝ} {s s' : Simulate.St n d} (up : ∀ (x : Simulate.Pr n d), s'.K (s.K x) = s.K x)
+    (down : ∀ (b : Simulate.Mx n d), s.P (s'.P b) = s'.P b)
+    (tr :
+      ∀ (u : Simulate.Vc n),
+        ∑ l,
+            inner ℝ (s.K (Simulate.fst₀ (s.P (Simulate.ten u (Simulate.unit l)))))
+              (s.K (Simulate.fst₀ (s.P (Simulate.ten u (Simulate.unit l)) - s'.P (Simulate.ten u (Simulate.unit l))))) ≤
+          (c / s₀) ^ 2 * (h / c ^ 2 + 1) * (‖s.p u‖ ^ 2 - ‖s'.p u‖ ^ 2) + (↑s'.m - ↑s.m) * ‖u‖ ^ 2)
+    (tc :
+      ∀ (v : Simulate.Vc d),
+        ∑ i,
+            inner ℝ (s.K (Simulate.fst₀ (s.P (Simulate.ten (Simulate.unit i) v))))
+              (s.K (Simulate.fst₀ (s.P (Simulate.ten (Simulate.unit i) v) - s'.P (Simulate.ten (Simulate.unit i) v)))) ≤
+          (c / s₀) ^ 2 * (h / c ^ 2 + 1) * (‖s.r v‖ ^ 2 - ‖s'.r v‖ ^ 2) + (↑s'.m - ↑s.m) * ‖v‖ ^ 2)
+    (pot :
+      Simulate.phi s' + h / 2 / (c / s₀) ^ 2 * ↑s'.m - ↑s'.j ≤ Simulate.phi s + h / 2 / (c / s₀) ^ 2 * ↑s.m - ↑s.j) :
+    Simulate.Step c s₀ h s s'
+'Simulate.Step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Step.refl : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d}, Simulate.Inv c s₀ h s → Simulate.Step c s₀ h s s
+'Simulate.Step.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.ask_inv : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d},
+  Simulate.Inv c s₀ h s →
+    0 < h →
+      0 < c →
+        c ^ 2 + s₀ ^ 2 = 1 →
+          ∀ (Q : ℕ → (ℕ → ℝ) → Simulate.Mx n d) (k : ℕ) (z : Simulate.Pr n d),
+            Simulate.Inv c s₀ h (Simulate.ask Q c s₀ h k s z) ∧ Simulate.Step c s₀ h s (Simulate.ask Q c s₀ h k s z)
+'Simulate.ask_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.proj_drop : ∀ {m : ℕ} {r : Simulate.Vc m →L[ℝ] Simulate.Vc m},
+  Simulate.IsP r →
+    ∀ {z : Simulate.Vc m},
+      r z = z → ‖z‖ = 1 → ∀ (v : Simulate.Vc m), inner ℝ z v ^ 2 = ‖r v‖ ^ 2 - ‖(r - Simulate.dyad z z) v‖ ^ 2
+'Simulate.proj_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.col_inv : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d},
+  Simulate.Inv c s₀ h s →
+    0 < h →
+      0 < c →
+        0 < s₀ →
+          ∀ (y : Simulate.Pr n d),
+            Simulate.Inv c s₀ h (Simulate.col h s y) ∧ Simulate.Step c s₀ h s (Simulate.col h s y)
+'Simulate.col_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.row_inv : ∀ {n d : ℕ} {c s₀ h : ℝ} {s : Simulate.St n d},
+  Simulate.Inv c s₀ h s →
+    0 < h →
+      0 < c →
+        0 < s₀ →
+          ∀ (y : Simulate.Pr n d),
+            Simulate.Inv c s₀ h (Simulate.row h s y) ∧ Simulate.Step c s₀ h s (Simulate.row h s y)
+'Simulate.row_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.start_inv : ∀ {n d : ℕ} {c s₀ h : ℝ}, 0 < h → Simulate.Inv c s₀ h Simulate.start
+'Simulate.start_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.start_phi : ∀ {n d : ℕ}, Simulate.phi Simulate.start = 0
+'Simulate.start_phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.phi_nonneg : ∀ {n d : ℕ} (s : Simulate.St n d), 0 ≤ Simulate.phi s
+'Simulate.phi_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.Chain.{u_1, u_2} {E : Type u_1} {B : Type u_2} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup B] [InnerProductSpace ℝ B] (j : B →ₗᵢ[ℝ] E) (M : ℕ) (K : ℕ → E →L[ℝ] E) (P : ℕ → B →L[ℝ] B) : Prop
+number of parameters: 10
+fields:
+  Simulate.Chain.Ksym : ∀ (i : ℕ) (x y : E), inner ℝ ((K i) x) y = inner ℝ x ((K i) y)
+  Simulate.Chain.Kidem : ∀ (i : ℕ) (x : E), (K i) ((K i) x) = (K i) x
+  Simulate.Chain.Kup : ∀ (i : ℕ) (x : E), (K (i + 1)) ((K i) x) = (K i) x
+  Simulate.Chain.Kzero : ∀ (x : E), (K 0) x = 0
+  Simulate.Chain.Kend : ∀ (x : E), (K M) x = x
+  Simulate.Chain.Psym : ∀ (i : ℕ) (x y : B), inner ℝ ((P i) x) y = inner ℝ x ((P i) y)
+  Simulate.Chain.Pidem : ∀ (i : ℕ) (x : B), (P i) ((P i) x) = (P i) x
+  Simulate.Chain.Pdown : ∀ (i : ℕ) (x : B), (P i) ((P (i + 1)) x) = (P (i + 1)) x
+  Simulate.Chain.Pzero : ∀ (x : B), (P 0) x = x
+  Simulate.Chain.Pend : ∀ (x : B), (P M) x = 0
+  Simulate.Chain.known : ∀ (i : ℕ) (b : B), (K i) (j (b - (P i) b)) = j (b - (P i) b)
+constructor:
+  Simulate.Chain.mk.{u_1, u_2} {E : Type u_1} {B : Type u_2} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup B] [InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E} {P : ℕ → B →L[ℝ] B}
+    (Ksym : ∀ (i : ℕ) (x y : E), inner ℝ ((K i) x) y = inner ℝ x ((K i) y))
+    (Kidem : ∀ (i : ℕ) (x : E), (K i) ((K i) x) = (K i) x) (Kup : ∀ (i : ℕ) (x : E), (K (i + 1)) ((K i) x) = (K i) x)
+    (Kzero : ∀ (x : E), (K 0) x = 0) (Kend : ∀ (x : E), (K M) x = x)
+    (Psym : ∀ (i : ℕ) (x y : B), inner ℝ ((P i) x) y = inner ℝ x ((P i) y))
+    (Pidem : ∀ (i : ℕ) (x : B), (P i) ((P i) x) = (P i) x)
+    (Pdown : ∀ (i : ℕ) (x : B), (P i) ((P (i + 1)) x) = (P (i + 1)) x) (Pzero : ∀ (x : B), (P 0) x = x)
+    (Pend : ∀ (x : B), (P M) x = 0) (known : ∀ (i : ℕ) (b : B), (K i) (j (b - (P i) b)) = j (b - (P i) b)) :
+    Simulate.Chain j M K P
+'Simulate.Chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Kle : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ {i l : ℕ}, i ≤ l → ∀ (x : E), (K l) ((K i) x) = (K i) x
+'Simulate.Chain.Kle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Kle' : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ {i l : ℕ}, i ≤ l → ∀ (x : E), (K i) ((K l) x) = (K i) x
+'Simulate.Chain.Kle'' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Ple : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ {i l : ℕ}, i ≤ l → ∀ (x : B), (P i) ((P l) x) = (P l) x
+'Simulate.Chain.Ple' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Ple' : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ {i l : ℕ}, i ≤ l → ∀ (x : B), (P l) ((P i) x) = (P l) x
+'Simulate.Chain.Ple'' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Knorm : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ (i : ℕ) (x : E), ‖(K i) x‖ ^ 2 = inner ℝ ((K i) x) x
+'Simulate.Chain.Knorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Pnorm : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ (i : ℕ) (x : B), ‖(P i) x‖ ^ 2 = inner ℝ ((P i) x) x
+'Simulate.Chain.Pnorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Nnorm : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P → ∀ (i : ℕ) (x : E), ‖(K (i + 1)) x - (K i) x‖ ^ 2 = ‖(K (i + 1)) x‖ ^ 2 - ‖(K i) x‖ ^ 2
+'Simulate.Chain.Nnorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Dnorm : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P → ∀ (i : ℕ) (x : B), ‖(P i) x - (P (i + 1)) x‖ ^ 2 = ‖(P i) x‖ ^ 2 - ‖(P (i + 1)) x‖ ^ 2
+'Simulate.Chain.Dnorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Nsum : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ (x : E), ∑ i ∈ Finset.range M, ‖(K (i + 1)) x - (K i) x‖ ^ 2 = ‖x‖ ^ 2
+'Simulate.Chain.Nsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Dsum : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B}, Simulate.Chain j M K P → ∀ (x : B), ∑ i ∈ Finset.range M, ‖(P i) x - (P (i + 1)) x‖ ^ 2 = ‖x‖ ^ 2
+'Simulate.Chain.Dsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Nsym : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (i : ℕ) (x y : E), inner ℝ ((K (i + 1)) x - (K i) x) y = inner ℝ x ((K (i + 1)) y - (K i) y)
+'Simulate.Chain.Nsym' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.Dsym : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (i : ℕ) (x y : B), inner ℝ ((P i) x - (P (i + 1)) x) y = inner ℝ x ((P i) y - (P (i + 1)) y)
+'Simulate.Chain.Dsym' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.cross : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (i : ℕ) (b : B),
+      inner ℝ ((K (i + 1)) (j b) - (K i) (j b)) (j ((P i) b - (P (i + 1)) b)) =
+        ‖(P i) b - (P (i + 1)) b‖ ^ 2 - inner ℝ ((K i) (j ((P i) b))) ((K i) (j ((P i) b - (P (i + 1)) b)))
+'Simulate.Chain.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.error : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (b : B),
+      ∑ i ∈ Finset.range M, ‖(K (i + 1)) (j b) - (K i) (j b) - j ((P i) b - (P (i + 1)) b)‖ ^ 2 =
+        2 * ∑ i ∈ Finset.range M, inner ℝ ((K i) (j ((P i) b))) ((K i) (j ((P i) b - (P (i + 1)) b)))
+'Simulate.Chain.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.error_le : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E}
+  {M : ℕ} {K : ℕ → E →L[ℝ] E} {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (b : B), ∑ i ∈ Finset.range M, ‖(K (i + 1)) (j b) - (K i) (j b) - j ((P i) b - (P (i + 1)) b)‖ ^ 2 ≤ 4 * ‖b‖ ^ 2
+'Simulate.Chain.error_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.error_shift : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E}
+  {M : ℕ} {K : ℕ → E →L[ℝ] E} {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (J : B →L[ℝ] E) (b : B),
+      ∑ i ∈ Finset.range M, ‖(K (i + 1)) (J b) - (K i) (J b) - j ((P i) b - (P (i + 1)) b)‖ ^ 2 ≤
+        2 * ∑ i ∈ Finset.range M, ‖(K (i + 1)) (j b) - (K i) (j b) - j ((P i) b - (P (i + 1)) b)‖ ^ 2 +
+          2 * ‖J b - j b‖ ^ 2
+'Simulate.Chain.error_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.known_part : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E}
+  {M : ℕ} {K : ℕ → E →L[ℝ] E} {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (z : ℕ → E) {m : ℕ},
+      m ≤ M →
+        (K m) (∑ i ∈ Finset.range M, ((K (i + 1)) (z i) - (K i) (z i))) =
+          ∑ i ∈ Finset.range m, ((K (i + 1)) (z i) - (K i) (z i))
+'Simulate.Chain.known_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Chain.block : ∀ {E : Type u_1} {B : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : NormedAddCommGroup B] [inst_3 : InnerProductSpace ℝ B] {j : B →ₗᵢ[ℝ] E} {M : ℕ} {K : ℕ → E →L[ℝ] E}
+  {P : ℕ → B →L[ℝ] B},
+  Simulate.Chain j M K P →
+    ∀ (g : ℕ → B) {m : ℕ},
+      m < M →
+        (P m) (∑ i ∈ Finset.range M, ((P i) (g i) - (P (i + 1)) (g i))) -
+            (P (m + 1)) (∑ i ∈ Finset.range M, ((P i) (g i) - (P (i + 1)) (g i))) =
+          (P m) (g m) - (P (m + 1)) (g m)
+'Simulate.Chain.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Simulate.Setup (n d : ℕ) : Type
+number of parameters: 2
+fields:
+  Simulate.Setup.Q : ℕ → (ℕ → ℝ) → Simulate.Mx n d
+  Simulate.Setup.c : ℝ
+  Simulate.Setup.s₀ : ℝ
+  Simulate.Setup.h : ℝ
+  Simulate.Setup.k : ℕ
+  Simulate.Setup.m : ℕ
+  Simulate.Setup.Q_meas : ∀ (j : ℕ), Measurable (self.Q j)
+  Simulate.Setup.c_pos : 0 < self.c
+  Simulate.Setup.s_pos : 0 < self.s₀
+  Simulate.Setup.sum_one : self.c ^ 2 + self.s₀ ^ 2 = 1
+  Simulate.Setup.h_pos : 0 < self.h
+  Simulate.Setup.rounds : ↑self.k < self.h / 2 / (self.c / self.s₀) ^ 2 * ↑self.m
+constructor:
+  Simulate.Setup.mk {n d : ℕ} (Q : ℕ → (ℕ → ℝ) → Simulate.Mx n d) (c s₀ h : ℝ) (k m : ℕ)
+    (Q_meas : ∀ (j : ℕ), Measurable (Q j)) (c_pos : 0 < c) (s_pos : 0 < s₀) (sum_one : c ^ 2 + s₀ ^ 2 = 1)
+    (h_pos : 0 < h) (rounds : ↑k < h / 2 / (c / s₀) ^ 2 * ↑m) : Simulate.Setup n d
+'Simulate.Setup' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.T : {n d : ℕ} → Simulate.Setup n d → ℕ :=
+fun {n d} R => (R.k + 2) * R.m + R.k
+'Simulate.Setup.T' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.tick : {n d : ℕ} → Simulate.Setup n d → ℕ → Simulate.St n d → Simulate.Pr n d → Simulate.St n d :=
+fun {n d} R i s z =>
+  if i < R.T then
+    if i % (R.k + 2) < R.k then Simulate.ask R.Q R.c R.s₀ R.h R.k s z
+    else if i % (R.k + 2) = R.k then Simulate.col R.h s z else Simulate.row R.h s z
+  else if i = R.T then Simulate.fin s z else s
+'Simulate.Setup.tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.walk : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Pr n d) → ℕ → Simulate.St n d :=
+fun {n d} R z x => Nat.brecOn x (Simulate.Setup.walk._f R z)
+'Simulate.Setup.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_cases : ∀ {n d : ℕ} (R : Simulate.Setup n d),
+  ∀ i < R.T,
+    ∀ (s : Simulate.St n d) (z : Simulate.Pr n d),
+      R.tick i s z = Simulate.ask R.Q R.c R.s₀ R.h R.k s z ∨
+        R.tick i s z = Simulate.col R.h s z ∨ R.tick i s z = Simulate.row R.h s z
+'Simulate.Setup.tick_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_inv : ∀ {n d : ℕ} (R : Simulate.Setup n d),
+  ∀ i < R.T,
+    ∀ {s : Simulate.St n d},
+      Simulate.Inv R.c R.s₀ R.h s →
+        ∀ (z : Simulate.Pr n d), Simulate.Inv R.c R.s₀ R.h (R.tick i s z) ∧ Simulate.Step R.c R.s₀ R.h s (R.tick i s z)
+'Simulate.Setup.tick_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_inv : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i ≤ R.T → Simulate.Inv R.c R.s₀ R.h (R.walk z i)
+'Simulate.Setup.walk_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_step : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i < R.T → Simulate.Step R.c R.s₀ R.h (R.walk z i) (R.walk z (i + 1))
+'Simulate.Setup.walk_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_fin : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d),
+  R.walk z (R.T + 1) = Simulate.fin (R.walk z R.T) (z R.T)
+'Simulate.Setup.walk_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_end : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  R.T < i → R.walk z i = R.walk z (R.T + 1)
+'Simulate.Setup.walk_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.act_zero : ∀ {n d : ℕ} (r : Simulate.Vc d →L[ℝ] Simulate.Vc d) (b : Simulate.Mx n d),
+  (Simulate.act 0 r) b = 0
+'Simulate.Setup.act_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.end_K : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  R.T < i → ∀ (x : Simulate.Pr n d), (R.walk z i).K x = x
+'Simulate.Setup.end_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.end_P : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  R.T < i → ∀ (b : Simulate.Mx n d), (R.walk z i).P b = 0
+'Simulate.Setup.end_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.chain : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d),
+  Simulate.Chain Simulate.fst₀ (R.T + 1) (fun i => (R.walk z i).K) fun i => (R.walk z i).P
+'Simulate.Setup.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.ask_j : ∀ {n d : ℕ} (R : Simulate.Setup n d) (s : Simulate.St n d) (y : Simulate.Pr n d),
+  (Simulate.ask R.Q R.c R.s₀ R.h R.k s y).m = s.m ∧ (s.j ≤ R.k → (Simulate.ask R.Q R.c R.s₀ R.h R.k s y).j ≤ R.k)
+'Simulate.Setup.ask_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.col_j : ∀ {n d : ℕ} (R : Simulate.Setup n d) (s : Simulate.St n d) (y : Simulate.Pr n d),
+  (Simulate.col R.h s y).j = s.j ∧ s.m ≤ (Simulate.col R.h s y).m
+'Simulate.Setup.col_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.row_j : ∀ {n d : ℕ} (R : Simulate.Setup n d) (s : Simulate.St n d) (y : Simulate.Pr n d),
+  (Simulate.row R.h s y).j = s.j ∧ s.m ≤ (Simulate.row R.h s y).m
+'Simulate.Setup.row_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.j_le : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i ≤ R.T → (R.walk z i).j ≤ R.k
+'Simulate.Setup.j_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.pot_le : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i ≤ R.T → Simulate.phi (R.walk z i) + R.h / 2 / (R.c / R.s₀) ^ 2 * ↑(R.walk z i).m ≤ ↑(R.walk z i).j
+'Simulate.Setup.pot_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.count : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i ≤ R.T → (R.walk z i).m < R.m
+'Simulate.Setup.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.Done : {n d : ℕ} → Simulate.Setup n d → Simulate.St n d → Prop :=
+fun {n d} R s => s.j = R.k ∧ Simulate.St.wp R.h s = 0 ∧ Simulate.St.zp R.h s = 0
+'Simulate.Setup.Done' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.done_tick : ∀ {n d : ℕ} (R : Simulate.Setup n d) {i : ℕ},
+  i < R.T → ∀ {s : Simulate.St n d}, R.Done s → ∀ (y : Simulate.Pr n d), R.tick i s y = s
+'Simulate.Setup.done_tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.done_walk : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i l : ℕ},
+  i ≤ l → l ≤ R.T → R.Done (R.walk z i) → R.walk z l = R.walk z i
+'Simulate.Setup.done_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.T_lt : ∀ {n d : ℕ} (R : Simulate.Setup n d) {t a : ℕ}, t < R.m → a < R.k + 2 → (R.k + 2) * t + a < R.T
+'Simulate.Setup.T_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.mod_eq : ∀ {n d : ℕ} (R : Simulate.Setup n d) {t a : ℕ},
+  a < R.k + 2 → ((R.k + 2) * t + a) % (R.k + 2) = a
+'Simulate.Setup.mod_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_ask : ∀ {n d : ℕ} (R : Simulate.Setup n d) {t a : ℕ},
+  (R.k + 2) * t + a < R.T →
+    a < R.k →
+      ∀ (s : Simulate.St n d) (y : Simulate.Pr n d),
+        R.tick ((R.k + 2) * t + a) s y = Simulate.ask R.Q R.c R.s₀ R.h R.k s y
+'Simulate.Setup.tick_ask' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_col : ∀ {n d : ℕ} (R : Simulate.Setup n d) {t : ℕ},
+  t < R.m → ∀ (s : Simulate.St n d) (y : Simulate.Pr n d), R.tick ((R.k + 2) * t + R.k) s y = Simulate.col R.h s y
+'Simulate.Setup.tick_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_row : ∀ {n d : ℕ} (R : Simulate.Setup n d) {t : ℕ},
+  t < R.m → ∀ (s : Simulate.St n d) (y : Simulate.Pr n d), R.tick ((R.k + 2) * t + (R.k + 1)) s y = Simulate.row R.h s y
+'Simulate.Setup.tick_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.asks : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {t : ℕ},
+  t < R.m →
+    ∀ {a : ℕ},
+      a ≤ R.k →
+        (R.walk z ((R.k + 2) * t + a)).m = (R.walk z ((R.k + 2) * t)).m ∧
+          (Simulate.St.wp R.h (R.walk z ((R.k + 2) * t + a)) = 0 ∧
+              Simulate.St.zp R.h (R.walk z ((R.k + 2) * t + a)) = 0 →
+            a ≤ (R.walk z ((R.k + 2) * t + a)).j)
+'Simulate.Setup.asks' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.round : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d),
+  ∀ t ≤ R.m, t ≤ (R.walk z ((R.k + 2) * t)).m ∨ R.Done (R.walk z ((R.k + 2) * t))
+'Simulate.Setup.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.done : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d), R.Done (R.walk z R.T)
+'Simulate.Setup.done' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.err : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Pr n d) → Simulate.Mx n d → ℝ :=
+fun {n d} R z b =>
+  ∑ i ∈ Finset.range (R.T + 1),
+    ‖(R.walk z (i + 1)).K (Simulate.fst₀ b) - (R.walk z i).K (Simulate.fst₀ b) -
+          Simulate.fst₀ ((R.walk z i).P b - (R.walk z (i + 1)).P b)‖ ^
+      2
+'Simulate.Setup.err' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.cap : {n d : ℕ} → Simulate.Setup n d → ℝ :=
+fun {n d} R => 2 * ((R.c / R.s₀) ^ 2 * (R.h / R.c ^ 2 + 1) + ↑R.m + R.h)
+'Simulate.Setup.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.err_le : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (b : Simulate.Mx n d),
+  R.err z b ≤ 4 * ‖b‖ ^ 2
+'Simulate.Setup.err_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.err_row : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (u : Simulate.Vc n),
+  ∑ l, R.err z (Simulate.ten u (Simulate.unit l)) ≤ R.cap * ‖u‖ ^ 2
+'Simulate.Setup.err_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.err_col : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (v : Simulate.Vc d),
+  ∑ l, R.err z (Simulate.ten (Simulate.unit l) v) ≤ R.cap * ‖v‖ ^ 2
+'Simulate.Setup.err_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_x : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ),
+  (R.walk z i).x = ∑ l ∈ Finset.range i, ((R.walk z (l + 1)).K (z l) - (R.walk z l).K (z l))
+'Simulate.Setup.walk_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.whole : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Pr n d) → Simulate.Pr n d :=
+fun {n d} R z => (R.walk z (R.T + 1)).x
+'Simulate.Setup.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.known_x : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i ≤ R.T + 1 → (R.walk z i).K (R.whole z) = (R.walk z i).x
+'Simulate.Setup.known_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.reply : {n d : ℕ} → Simulate.Setup n d → Simulate.Pr n d → ℕ → ℕ → ℝ :=
+fun {n d} R x x_1 => Nat.brecOn (motive := fun x => ℕ → ℝ) x_1 (Simulate.Setup.reply._f R x)
+'Simulate.Setup.reply' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_y : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) {i : ℕ},
+  i ≤ R.T → (R.walk z i).y = R.reply (R.whole z) (R.walk z i).j
+'Simulate.Setup.walk_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.answers : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d),
+  (R.walk z R.T).y = R.reply (R.whole z) R.k
+'Simulate.Setup.answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_past : ∀ {n d : ℕ} (R : Simulate.Setup n d) {i : ℕ} {z z' : ℕ → Simulate.Pr n d},
+  (∀ l < i, z l = z' l) → R.walk z i = R.walk z' i
+'Simulate.Setup.walk_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) {α : Type u_1} [inst : MeasurableSpace α] (i : ℕ)
+  {s : α → Simulate.St n d},
+  Measurable s → ∀ {z : α → Simulate.Pr n d}, Measurable z → Measurable fun a => R.tick i (s a) (z a)
+'Simulate.Setup.tick_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.walk_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) {α : Type u_1} [inst : MeasurableSpace α]
+  {z : α → ℕ → Simulate.Pr n d}, Measurable z → ∀ (i : ℕ), Measurable fun a => R.walk (z a) i
+'Simulate.Setup.walk_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.rnd : ℝ → MeasureTheory.Measure ℤ :=
+fun t =>
+  ENNReal.ofReal (1 - Int.fract t) • MeasureTheory.Measure.dirac ⌊t⌋ +
+    ENNReal.ofReal (Int.fract t) • MeasureTheory.Measure.dirac (⌊t⌋ + 1)
+'Simulate.rnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Simulate.rnd_int : ∀ (t : ℝ) (f : ℤ → ℝ),
+  MeasureTheory.Integrable f (Simulate.rnd t) ∧
+    ∫ (x : ℤ), f x ∂Simulate.rnd t = (1 - Int.fract t) * f ⌊t⌋ + Int.fract t * f (⌊t⌋ + 1)
+'Simulate.rnd_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+Simulate.rnd_mean : ∀ (t : ℝ), ∫ (x : ℤ), ↑x ∂Simulate.rnd t = t
+'Simulate.rnd_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Simulate.rnd_centered : ∀ (t : ℝ), ∫ (x : ℤ), ↑x - t ∂Simulate.rnd t = 0
+'Simulate.rnd_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Simulate.rnd_square : ∀ (t : ℝ), ∫ (x : ℤ), (↑x - t) ^ 2 ∂Simulate.rnd t ≤ 1 / 4
+'Simulate.rnd_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Simulate.rnd_abs : ∀ (t : ℝ), ∫ (x : ℤ), |↑x| ∂Simulate.rnd t = |t|
+'Simulate.rnd_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.rounds : {n : ℕ} → (Fin n → ℝ) → MeasureTheory.Measure (Fin n → ℤ) :=
+fun {n} t => MeasureTheory.Measure.pi fun i => Simulate.rnd (t i)
+'Simulate.rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rounds_one : ∀ {n : ℕ} (t : Fin n → ℝ) (i : Fin n) (f : ℤ → ℝ),
+  MeasureTheory.Integrable (fun x => f (x i)) (Simulate.rounds t) ∧
+    ∫ (x : Fin n → ℤ), f (x i) ∂Simulate.rounds t = ∫ (x : ℤ), f x ∂Simulate.rnd (t i)
+'Simulate.rounds_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rounds_pair : ∀ {n : ℕ} (t : Fin n → ℝ) {i j : Fin n},
+  i ≠ j →
+    ∀ (f g : ℤ → ℝ),
+      MeasureTheory.Integrable (fun x => f (x i) * g (x j)) (Simulate.rounds t) ∧
+        ∫ (x : Fin n → ℤ), f (x i) * g (x j) ∂Simulate.rounds t =
+          (∫ (x : ℤ), f x ∂Simulate.rnd (t i)) * ∫ (x : ℤ), g x ∂Simulate.rnd (t j)
+'Simulate.rounds_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.rounds_quad : ∀ {n : ℕ} (t : Fin n → ℝ) (s : Fin n → Fin n → ℝ),
+  (∀ (i : Fin n), 0 ≤ s i i) →
+    MeasureTheory.Integrable (fun x => ∑ i, ∑ j, (↑(x i) - t i) * (↑(x j) - t j) * s i j) (Simulate.rounds t) ∧
+      ∫ (x : Fin n → ℤ), ∑ i, ∑ j, (↑(x i) - t i) * (↑(x j) - t j) * s i j ∂Simulate.rounds t ≤ (∑ i, s i i) / 4
+'Simulate.rounds_quad' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.grid : {n : ℕ} → ℝ → (Fin n → ℤ) → Simulate.Vc n :=
+fun {n} c x => WithLp.toLp 2 fun i => c * ↑(x i)
+'Simulate.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grid_diff : ∀ {n : ℕ} {c : ℝ},
+  c ≠ 0 →
+    ∀ (u : Simulate.Vc n) (x : Fin n → ℤ), Simulate.grid c x - u = c • ∑ i, (↑(x i) - u.ofLp i / c) • Simulate.unit i
+'Simulate.grid_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.quad_left : ∀ {n d : ℕ} {S : Simulate.Mx n d →L[ℝ] Simulate.Mx n d},
+  (∀ (b : Simulate.Mx n d), 0 ≤ Simulate.form S b) →
+    ∀ {c β : ℝ},
+      c ≠ 0 →
+        ∀ (u : Simulate.Vc n) (v : Simulate.Vc d),
+          ∑ i, Simulate.form S (Simulate.ten (Simulate.unit i) v) ≤ β →
+            MeasureTheory.Integrable (fun x => Simulate.form S (Simulate.ten (Simulate.grid c x - u) v))
+                (Simulate.rounds fun i => u.ofLp i / c) ∧
+              (∫ (x : Fin n → ℤ),
+                  Simulate.form S (Simulate.ten (Simulate.grid c x - u) v) ∂Simulate.rounds fun i => u.ofLp i / c) ≤
+                c ^ 2 * β / 4
+'Simulate.quad_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.quad_right : ∀ {n d : ℕ} {S : Simulate.Mx n d →L[ℝ] Simulate.Mx n d},
+  (∀ (b : Simulate.Mx n d), 0 ≤ Simulate.form S b) →
+    ∀ {c β : ℝ},
+      c ≠ 0 →
+        ∀ (u : Simulate.Vc n) (v : Simulate.Vc d),
+          ∑ j, Simulate.form S (Simulate.ten u (Simulate.unit j)) ≤ β →
+            MeasureTheory.Integrable (fun y => Simulate.form S (Simulate.ten u (Simulate.grid c y - v)))
+                (Simulate.rounds fun i => v.ofLp i / c) ∧
+              (∫ (y : Fin d → ℤ),
+                  Simulate.form S (Simulate.ten u (Simulate.grid c y - v)) ∂Simulate.rounds fun i => v.ofLp i / c) ≤
+                c ^ 2 * β / 4
+'Simulate.quad_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grid_mean : ∀ {n : ℕ} {c : ℝ},
+  c ≠ 0 →
+    ∀ (u : Simulate.Vc n) (l : Simulate.Vc n →ₗ[ℝ] ℝ),
+      MeasureTheory.Integrable (fun x => l (Simulate.grid c x)) (Simulate.rounds fun i => u.ofLp i / c) ∧
+        (∫ (x : Fin n → ℤ), l (Simulate.grid c x) ∂Simulate.rounds fun i => u.ofLp i / c) = l u
+'Simulate.grid_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.pen : {n : ℕ} → ℝ → ℝ → (Fin n → ℤ) → ℝ :=
+fun {n} c₁ L x => ∑ i, (c₁ + L * |↑(x i)|)
+'Simulate.pen' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.pen_mean : ∀ {n : ℕ} (c₁ : ℝ) {c L : ℝ},
+  0 < c →
+    0 ≤ L →
+      ∀ (u : Simulate.Vc n),
+        ‖u‖ ≤ 1 →
+          MeasureTheory.Integrable (Simulate.pen c₁ L) (Simulate.rounds fun i => u.ofLp i / c) ∧
+            (∫ (x : Fin n → ℤ), Simulate.pen c₁ L x ∂Simulate.rounds fun i => u.ofLp i / c) ≤ ↑n * c₁ + L * √↑n / c
+'Simulate.pen_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.norm_grid_mean : ∀ {n : ℕ} {c : ℝ},
+  c ≠ 0 →
+    ∀ (u : Simulate.Vc n),
+      ‖u‖ ≤ 1 →
+        MeasureTheory.Integrable (fun x => ‖Simulate.grid c x‖ ^ 2) (Simulate.rounds fun i => u.ofLp i / c) ∧
+          (∫ (x : Fin n → ℤ), ‖Simulate.grid c x‖ ^ 2 ∂Simulate.rounds fun i => u.ofLp i / c) ≤ 2 + c ^ 2 * ↑n / 2
+'Simulate.norm_grid_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.average : ∀ {X : Type u_1} [inst : MeasurableSpace X] {μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsProbabilityMeasure μ] {f p q : X → ℝ} {A B P Q : ℝ},
+  0 ≤ B →
+    MeasureTheory.Integrable f μ →
+      MeasureTheory.Integrable p μ →
+        MeasureTheory.Integrable q μ →
+          (∀ (x : X), f x ≤ A + p x + B * q x) →
+            ∫ (x : X), p x ∂μ ≤ P → ∫ (x : X), q x ∂μ ≤ Q → ∫ (x : X), f x ∂μ ≤ A + P + B * Q
+'Simulate.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grid_bound : ∀ {n d : ℕ} {Δ : Simulate.Mx n d} {S : Simulate.Mx n d →L[ℝ] Simulate.Mx n d}
+  {C₁ β c l a c₁ L : ℝ},
+  0 < c →
+    0 ≤ C₁ →
+      0 ≤ β →
+        0 ≤ L →
+          (∀ (b : Simulate.Mx n d), 0 ≤ Simulate.form S b) →
+            (∀ (b : Simulate.Mx n d), Simulate.form S b ≤ C₁ * ‖b‖ ^ 2) →
+              (∀ (v : Simulate.Vc d), ∑ i, Simulate.form S (Simulate.ten (Simulate.unit i) v) ≤ β * ‖v‖ ^ 2) →
+                (∀ (u : Simulate.Vc n), ∑ j, Simulate.form S (Simulate.ten u (Simulate.unit j)) ≤ β * ‖u‖ ^ 2) →
+                  (∀ (x : Fin n → ℤ) (y : Fin d → ℤ),
+                      l * inner ℝ (Simulate.ten (Simulate.grid c x) (Simulate.grid c y)) Δ -
+                          l ^ 2 / 2 * Simulate.form S (Simulate.ten (Simulate.grid c x) (Simulate.grid c y)) ≤
+                        a + Simulate.pen c₁ L x + Simulate.pen c₁ L y) →
+                    ∀ {u : Simulate.Vc n} {v : Simulate.Vc d},
+                      ‖u‖ ≤ 1 →
+                        ‖v‖ ≤ 1 →
+                          l * inner ℝ (Simulate.ten u v) Δ ≤
+                            a + (↑n * c₁ + L * √↑n / c) + (↑d * c₁ + L * √↑d / c) +
+                              l ^ 2 / 2 * (2 * C₁ + c ^ 2 * β + c ^ 2 * β * (2 + c ^ 2 * ↑n / 2))
+'Simulate.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.weight_one : ∀ {L : ℝ},
+  Real.exp (-L) ≤ 1 / 2 → ∑' (z : ℤ), ENNReal.ofReal (Real.exp (-(4 * Real.exp (-L) + L * |↑z|))) ≤ 1
+'Simulate.weight_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Simulate.tsum_vec : ∀ (g : ℤ → ENNReal) (n : ℕ), ∑' (x : Fin n → ℤ), ∏ i, g (x i) = (∑' (z : ℤ), g z) ^ n
+'Simulate.tsum_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.weights_one : ∀ {L : ℝ},
+  Real.exp (-L) ≤ 1 / 2 →
+    ∀ (n : ℕ), ∑' (x : Fin n → ℤ), ENNReal.ofReal (Real.exp (-Simulate.pen (4 * Real.exp (-L)) L x)) ≤ 1
+'Simulate.weights_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.grid_tail : ∀ {n d : ℕ} {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  {Δ : Ω → Simulate.Mx n d} {S : Ω → Simulate.Mx n d →L[ℝ] Simulate.Mx n d},
+  (∀ (b : Simulate.Mx n d), Measurable fun ω => Real.exp (inner ℝ b (Δ ω) - Simulate.form (S ω) b / 2)) →
+    (∀ (b : Simulate.Mx n d),
+        ∫⁻ (ω : Ω), ENNReal.ofReal (Real.exp (inner ℝ b (Δ ω) - Simulate.form (S ω) b / 2)) ∂μ ≤ 1) →
+      ∀ (a c l : ℝ) {L : ℝ},
+        Real.exp (-L) ≤ 1 / 2 →
+          μ
+              {ω |
+                ¬∀ (x : Fin n → ℤ) (y : Fin d → ℤ),
+                    l * inner ℝ (Simulate.ten (Simulate.grid c x) (Simulate.grid c y)) (Δ ω) -
+                        l ^ 2 / 2 * Simulate.form (S ω) (Simulate.ten (Simulate.grid c x) (Simulate.grid c y)) ≤
+                      a + Simulate.pen (4 * Real.exp (-L)) L x + Simulate.pen (4 * Real.exp (-L)) L y} ≤
+            ENNReal.ofReal (Real.exp (-a))
+'Simulate.grid_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.norm_tail : ∀ {C₀ C₁ ε : ℝ},
+  0 < C₀ →
+    0 < C₁ →
+      0 < ε →
+        ∃ b > 0,
+          ∃ a > 0,
+            ∀ {N n d : ℕ},
+              0 < N →
+                ↑n ≤ C₀ * ↑N →
+                  ↑d ≤ C₀ * ↑N →
+                    ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {Δ : Ω → Simulate.Mx n d}
+                      {S : Ω → Simulate.Mx n d →L[ℝ] Simulate.Mx n d},
+                      (∀ (b : Simulate.Mx n d),
+                          Measurable fun ω => Real.exp (inner ℝ b (Δ ω) - Simulate.form (S ω) b / 2)) →
+                        (∀ (b : Simulate.Mx n d),
+                            ∫⁻ (ω : Ω), ENNReal.ofReal (Real.exp (inner ℝ b (Δ ω) - Simulate.form (S ω) b / 2)) ∂μ ≤
+                              1) →
+                          (∀ (ω : Ω) (b : Simulate.Mx n d), 0 ≤ Simulate.form (S ω) b) →
+                            (∀ (ω : Ω) (b : Simulate.Mx n d), Simulate.form (S ω) b ≤ C₁ * ‖b‖ ^ 2) →
+                              (∀ (ω : Ω) (v : Simulate.Vc d),
+                                  ∑ i, Simulate.form (S ω) (Simulate.ten (Simulate.unit i) v) ≤ b * ↑N * ‖v‖ ^ 2) →
+                                (∀ (ω : Ω) (u : Simulate.Vc n),
+                                    ∑ j, Simulate.form (S ω) (Simulate.ten u (Simulate.unit j)) ≤ b * ↑N * ‖u‖ ^ 2) →
+                                  μ
+                                      {ω |
+                                        ¬∀ (u : Simulate.Vc n) (v : Simulate.Vc d),
+                                            ‖u‖ ≤ 1 → ‖v‖ ≤ 1 → inner ℝ (Simulate.ten u v) (Δ ω) ≤ ε * √↑N} ≤
+                                    ENNReal.ofReal (Real.exp (-(a * ↑N)))
+'Simulate.norm_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.Cn : ℕ → ℕ → Type :=
+fun n d => WithLp 2 (Simulate.Pr n d × Simulate.Mx n d)
+'Simulate.Cn' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.zs : {n d : ℕ} → (ℕ → Simulate.Cn n d) → ℕ → Simulate.Pr n d :=
+fun {n d} ξ i => WithLp.fst (ξ i)
+'Simulate.zs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.zs_meas : ∀ {n d : ℕ}, Measurable Simulate.zs
+'Simulate.zs_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.snd_meas : ∀ {n d : ℕ} (i : ℕ), Measurable fun ξ => WithLp.snd (ξ i)
+'Simulate.snd_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.pfst_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {f : α → Simulate.Pr n d},
+  Measurable f → Measurable fun a => WithLp.fst (f a)
+'Simulate.pfst_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.psnd_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {f : α → Simulate.Pr n d},
+  Measurable f → Measurable fun a => WithLp.snd (f a)
+'Simulate.psnd_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.join : {n d : ℕ} → Simulate.Pr n d → Simulate.Mx n d → Simulate.Cn n d :=
+fun {n d} v b => WithLp.toLp 2 (v, b)
+'Simulate.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_join : ∀ {n d : ℕ} (v : Simulate.Pr n d) (b : Simulate.Mx n d) (x : Simulate.Cn n d),
+  inner ℝ (Simulate.join v b) x = inner ℝ v (WithLp.fst x) + inner ℝ b (WithLp.snd x)
+'Simulate.inner_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.norm_join : ∀ {n d : ℕ} (v : Simulate.Pr n d) (b : Simulate.Mx n d),
+  ‖Simulate.join v b‖ ^ 2 = ‖v‖ ^ 2 + ‖b‖ ^ 2
+'Simulate.norm_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.join_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {v : α → Simulate.Pr n d}
+  {b : α → Simulate.Mx n d}, Measurable v → Measurable b → Measurable fun a => Simulate.join (v a) (b a)
+'Simulate.join_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_fst₀' : ∀ {n d : ℕ} (x : Simulate.Pr n d) (b : Simulate.Mx n d),
+  inner ℝ x (Simulate.fst₀ b) = inner ℝ (WithLp.fst x) b
+'Simulate.inner_fst₀'' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.fst_add : ∀ {n d : ℕ} (x y : Simulate.Pr n d), WithLp.fst (x + y) = WithLp.fst x + WithLp.fst y
+'Simulate.fst_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.fst_sub : ∀ {n d : ℕ} (x y : Simulate.Pr n d), WithLp.fst (x - y) = WithLp.fst x - WithLp.fst y
+'Simulate.fst_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.fst_fst₀ : ∀ {n d : ℕ} (b : Simulate.Mx n d), WithLp.fst (Simulate.fst₀ b) = b
+'Simulate.fst_fst₀' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.D : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Pr n d) → ℕ → Simulate.Mx n d → Simulate.Mx n d :=
+fun {n d} R z i b => (R.walk z i).P b - (R.walk z (i + 1)).P b
+'Simulate.Setup.D' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.N : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Pr n d) → ℕ → Simulate.Pr n d → Simulate.Pr n d :=
+fun {n d} R z i x => (R.walk z (i + 1)).K x - (R.walk z i).K x
+'Simulate.Setup.N' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.tick_KP : ∀ {n d : ℕ} (R : Simulate.Setup n d) (i : ℕ) (s : Simulate.St n d) (y y' : Simulate.Pr n d),
+  (R.tick i s y).K = (R.tick i s y').K ∧ (R.tick i s y).P = (R.tick i s y').P
+'Simulate.Setup.tick_KP' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.D_past : ∀ {n d : ℕ} (R : Simulate.Setup n d) {i : ℕ} {z z' : ℕ → Simulate.Pr n d},
+  (∀ l < i, z l = z' l) → ∀ (b : Simulate.Mx n d), R.D z i b = R.D z' i b
+'Simulate.Setup.D_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.N_past : ∀ {n d : ℕ} (R : Simulate.Setup n d) {i : ℕ} {z z' : ℕ → Simulate.Pr n d},
+  (∀ l < i, z l = z' l) → ∀ (x : Simulate.Pr n d), R.N z i x = R.N z' i x
+'Simulate.Setup.N_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.D_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) {α : Type u_1} [inst : MeasurableSpace α]
+  {z : α → ℕ → Simulate.Pr n d},
+  Measurable z → ∀ (i : ℕ) {b : α → Simulate.Mx n d}, Measurable b → Measurable fun a => R.D (z a) i (b a)
+'Simulate.Setup.D_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.N_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) {α : Type u_1} [inst : MeasurableSpace α]
+  {z : α → ℕ → Simulate.Pr n d},
+  Measurable z → ∀ (i : ℕ) {x : α → Simulate.Pr n d}, Measurable x → Measurable fun a => R.N (z a) i (x a)
+'Simulate.Setup.N_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.whole_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) {α : Type u_1} [inst : MeasurableSpace α]
+  {z : α → ℕ → Simulate.Pr n d}, Measurable z → Measurable fun a => R.whole (z a)
+'Simulate.Setup.whole_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.D_add : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ) (b b' : Simulate.Mx n d),
+  R.D z i (b + b') = R.D z i b + R.D z i b'
+'Simulate.Setup.D_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.D_sub : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ) (b b' : Simulate.Mx n d),
+  R.D z i (b - b') = R.D z i b - R.D z i b'
+'Simulate.Setup.D_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.D_sym : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ) (b b' : Simulate.Mx n d),
+  inner ℝ (R.D z i b) b' = inner ℝ b (R.D z i b')
+'Simulate.Setup.D_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.N_sym : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ) (x y : Simulate.Pr n d),
+  inner ℝ (R.N z i x) y = inner ℝ x (R.N z i y)
+'Simulate.Setup.N_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.D_idem : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ) (b : Simulate.Mx n d),
+  R.D z i (R.D z i b) = R.D z i b
+'Simulate.Setup.D_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.X : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Cn n d) → Simulate.Mx n d :=
+fun {n d} R ξ => R.c • WithLp.fst (R.whole (Simulate.zs ξ)) + R.s₀ • WithLp.snd (R.whole (Simulate.zs ξ))
+'Simulate.Setup.X' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.G : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Cn n d) → Simulate.Mx n d :=
+fun {n d} R ξ => ∑ i ∈ Finset.range (R.T + 1), R.D (Simulate.zs ξ) i (WithLp.fst (Simulate.zs ξ i))
+'Simulate.Setup.G' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def Simulate.Setup.Sd : {n d : ℕ} → Simulate.Setup n d → Type :=
+fun {n d} R => PiLp 2 fun x => Simulate.Pr n d
+'Simulate.Setup.Sd' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.seed : {n d : ℕ} → (R : Simulate.Setup n d) → (ℕ → Simulate.Cn n d) → R.Sd :=
+fun {n d} R ξ =>
+  WithLp.toLp 2 fun i =>
+    Simulate.zs ξ ↑i + Simulate.fst₀ (R.D (Simulate.zs ξ) (↑i) (WithLp.snd (ξ ↑i) - WithLp.fst (Simulate.zs ξ ↑i)))
+'Simulate.Setup.seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.X_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d), Measurable R.X
+'Simulate.Setup.X_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.z_meas : ∀ {n d : ℕ} (i : ℕ), Measurable fun ξ => Simulate.zs ξ i
+'Simulate.Setup.z_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.G_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d), Measurable R.G
+'Simulate.Setup.G_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.seed_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d), Measurable R.seed
+'Simulate.Setup.seed_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.inner_X : ∀ {n d : ℕ} (R : Simulate.Setup n d) (b : Simulate.Mx n d) (ξ : ℕ → Simulate.Cn n d),
+  inner ℝ b (R.X ξ) =
+    ∑ i ∈ Finset.range (R.T + 1), inner ℝ (R.N (Simulate.zs ξ) i ((Simulate.tilt R.c R.s₀) b)) (Simulate.zs ξ i)
+'Simulate.Setup.inner_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.inner_G : ∀ {n d : ℕ} (R : Simulate.Setup n d) (b : Simulate.Mx n d) (ξ : ℕ → Simulate.Cn n d),
+  inner ℝ b (R.G ξ) = ∑ i ∈ Finset.range (R.T + 1), inner ℝ (Simulate.fst₀ (R.D (Simulate.zs ξ) i b)) (Simulate.zs ξ i)
+'Simulate.Setup.inner_G' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.zs_past : ∀ {n d i : ℕ} {ξ ζ : ℕ → Simulate.Cn n d},
+  (∀ l < i, ξ l = ζ l) → ∀ l < i, Simulate.zs ξ l = Simulate.zs ζ l
+'Simulate.Setup.zs_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.X_law : ∀ {n d : ℕ} (R : Simulate.Setup n d),
+  MeasureTheory.Measure.map R.X (Simulate.coins (Simulate.Cn n d)) = ProbabilityTheory.stdGaussian (Simulate.Mx n d)
+'Simulate.Setup.X_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.coef : {n d : ℕ} →
+  (R : Simulate.Setup n d) → R.Sd → Simulate.Mx n d → ℕ → (ℕ → Simulate.Cn n d) → Simulate.Cn n d :=
+fun {n d} R b g i ξ =>
+  if hi : i < R.T + 1 then
+    Simulate.join
+      (b.ofLp ⟨i, hi⟩ - Simulate.fst₀ (R.D (Simulate.zs ξ) i (WithLp.fst (b.ofLp ⟨i, hi⟩))) +
+        Simulate.fst₀ (R.D (Simulate.zs ξ) i g))
+      (R.D (Simulate.zs ξ) i (WithLp.fst (b.ofLp ⟨i, hi⟩)))
+  else 0
+'Simulate.Setup.coef' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.seed_law : ∀ {n d : ℕ} (R : Simulate.Setup n d),
+  MeasureTheory.Measure.map (fun ξ => (R.seed ξ, R.G ξ)) (Simulate.coins (Simulate.Cn n d)) =
+    (ProbabilityTheory.stdGaussian R.Sd).prod (ProbabilityTheory.stdGaussian (Simulate.Mx n d))
+'Simulate.Setup.seed_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.restore : ∀ {n d : ℕ} (R : Simulate.Setup n d) (ξ : ℕ → Simulate.Cn n d) (i : Fin (R.T + 1)),
+  Simulate.zs ξ ↑i =
+    (R.seed ξ).ofLp i +
+      Simulate.fst₀ (R.D (Simulate.zs ξ) (↑i) (R.G ξ) - R.D (Simulate.zs ξ) (↑i) (WithLp.fst ((R.seed ξ).ofLp i)))
+'Simulate.Setup.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.lin : {n d : ℕ} →
+  Simulate.Setup n d → (ℕ → Simulate.Pr n d) → ℕ → Simulate.Mx n d →L[ℝ] Simulate.Pr n d :=
+fun {n d} R z i =>
+  ((R.walk z (i + 1)).K - (R.walk z i).K) ∘SL Simulate.tilt R.c R.s₀ -
+    Simulate.fst₀.toContinuousLinearMap ∘SL ((R.walk z i).P - (R.walk z (i + 1)).P)
+'Simulate.Setup.lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.lin_apply : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (i : ℕ)
+  (b : Simulate.Mx n d), (R.lin z i) b = R.N z i ((Simulate.tilt R.c R.s₀) b) - Simulate.fst₀ (R.D z i b)
+'Simulate.Setup.lin_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.vr : {n d : ℕ} →
+  Simulate.Setup n d → (ℕ → Simulate.Pr n d) → Simulate.Mx n d →L[ℝ] Simulate.Mx n d :=
+fun {n d} R z => ∑ i ∈ Finset.range (R.T + 1), ContinuousLinearMap.adjoint (R.lin z i) ∘SL R.lin z i
+'Simulate.Setup.vr' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.form_vr : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (b : Simulate.Mx n d),
+  Simulate.form (R.vr z) b = ∑ i ∈ Finset.range (R.T + 1), ‖(R.lin z i) b‖ ^ 2
+'Simulate.Setup.form_vr' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.shift_norm : ∀ {n d : ℕ} (R : Simulate.Setup n d) (b : Simulate.Mx n d),
+  ‖(Simulate.tilt R.c R.s₀) b - Simulate.fst₀ b‖ ^ 2 = (2 - 2 * R.c) * ‖b‖ ^ 2
+'Simulate.Setup.shift_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.form_err : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (b : Simulate.Mx n d),
+  Simulate.form (R.vr z) b ≤ 2 * R.err z b + 2 * ((2 - 2 * R.c) * ‖b‖ ^ 2)
+'Simulate.Setup.form_err' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.form_le : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (b : Simulate.Mx n d),
+  Simulate.form (R.vr z) b ≤ 12 * ‖b‖ ^ 2
+'Simulate.Setup.form_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.form_col : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (v : Simulate.Vc d),
+  ∑ i, Simulate.form (R.vr z) (Simulate.ten (Simulate.unit i) v) ≤ (2 * R.cap + 2 * ((2 - 2 * R.c) * ↑n)) * ‖v‖ ^ 2
+'Simulate.Setup.form_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.form_row : ∀ {n d : ℕ} (R : Simulate.Setup n d) (z : ℕ → Simulate.Pr n d) (u : Simulate.Vc n),
+  ∑ l, Simulate.form (R.vr z) (Simulate.ten u (Simulate.unit l)) ≤ (2 * R.cap + 2 * ((2 - 2 * R.c) * ↑d)) * ‖u‖ ^ 2
+'Simulate.Setup.form_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.lin_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) (i : ℕ) (b : Simulate.Mx n d),
+  Measurable fun ξ => (R.lin (Simulate.zs ξ) i) b
+'Simulate.Setup.lin_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.diff_exp : ∀ {n d : ℕ} (R : Simulate.Setup n d) (b : Simulate.Mx n d) (ξ : ℕ → Simulate.Cn n d),
+  inner ℝ b (R.X ξ - R.G ξ) - Simulate.form (R.vr (Simulate.zs ξ)) b / 2 =
+    ∑ i ∈ Finset.range (R.T + 1),
+      (inner ℝ (Simulate.join ((R.lin (Simulate.zs ξ) i) b) 0) (ξ i) -
+        ‖Simulate.join ((R.lin (Simulate.zs ξ) i) b) 0‖ ^ 2 / 2)
+'Simulate.Setup.diff_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.diff_pred : ∀ {n d : ℕ} (R : Simulate.Setup n d) (b : Simulate.Mx n d),
+  Simulate.Predictable fun i ξ => Simulate.join ((R.lin (Simulate.zs ξ) i) b) 0
+'Simulate.Setup.diff_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.close : ∀ {C₀ ε : ℝ},
+  0 < C₀ →
+    0 < ε →
+      ∃ b > 0,
+        ∃ a > 0,
+          ∀ {N n d : ℕ} (R : Simulate.Setup n d),
+            0 < N →
+              ↑n ≤ C₀ * ↑N →
+                ↑d ≤ C₀ * ↑N →
+                  2 * R.cap + 2 * ((2 - 2 * R.c) * (C₀ * ↑N)) ≤ b * ↑N →
+                    (Simulate.coins (Simulate.Cn n d))
+                        {ξ |
+                          ¬∀ (u : Simulate.Vc n) (v : Simulate.Vc d),
+                              ‖u‖ ≤ 1 → ‖v‖ ≤ 1 → inner ℝ (Simulate.ten u v) (R.X ξ - R.G ξ) ≤ ε * √↑N} ≤
+                      ENNReal.ofReal (Real.exp (-(a * ↑N)))
+'Simulate.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Multi.answer : {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → Matrix (Fin n) (Fin d) ℝ → ℝ :=
+fun {n d} A X => (A.transpose * X).trace
+'Multi.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.answer_sum : ∀ {n d : ℕ} (A X : Matrix (Fin n) (Fin d) ℝ), Multi.answer A X = ∑ j, ∑ i, A i j * X i j
+'Multi.answer_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.answer_meas : ∀ {n d : ℕ} {α : Type u_1} [inst : MeasurableSpace α] {A X : α → Matrix (Fin n) (Fin d) ℝ},
+  Measurable A → Measurable X → Measurable fun a => Multi.answer (A a) (X a)
+'Multi.answer_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Multi.tell.{u_1} : {Ω : Type u_1} →
+  {n d : ℕ} → (ℕ → Ω × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ) → Ω → Matrix (Fin n) (Fin d) ℝ → ℕ → ℕ → ℝ :=
+fun {Ω} {n d} q ω X x => Nat.brecOn (motive := fun x => ℕ → ℝ) x (Multi.tell._f q ω X)
+'Multi.tell' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.tell_ge : ∀ {Ω : Type u_1} [MeasurableSpace Ω] {n d : ℕ} (q : ℕ → Ω × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ) (ω : Ω)
+  (X : Matrix (Fin n) (Fin d) ℝ) {N i : ℕ}, N ≤ i → Multi.tell q ω X N i = 0
+'Multi.tell_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.tell_lt : ∀ {Ω : Type u_1} [MeasurableSpace Ω] {n d : ℕ} (q : ℕ → Ω × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ) (ω : Ω)
+  (X : Matrix (Fin n) (Fin d) ℝ) {N i : ℕ}, i < N → Multi.tell q ω X N i = Multi.answer (q i (ω, Multi.tell q ω X i)) X
+'Multi.tell_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.tell_meas : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d : ℕ}
+  {q : ℕ → Ω × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ},
+  (∀ (j : ℕ), Measurable (q j)) → ∀ (N : ℕ), Measurable fun x => Multi.tell q x.1 x.2 N
+'Multi.tell_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Multi.Survey.{u_2} (Ω : Type u_2) [MeasurableSpace Ω] (n d r : ℕ) : Type u_2
+number of parameters: 5
+fields:
+  Multi.Survey.ask : ℕ → Ω × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ
+  Multi.Survey.frame : Ω × (ℕ → ℝ) → Matrix (Fin d) (Fin r) ℝ
+  Multi.Survey.ask_meas : ∀ (j : ℕ), Measurable (self.ask j)
+  Multi.Survey.frame_meas : Measurable self.frame
+  Multi.Survey.orth : ∀ (x : Ω × (ℕ → ℝ)), (self.frame x).transpose * self.frame x = 1
+constructor:
+  Multi.Survey.mk.{u_2} {Ω : Type u_2} [MeasurableSpace Ω] {n d r : ℕ}
+    (ask : ℕ → Ω × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ) (frame : Ω × (ℕ → ℝ) → Matrix (Fin d) (Fin r) ℝ)
+    (ask_meas : ∀ (j : ℕ), Measurable (ask j)) (frame_meas : Measurable frame)
+    (orth : ∀ (x : Ω × (ℕ → ℝ)), (frame x).transpose * frame x = 1) : Multi.Survey Ω n d r
+'Multi.Survey' does not depend on any axioms
+def Multi.Survey.output.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] →
+    {n d r : ℕ} → Multi.Survey Ω n d r → ℕ → Ω → Matrix (Fin n) (Fin d) ℝ → Matrix (Fin d) (Fin r) ℝ :=
+fun {Ω} [MeasurableSpace Ω] {n d r} S N ω X => S.frame (ω, Multi.tell S.ask ω X N)
+'Multi.Survey.output' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.Survey.output_meas : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d r : ℕ} (S : Multi.Survey Ω n d r) (N : ℕ),
+  Measurable fun x => S.output N x.1 x.2
+'Multi.Survey.output_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Multi.Reads.{u_1, u_2} : {Ω : Type u_1} →
+  [MeasurableSpace Ω] →
+    {n d : ℕ} → {R : Type u_2} → [MeasurableSpace R] → ℕ → (Ω → Matrix (Fin n) (Fin d) ℝ → R) → Prop :=
+fun {Ω} [MeasurableSpace Ω] {n d} {R} [MeasurableSpace R] N f =>
+  ∃ q D,
+    (∀ (j : ℕ), Measurable (q j)) ∧
+      Measurable D ∧ ∀ (ω : Ω) (X : Matrix (Fin n) (Fin d) ℝ), D (ω, Multi.tell q ω X N) = f ω X
+'Multi.Reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.reads_const : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d : ℕ} {R : Type u_2} [inst_1 : MeasurableSpace R]
+  (c : R), Multi.Reads 0 fun x x_1 => c
+'Multi.reads_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.Reads.map : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d : ℕ} {R : Type u_2} {R' : Type u_3}
+  [inst_1 : MeasurableSpace R] [inst_2 : MeasurableSpace R'] {N : ℕ} {f : Ω → Matrix (Fin n) (Fin d) ℝ → R},
+  Multi.Reads N f → ∀ {g : Ω × R → R'}, Measurable g → Multi.Reads N fun ω X => g (ω, f ω X)
+'Multi.Reads.map' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Multi.keep : ℕ → (ℕ → ℝ) → ℕ → ℝ :=
+fun N a i => if i < N then a i else 0
+'Multi.keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Multi.keep_meas : ∀ (N : ℕ), Measurable (Multi.keep N)
+'Multi.keep_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.Reads.more : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d : ℕ} {R : Type u_2} [inst_1 : MeasurableSpace R]
+  {N K : ℕ} {f : Ω → Matrix (Fin n) (Fin d) ℝ → R},
+  Multi.Reads N f →
+    ∀ {A : Fin K → Ω × R → Matrix (Fin n) (Fin d) ℝ},
+      (∀ (i : Fin K), Measurable (A i)) →
+        Multi.Reads (N + K) fun ω X => (f ω X, fun i => Multi.answer (A i (ω, f ω X)) X)
+'Multi.Reads.more' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Multi.rowAsk : {n d w : ℕ} → Matrix (Fin d) (Fin w) ℝ → Fin n × Fin w → Matrix (Fin n) (Fin d) ℝ :=
+fun {n d w} V p i j => if i = p.1 then V j p.2 else 0
+'Multi.rowAsk' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Multi.colAsk : {n d w : ℕ} → Matrix (Fin n) (Fin w) ℝ → Fin d × Fin w → Matrix (Fin n) (Fin d) ℝ :=
+fun {n d w} H p i j => if j = p.1 then H i p.2 else 0
+'Multi.colAsk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.rowAsk_answer : ∀ {n d w : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (V : Matrix (Fin d) (Fin w) ℝ) (p : Fin n × Fin w),
+  Multi.answer (Multi.rowAsk V p) X = (X * V) p.1 p.2
+'Multi.rowAsk_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.colAsk_answer : ∀ {n d w : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (H : Matrix (Fin n) (Fin w) ℝ) (p : Fin d × Fin w),
+  Multi.answer (Multi.colAsk H p) X = (X.transpose * H) p.1 p.2
+'Multi.colAsk_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.replies_read : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d w r : ℕ} (P : Access.Procedure Ω n d w r)
+  (m : ℕ), Multi.Reads (m * (n * w + d * w)) fun ω X => P.replies ω X m
+'Multi.replies_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.survey_exists : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d w r : ℕ} (P : Access.Procedure Ω n d w r)
+  (m : ℕ), ∃ S, ∀ (ω : Ω) (X : Matrix (Fin n) (Fin d) ℝ), S.output (m * (n * w + d * w)) ω X = P.output m ω X
+'Multi.survey_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.mat : {n d : ℕ} → Simulate.Mx n d → Matrix (Fin n) (Fin d) ℝ :=
+fun {n d} b i l => b.ofLp (i, l)
+'Simulate.mat' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.unmat : {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → Simulate.Mx n d :=
+fun {n d} A => WithLp.toLp 2 fun x => A x.1 x.2
+'Simulate.unmat' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.mat_meas : ∀ {n d : ℕ}, Measurable Simulate.mat
+'Simulate.mat_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.unmat_meas : ∀ {n d : ℕ}, Measurable Simulate.unmat
+'Simulate.unmat_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.mat_sub : ∀ {n d : ℕ} (a b : Simulate.Mx n d), Simulate.mat (a - b) = Simulate.mat a - Simulate.mat b
+'Simulate.mat_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.inner_unmat : ∀ {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (b : Simulate.Mx n d),
+  inner ℝ (Simulate.unmat A) b = Multi.answer A (Simulate.mat b)
+'Simulate.inner_unmat' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.mat_law : ∀ {n d : ℕ},
+  MeasureTheory.Measure.map Simulate.mat (ProbabilityTheory.stdGaussian (Simulate.Mx n d)) =
+    Access.Exposure.gmat (Fin n) (Fin d)
+'Simulate.mat_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.column : {m : ℕ} → Simulate.Vc m → Matrix (Fin m) (Fin 1) ℝ :=
+fun {m} v i x => v.ofLp i
+'Simulate.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.uncol : {m : ℕ} → Matrix (Fin m) (Fin 1) ℝ → Simulate.Vc m :=
+fun {m} M => WithLp.toLp 2 fun i => M i 0
+'Simulate.uncol' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.column_meas : ∀ {m : ℕ}, Measurable Simulate.column
+'Simulate.column_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.uncol_meas : ∀ {m : ℕ}, Measurable Simulate.uncol
+'Simulate.uncol_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_col : ∀ {n d : ℕ} (p : Simulate.Vc n →L[ℝ] Simulate.Vc n) (z : Simulate.Vc d) (b : Simulate.Mx n d),
+  (Simulate.act p (Simulate.dyad z z)) b = Simulate.ten (p (Simulate.uncol (Simulate.mat b * Simulate.column z))) z
+'Simulate.act_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.act_row : ∀ {n d : ℕ} (w : Simulate.Vc n) (r : Simulate.Vc d →L[ℝ] Simulate.Vc d) (b : Simulate.Mx n d),
+  (Simulate.act (Simulate.dyad w w) r) b =
+    Simulate.ten w (r (Simulate.uncol ((Simulate.mat b).transpose * Simulate.column w)))
+'Simulate.act_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.big_of : ∀ {n d : ℕ} {K : ℝ},
+  0 ≤ K →
+    ∀ {b : Simulate.Mx n d},
+      (∀ (u : Simulate.Vc n) (v : Simulate.Vc d), ‖u‖ ≤ 1 → ‖v‖ ≤ 1 → inner ℝ (Simulate.ten u v) b ≤ K) →
+        Band.Big K (Simulate.mat b)
+'Simulate.big_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.shown : {n d : ℕ} →
+  Simulate.Setup n d → Access.Reply n d 1 → ℕ → Simulate.St n d → Simulate.Mx n d :=
+fun {n d} R h i s =>
+  if i % (R.k + 2) < R.k then 0
+  else
+    if i % (R.k + 2) = R.k then Simulate.ten (s.p (Simulate.uncol (h.1 (i / (R.k + 2))))) (Simulate.St.zp R.h s)
+    else Simulate.ten (Simulate.St.wp R.h s) (s.r (Simulate.uncol (h.2 (i / (R.k + 2)))))
+'Simulate.Setup.shown' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.shown_eq : ∀ {n d : ℕ} (R : Simulate.Setup n d) {i : ℕ},
+  i < R.T →
+    ∀ (h : Access.Reply n d 1) (s : Simulate.St n d) (y : Simulate.Pr n d) (g : Simulate.Mx n d),
+      (i % (R.k + 2) = R.k → h.1 (i / (R.k + 2)) = Simulate.mat g * Simulate.column (Simulate.St.zp R.h s)) →
+        (i % (R.k + 2) = R.k + 1 →
+            h.2 (i / (R.k + 2)) = (Simulate.mat g).transpose * Simulate.column (Simulate.St.wp R.h s)) →
+          R.shown h i s = s.P g - (R.tick i s y).P g
+'Simulate.Setup.shown_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.coin : {n d : ℕ} →
+  (R : Simulate.Setup n d) → R.Sd → Access.Reply n d 1 → ℕ → Simulate.St n d → Simulate.Pr n d :=
+fun {n d} R e h i s =>
+  if hi : i < R.T + 1 then
+    e.ofLp ⟨i, hi⟩ +
+      Simulate.fst₀
+        (R.shown h i s - (s.P (WithLp.fst (e.ofLp ⟨i, hi⟩)) - (R.tick i s 0).P (WithLp.fst (e.ofLp ⟨i, hi⟩))))
+  else 0
+'Simulate.Setup.coin' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.run : {n d : ℕ} → (R : Simulate.Setup n d) → R.Sd → Access.Reply n d 1 → ℕ → Simulate.St n d :=
+fun {n d} R e h x => Nat.brecOn x (Simulate.Setup.run._f R e h)
+'Simulate.Setup.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.run_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d) (i : ℕ), Measurable fun x => R.run x.1 x.2 i
+'Simulate.Setup.run_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.Right : {n d : ℕ} → Simulate.Setup n d → (ℕ → Simulate.Cn n d) → Access.Reply n d 1 → ℕ → Prop :=
+fun {n d} R ξ h i =>
+  (∀ (t : ℕ),
+      (R.k + 2) * t + R.k < i →
+        h.1 t =
+          Simulate.mat (R.G ξ) * Simulate.column (Simulate.St.zp R.h (R.walk (Simulate.zs ξ) ((R.k + 2) * t + R.k)))) ∧
+    ∀ (t : ℕ),
+      (R.k + 2) * t + (R.k + 1) < i →
+        h.2 t =
+          (Simulate.mat (R.G ξ)).transpose *
+            Simulate.column (Simulate.St.wp R.h (R.walk (Simulate.zs ξ) ((R.k + 2) * t + (R.k + 1))))
+'Simulate.Setup.Right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.run_eq : ∀ {n d : ℕ} (R : Simulate.Setup n d) (ξ : ℕ → Simulate.Cn n d) {h : Access.Reply n d 1}
+  {i : ℕ}, i ≤ R.T → R.Right ξ h i → R.run (R.seed ξ) h i = R.walk (Simulate.zs ξ) i
+'Simulate.Setup.run_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.proc : {n d : ℕ} → (R : Simulate.Setup n d) → Access.Procedure R.Sd n d 1 0 :=
+fun {n d} R =>
+  { forward := fun t x => Simulate.column (Simulate.St.zp R.h (R.run x.1 x.2 ((R.k + 2) * t + R.k))),
+    backward := fun t x => Simulate.column (Simulate.St.wp R.h (R.run x.1 x.2 ((R.k + 2) * t + (R.k + 1)))),
+    frame := fun x => 0, forward_meas := ⋯, backward_meas := ⋯, frame_meas := ⋯, orth := ⋯ }
+'Simulate.Setup.proc' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.replies_right : ∀ {n d : ℕ} (R : Simulate.Setup n d) (ξ : ℕ → Simulate.Cn n d) {t : ℕ},
+  t ≤ R.m → R.Right ξ (R.proc.replies (R.seed ξ) (Simulate.mat (R.G ξ)) t) ((R.k + 2) * t + R.k)
+'Simulate.Setup.replies_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Simulate.Setup.read : {n d : ℕ} → (R : Simulate.Setup n d) → R.Sd × Access.Reply n d 1 → ℕ → ℝ :=
+fun {n d} R x => (R.run x.1 x.2 R.T).y
+'Simulate.Setup.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.read_meas : ∀ {n d : ℕ} (R : Simulate.Setup n d), Measurable R.read
+'Simulate.Setup.read_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.Setup.read_eq : ∀ {n d : ℕ} (R : Simulate.Setup n d) (ξ : ℕ → Simulate.Cn n d),
+  R.read (R.seed ξ, R.proc.replies (R.seed ξ) (Simulate.mat (R.G ξ)) R.m) = R.reply (R.whole (Simulate.zs ξ)) R.k
+'Simulate.Setup.read_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.big_meas : ∀ {n d : ℕ} (K : ℝ), MeasurableSet {M | Band.Big K M}
+'Simulate.big_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.reply_tell : ∀ {n d : ℕ} (R : Simulate.Setup n d) (q : ℕ → Unit × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ),
+  (∀ (j : ℕ) (y : ℕ → ℝ), R.Q j y = Simulate.unmat (q j ((), y))) →
+    ∀ (ξ : ℕ → Simulate.Cn n d) (N : ℕ), Multi.tell q () (Simulate.mat (R.X ξ)) N = R.reply (R.whole (Simulate.zs ξ)) N
+'Simulate.reply_tell' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.params : ∀ {C₀ b ε : ℝ},
+  0 < C₀ →
+    0 < b →
+      0 < ε →
+        ∃ c s₀ η μ κ,
+          0 < c ∧
+            0 < s₀ ∧
+              c ^ 2 + s₀ ^ 2 = 1 ∧
+                0 < η ∧
+                  0 < κ ∧
+                    ∃ N₀,
+                      ∀ (N k : ℕ),
+                        N₀ ≤ N →
+                          ↑k ≤ κ * ↑N ^ 2 →
+                            0 < N ∧
+                              ↑⌊μ * ↑N⌋₊ ≤ ε * ↑N ∧
+                                ↑k < η * ↑N / 2 / (c / s₀) ^ 2 * ↑⌊μ * ↑N⌋₊ ∧
+                                  2 * (2 * ((c / s₀) ^ 2 * (η * ↑N / c ^ 2 + 1) + ↑⌊μ * ↑N⌋₊ + η * ↑N)) +
+                                      2 * ((2 - 2 * c) * (C₀ * ↑N)) ≤
+                                    b * ↑N
+'Simulate.params' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Simulate.questions_by_products : ∀ {C₀ ε : ℝ},
+  0 < C₀ →
+    0 < ε →
+      ∃ κ > 0,
+        ∃ a > 0,
+          ∃ N₀,
+            ∀ (N n d k : ℕ),
+              N₀ ≤ N →
+                ↑n + ↑d ≤ C₀ * ↑N →
+                  ↑k ≤ κ * ↑N ^ 2 →
+                    ∀ (q : ℕ → Unit × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ),
+                      (∀ (j : ℕ), Measurable (q j)) →
+                        ∃ Ω x ν,
+                          ∃ (_ : MeasureTheory.IsProbabilityMeasure ν),
+                            ∃ m P D Γ,
+                              Measurable D ∧
+                                ↑m ≤ ε * ↑N ∧
+                                  MeasureTheory.Measure.map Prod.fst Γ = Access.Exposure.gmat (Fin n) (Fin d) ∧
+                                    MeasureTheory.Measure.map Prod.snd Γ =
+                                        ν.prod (Access.Exposure.gmat (Fin n) (Fin d)) ∧
+                                      (∀ᵐ (x_2 : Matrix (Fin n) (Fin d) ℝ × Ω × Matrix (Fin n) (Fin d) ℝ) ∂Γ,
+                                          Multi.tell q () x_2.1 k = D (x_2.2.1, P.replies x_2.2.1 x_2.2.2 m)) ∧
+                                        Γ {x | ¬Band.Big (ε * √↑N) (x.1 - x.2.2)} ≤
+                                          ENNReal.ofReal (Real.exp (-(a * ↑N)))
+'Simulate.questions_by_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.reframe.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] →
+    {n d w r r' : ℕ} →
+      Access.Procedure Ω n d w r' →
+        {F : Ω × Access.Reply n d w → Band.Mat d r} →
+          Measurable F →
+            (∀ (x : Ω × Access.Reply n d w), Matrix.transpose (F x) * F x = 1) → Access.Procedure Ω n d w r :=
+fun {Ω} [MeasurableSpace Ω] {n d w r r'} P {F} hF ho =>
+  { forward := P.forward, backward := P.backward, frame := F, forward_meas := ⋯, backward_meas := ⋯, frame_meas := hF,
+    orth := ho }
+'Band.reframe' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.queries_products : ∀ {C₀ ε : ℝ},
+  0 < C₀ →
+    0 < ε →
+      ∃ κ > 0,
+        ∃ a > 0,
+          ∃ N₀,
+            ∀ (N n d r k : ℕ),
+              N₀ ≤ N →
+                ↑n + ↑d ≤ C₀ * ↑N →
+                  ↑k ≤ κ * ↑N ^ 2 →
+                    ∀ (S : Multi.Survey Unit n d r),
+                      ∃ Ω x ν,
+                        ∃ (_ : MeasureTheory.IsProbabilityMeasure ν),
+                          ∃ m P Γ,
+                            ↑m ≤ ε * ↑N ∧
+                              MeasureTheory.Measure.map Prod.fst Γ = Access.Exposure.gmat (Fin n) (Fin d) ∧
+                                MeasureTheory.Measure.map Prod.snd Γ = ν.prod (Access.Exposure.gmat (Fin n) (Fin d)) ∧
+                                  (∀ᵐ (x_2 : Band.Mat n d × Ω × Band.Mat n d) ∂Γ,
+                                      S.output k () x_2.1 = P.output m x_2.2.1 x_2.2.2) ∧
+                                    Γ {x | ¬Band.Big (ε * √↑N) (x.1 - x.2.2)} ≤ ENNReal.ofReal (Real.exp (-(a * ↑N)))
+'Band.queries_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.fixSeed.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {n d r : ℕ} → Multi.Survey Ω n d r → Ω → Multi.Survey Unit n d r :=
+fun {Ω} [MeasurableSpace Ω] {n d r} S ω =>
+  { ask := fun j x => S.ask j (ω, x.2), frame := fun x => S.frame (ω, x.2), ask_meas := ⋯, frame_meas := ⋯, orth := ⋯ }
+'Band.fixSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.queries_upper : ∀ (r : ℕ) {u : ℝ},
+  0 < u →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ∃ κ > 0,
+          ∃ D₀,
+            ∀ (n d k : ℕ),
+              0 < n →
+                D₀ ≤ d →
+                  |√(↑d / ↑n) - u| ≤ κ →
+                    ↑k ≤ κ * (↑n * ↑d) →
+                      ∀ (Ω : Type u_1) [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+                        [MeasureTheory.IsProbabilityMeasure μ] (S : Multi.Survey Ω n d r),
+                        (μ.prod (Access.Exposure.gmat (Fin n) (Fin d)))
+                            {x |
+                              ENNReal.ofReal ε ≤
+                                Access.distW2 (Access.rowLaw (x.2 * S.output k x.1 x.2)) (Access.region r u)} ≤
+                          2 * ENNReal.ofReal (Real.exp (-(κ * ↑d)))
+'Band.queries_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.queries_confined : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
+  0 < u →
+    Access.Growing n d u →
+      ∀ {N : ℕ → ℕ},
+        Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) →
+          ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+            [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)] (S : (k : ℕ) → Multi.Survey (Ω k) (n k) (d k) r),
+            Band.Confined (fun k => (μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+              (fun k x => x.2 * (S k).output (N k) x.1 x.2) u
+'Band.queries_confined' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.queries_fail : ∀ {a u : ℝ},
+  0 < a →
+    0 < u →
+      u ^ 2 < Band.peak (1 / a ^ 2) →
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
+            ∀ {N : ℕ → ℕ},
+              Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) →
+                ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+                  (μ : (k : ℕ) → MeasureTheory.Measure (Ω k)) [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                  (S : (k : ℕ) → Multi.Survey (Ω k) (n k) (d k) 1),
+                  Filter.Tendsto
+                    (fun k =>
+                      ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                        {x | Band.Clears a (x.2 * (S k).output (N k) x.1 x.2)})
+                    Filter.atTop (nhds 0)
+'Band.queries_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.queries_lists_fail : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
+  0 < u →
+    Access.Growing n d u →
+      ∀ {N : ℕ → ℕ},
+        Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) →
+          ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+            [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)] (S : (k : ℕ) → Multi.Survey (Ω k) (n k) (d k) r)
+            {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+            {Y : (k : ℕ) → Band.Mat (n k) r},
+            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+              ∀ {c : ℝ},
+                0 ≤ c →
+                  ENNReal.ofReal c < ⨅ μ ∈ Access.region r u, Band.Winf μ ν →
+                    Filter.Tendsto
+                      (fun k =>
+                        ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                          {x |
+                            Band.Winf (Access.rowLaw (x.2 * (S k).output (N k) x.1 x.2)) (Access.rowLaw (Y k)) ≤
+                              ENNReal.ofReal c})
+                      Filter.atTop (nhds 0)
+'Band.queries_lists_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.rounds_questions : ∀ {n d w : ℕ → ℕ} {u : ℝ},
+  Access.Growing n d u →
+    (∀ (k : ℕ), 0 < d k) →
+      (∀ (k : ℕ), 1 ≤ w k) →
+        Filter.Tendsto (fun k => ↑(w k) / ↑(n k)) Filter.atTop (nhds 0) →
+          0 < u →
+            ∀ (C : ℕ),
+              Filter.Tendsto
+                (fun k => ↑((Band.logStar (↑(n k) / ↑(w k)) + C) * (n k * w k + d k * w k)) / (↑(n k) * ↑(d k)))
+                Filter.atTop (nhds 0)
+'Band.rounds_questions' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.queries_succeed : ∀ {a α : ℝ},
+  0 < a →
+    0 < α →
+      α < 1 / Band.peak (1 / a ^ 2) →
+        ∀ {n d : ℕ → ℕ},
+          (∀ (k : ℕ), 0 < n k ∧ 0 < d k) →
+            Band.Proportional Filter.atTop n d α →
+              ∃ N S,
+                Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) ∧
+                  Filter.Tendsto
+                      (fun k =>
+                        (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                          {X | Band.Clears a (X * (S k).output (N k) () X)})
+                      Filter.atTop (nhds 1) ∧
+                    Band.Stable (fun x => MeasureTheory.Measure.dirac ()) fun k ω X => (S k).output (N k) ω X
+'Band.queries_succeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.queries_lists_fit : ∀ {r : ℕ},
+  0 < r →
+    ∀ {u : ℝ},
+      0 < u →
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
+            (∀ (k : ℕ), r ≤ d k) →
+              ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+                {Y : (k : ℕ) → Band.Mat (n k) r},
+                Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+                  ∀ {c : ℝ},
+                    ⨅ μ ∈ Access.region r u, Band.Winf μ ν < ENNReal.ofReal c →
+                      ∃ N S,
+                        Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) ∧
+                          Filter.Tendsto
+                              (fun k =>
+                                (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                  {X |
+                                    ¬Band.Winf (Access.rowLaw (X * (S k).output (N k) () X)) (Access.rowLaw (Y k)) ≤
+                                        ENNReal.ofReal c})
+                              Filter.atTop (nhds 0) ∧
+                            Band.Stable (fun x => MeasureTheory.Measure.dirac ()) fun k ω X => (S k).output (N k) ω X
+'Band.queries_lists_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.IsQueryCapacity : ℝ → ℝ → Prop :=
+fun a c =>
+  ∀ (α : ℝ),
+    0 < α →
+      ∀ (n d : ℕ → ℕ),
+        (∀ (k : ℕ), 0 < n k ∧ 0 < d k) →
+          Band.Proportional Filter.atTop n d α →
+            (α < c →
+                ∃ N S,
+                  Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) ∧
+                    Filter.Tendsto
+                      (fun k =>
+                        (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                          {X | Band.Clears a (X * (S k).output (N k) () X)})
+                      Filter.atTop (nhds 1)) ∧
+              (c < α →
+                ∀ (N : ℕ → ℕ),
+                  Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) →
+                    ∀ (Ω : ℕ → Type) [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+                      (μ : (k : ℕ) → MeasureTheory.Measure (Ω k)) [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                      (S : (k : ℕ) → Multi.Survey (Ω k) (n k) (d k) 1),
+                      Filter.Tendsto
+                        (fun k =>
+                          ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                            {x | Band.Clears a (x.2 * (S k).output (N k) x.1 x.2)})
+                        Filter.atTop (nhds 0))
+'Band.IsQueryCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.query_capacity : ∀ {a : ℝ}, 0 < a → Band.IsQueryCapacity a (1 / Band.peak (1 / a ^ 2))
+'Band.query_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.small_margin : Filter.Tendsto (fun a => Band.band a * (1 / Band.peak (1 / a ^ 2))) (nhdsWithin 0 (Set.Ioi 0))
+  (nhds (2 / Band.limitMass))
+'Band.small_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.search_confined : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
+  0 < u → Access.Growing n d u → ∀ (S : Band.Search n d r), Band.Stable S.μ S.run → Band.Confined S.law S.rows u
+'Band.search_confined' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_fail : ∀ {a u : ℝ},
+  0 < a →
+    0 < u →
+      u ^ 2 < Band.peak (1 / a ^ 2) →
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
+            ∀ (S : Band.Search n d 1),
+              Band.Stable S.μ S.run →
+                Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)
+'Band.stable_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.IsStableCapacity : ℝ → ℝ → Prop :=
+fun a c =>
+  ∀ (α : ℝ),
+    0 < α →
+      ∀ (n d : ℕ → ℕ),
+        (∀ (k : ℕ), 0 < n k ∧ 0 < d k) →
+          Band.Proportional Filter.atTop n d α →
+            (α < c →
+                ∃ S,
+                  Band.Stable S.μ S.run ∧
+                    Filter.Tendsto (fun k => (S.law k) {x | ¬Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)) ∧
+              (c < α →
+                ∀ (S : Band.Search n d 1),
+                  Band.Stable S.μ S.run →
+                    Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0))
+'Band.IsStableCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_capacity : ∀ {a : ℝ}, 0 < a → Band.IsStableCapacity a (1 / Band.peak (1 / a ^ 2))
+'Band.stable_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_lists_fit : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
+  0 < r →
+    0 < u →
+      Access.Growing n d u →
+        (∀ (k : ℕ), r ≤ d k) →
+          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+            {Y : (k : ℕ) → Band.Mat (n k) r},
+            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+              ∀ {c : ℝ},
+                ⨅ μ ∈ Access.region r u, Band.Winf μ ν < ENNReal.ofReal c →
+                  ∃ S,
+                    Band.Stable S.μ S.run ∧
+                      Filter.Tendsto
+                        (fun k =>
+                          (S.law k)
+                            {x | ¬Band.Winf (Access.rowLaw (S.rows k x)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                        Filter.atTop (nhds 0)
+'Band.stable_lists_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_lists_fail : ∀ {n d : ℕ → ℕ} {r : ℕ} {u : ℝ},
+  0 < u →
+    Access.Growing n d u →
+      ∀ (S : Band.Search n d r),
+        Band.Stable S.μ S.run →
+          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+            {Y : (k : ℕ) → Band.Mat (n k) r},
+            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+              ∀ {c : ℝ},
+                0 ≤ c →
+                  ENNReal.ofReal c < ⨅ μ ∈ Access.region r u, Band.Winf μ ν →
+                    Filter.Tendsto
+                      (fun k =>
+                        (S.law k) {x | Band.Winf (Access.rowLaw (S.rows k x)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                      Filter.atTop (nhds 0)
+'Band.stable_lists_fail' depends on axioms: [propext, Classical.choice, Quot.sound]

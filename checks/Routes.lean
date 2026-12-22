@@ -52,17 +52,20 @@ import FreeCapacity
 import StepPrice
 import MotionExists
 import WideCompact
+import RegionCompact
+import QueryCapacity
+import OneSchedule
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
-bodies inside the namespaces Band, Access and Projection, including opaque theorem proofs.
+bodies inside the namespaces Band, Simulate, Multi, Access and Projection, including opaque theorem proofs.
 Type signatures alone are not traversed as separate dependencies. -/
 open Lean
 namespace Routes
 
 def localName (n : Name) : Bool :=
-  (`Band).isPrefixOf n || (`Access).isPrefixOf n || (`Projection).isPrefixOf n ||
-    (n.toString.startsWith "_private." && (n.toString.contains "Band." || n.toString.contains "Access." ||
-      n.toString.contains "Projection."))
+  let spaces := ["Band.", "Simulate.", "Multi.", "Access.", "Projection."]
+  spaces.any (n.toString.startsWith ·) ||
+    (n.toString.startsWith "_private." && spaces.any (n.toString.contains ·))
 
 partial def routes (env : Environment) (root : Name) :
     Std.HashMap Name (List Name) := Id.run do
@@ -127,6 +130,15 @@ def tests : List (Name × List Name × List Name) :=
       [`Band.attained, `Access.products_attained]),
    (`Band.stable_capacity, [`Band.both_restrictions, `Band.confined_fail, `Access.stable_confined],
       [`Access.products_confined]),
+   (`Simulate.questions_by_products, [`Simulate.close, `Simulate.Setup.read_eq, `Simulate.reply_tell,
+      `Simulate.Setup.X_law], [`Access.products_upper]),
+   (`Band.queries_confined, [`Band.queries_products, `Simulate.questions_by_products, `Access.products_upper,
+      `Band.W2_frame], [`Access.products_confined, `Access.stable_confined]),
+   (`Band.query_capacity, [`Band.queries_confined, `Band.confined_fail, `Band.both_restrictions,
+      `Multi.survey_exists], [`Band.product_capacity, `Access.stable_confined]),
+   (`Band.queries_lists_fail, [`Band.queries_confined, `Band.confined_lists, `Band.limit_coupling],
+      [`Band.lists_fail, `Band.row_correction]),
+   (`Band.queries_lists_fit, [`Band.lists_both, `Multi.survey_exists], [`Band.queries_confined]),
    (`Band.region_stable, [`Band.products_calm, `Band.stable_of_steady],
       [`Access.products_confined, `Band.next_calm]),
    (`Band.stable_lists_fail, [`Band.confined_lists, `Band.limit_coupling, `Access.stable_confined],
@@ -144,6 +156,16 @@ def tests : List (Name × List Name × List Name) :=
    (`Band.wide_fit, [`Band.approached, `Band.search_fit], [`Access.products_attained]),
    (`Band.wide_nearest, [`Band.wide_closed, `Band.limit_coupling], [`Band.caught]),
    (`Band.wide_compact, [`Band.wide_closed, `Band.wide_moment], [`Band.caught]),
+   (`Band.outputs_limit, [`Band.rows_converge, `Band.near_of_rows, `Band.exists_times, `Band.cos_run,
+      `Access.limit_loose, `Access.tighten], [`Access.stable_confined, `Access.products_confined]),
+   (`Band.region_compact, [`Band.region_closed, `Band.region_moment_le, `Band.outputs_limit],
+      [`Band.wide_closed, `Access.stable_confined]),
+   (`Band.pricedRegion_eq, [`Band.region_prices, `Band.region_of_prices, `Band.pathMotion_exists],
+      [`Band.region_compact, `Access.products_confined, `Access.stable_confined]),
+   (`Band.region_prices, [`Band.join_displacement, `Band.schedule_limit, `Band.rows_limit,
+      `Band.PathMotion.realize, `Band.PathMotion.cost_le], [`Band.rows_or_weights]),
+   (`Band.region_of_prices, [`Band.rows_or_weights, `Band.climbPrice_cost, `Band.climbPrice_budget,
+      `Band.near_of_rows], [`Band.join_displacement, `Band.rows_limit]),
    (`Band.Motion.free_iff_steps, [`Band.Motion.cost_mono, `Band.remaining_concave],
       [`Band.Motion.free_price]),
    (`Band.motion_exists, [`Band.exists_isogauss, `Band.wave_sum], [`Band.Motion.free_price]),

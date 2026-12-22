@@ -146,6 +146,36 @@ Band.stable_capacity reaches 3343 project constants including itself
     Band.stable_capacity -> Band.stable_fail -> Band.confined_fail
     Band.stable_capacity -> Band.stable_fail -> Band.search_confined -> Access.stable_confined
     NO ROUTE to Access.products_confined
+Simulate.questions_by_products reaches 631 project constants including itself
+    Simulate.questions_by_products -> Simulate.close
+    Simulate.questions_by_products -> Simulate.Setup.read_eq
+    Simulate.questions_by_products -> Simulate.reply_tell
+    Simulate.questions_by_products -> Simulate.Setup.X_law
+    NO ROUTE to Access.products_upper
+Band.queries_confined reaches 1317 project constants including itself
+    Band.queries_confined -> Band.queries_upper -> Band.queries_products
+    Band.queries_confined -> Band.queries_upper -> Band.queries_products -> Simulate.questions_by_products
+    Band.queries_confined -> Band.queries_upper -> Access.products_upper
+    Band.queries_confined -> Band.queries_upper -> Band.W2_frame
+    NO ROUTE to Access.products_confined
+    NO ROUTE to Access.stable_confined
+Band.query_capacity reaches 3088 project constants including itself
+    Band.query_capacity -> Band.queries_fail -> Band.queries_confined
+    Band.query_capacity -> Band.queries_fail -> Band.confined_fail
+    Band.query_capacity -> Band.queries_succeed -> Band.both_restrictions
+    Band.query_capacity -> Band.queries_succeed -> Multi.survey_exists
+    NO ROUTE to Band.product_capacity
+    NO ROUTE to Access.stable_confined
+Band.queries_lists_fail reaches 1360 project constants including itself
+    Band.queries_lists_fail -> Band.queries_confined
+    Band.queries_lists_fail -> Band.confined_lists
+    Band.queries_lists_fail -> Band.confined_lists -> Band.lists_apart -> Band.limit_matched -> Band.limit_coupling
+    NO ROUTE to Band.lists_fail
+    NO ROUTE to Band.row_correction
+Band.queries_lists_fit reaches 1784 project constants including itself
+    Band.queries_lists_fit -> Band.lists_both
+    Band.queries_lists_fit -> Multi.survey_exists
+    NO ROUTE to Band.queries_confined
 Band.region_stable reaches 1057 project constants including itself
     Band.region_stable -> Band.products_calm
     Band.region_stable -> Band.stable_of_steady
@@ -196,10 +226,46 @@ Band.wide_nearest reaches 415 project constants including itself
     Band.wide_nearest -> Band.wide_closed
     Band.wide_nearest -> Band.limit_coupling
     NO ROUTE to Band.caught
-Band.wide_compact reaches 374 project constants including itself
+Band.wide_compact reaches 375 project constants including itself
     Band.wide_compact -> Band.wide_closed
     Band.wide_compact -> Band.wide_moment
     NO ROUTE to Band.caught
+Band.outputs_limit reaches 260 project constants including itself
+    Band.outputs_limit -> Band.rows_converge
+    Band.outputs_limit -> Band.near_of_rows
+    Band.outputs_limit -> Band.exists_times
+    Band.outputs_limit -> Band.Times.test -> Band.cos_run
+    Band.outputs_limit -> Band.near_of_rows -> Access.limit_loose
+    Band.outputs_limit -> Band.near_of_rows -> Access.tighten
+    NO ROUTE to Access.stable_confined
+    NO ROUTE to Access.products_confined
+Band.region_compact reaches 280 project constants including itself
+    Band.region_compact -> Band.region_closed
+    Band.region_compact -> Band.region_moment_le
+    Band.region_compact -> Band.region_closed -> Band.outputs_limit
+    NO ROUTE to Band.wide_closed
+    NO ROUTE to Access.stable_confined
+Band.pricedRegion_eq reaches 512 project constants including itself
+    Band.pricedRegion_eq -> Band.region_prices
+    Band.pricedRegion_eq -> Band.region_of_prices
+    Band.pricedRegion_eq -> Band.pathMotion_exists
+    NO ROUTE to Band.region_compact
+    NO ROUTE to Access.products_confined
+    NO ROUTE to Access.stable_confined
+Band.region_prices reaches 377 project constants including itself
+    Band.region_prices -> Band.region_schedule -> Band.join_displacement
+    Band.region_prices -> Band.region_schedule -> Band.schedule_limit
+    Band.region_prices -> Band.region_schedule -> Band.rows_limit
+    Band.region_prices -> Band.region_schedule -> Band.PathMotion.meets_of_rows -> Band.PathMotion.realize
+    Band.region_prices -> Band.PathMotion.cost_le
+    NO ROUTE to Band.rows_or_weights
+Band.region_of_prices reaches 362 project constants including itself
+    Band.region_of_prices -> Band.rows_of_prices -> Band.rows_or_weights
+    Band.region_of_prices -> Band.rows_of_prices -> Band.climbPrice_cost
+    Band.region_of_prices -> Band.rows_of_prices -> Band.climbPrice_budget
+    Band.region_of_prices -> Band.near_of_rows
+    NO ROUTE to Band.join_displacement
+    NO ROUTE to Band.rows_limit
 Band.Motion.free_iff_steps reaches 97 project constants including itself
     Band.Motion.free_iff_steps -> Band.Motion.free_of_interp -> Band.Motion.cost_mono
     Band.Motion.free_iff_steps -> Band.Price.ofRate -> Band.Price.ofRate._proof_4 -> Band.remaining_concave

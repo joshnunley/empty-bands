@@ -2916,6 +2916,378 @@ fun {r} μ => (∫⁻ (x : Fin r → ℝ), Access.elen x ^ 2 ∂μ) ^ (1 / 2)
           (∀ (k : ℕ), ∀ᵐ (p : (Fin r → ℝ) × (Fin r → ℝ)) ∂↑(γ k), √((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ≤ c + 1 / (↑k + 1)) →
             ∃ μ ∈ Access.region r u, Band.Winf μ ↑ν ≤ ENNReal.ofReal c
 'Band.limit_matched' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Motion.{u_1} {Ω : Type u_1} [m : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) : Type u_1
+number of parameters: 3
+fields:
+  Band.Motion.past : ℝ → MeasurableSpace Ω
+  Band.Motion.path : ℝ → Ω → ℝ
+  Band.Motion.seed : Ω → ↑unitInterval
+  Band.Motion.le : ∀ (t : ℝ), self.past t ≤ m
+  Band.Motion.mono : Monotone self.past
+  Band.Motion.zero : ∀ (ω : Ω), self.path 0 ω = 0
+  Band.Motion.known : ∀ t ∈ Set.Icc 0 1, Measurable (self.path t)
+  Band.Motion.fresh : ∀ (s t : ℝ),
+      0 ≤ s →
+        s ≤ t →
+          t ≤ 1 →
+            ProbabilityTheory.Indep (self.past s)
+              (MeasurableSpace.comap (fun ω => self.path t ω - self.path s ω) inferInstance) P
+  Band.Motion.step : ∀ (s t : ℝ),
+      0 ≤ s →
+        s ≤ t →
+          t ≤ 1 →
+            MeasureTheory.Measure.map (fun ω => self.path t ω - self.path s ω) P =
+              ProbabilityTheory.gaussianReal 0 (t - s).toNNReal
+  Band.Motion.seed_known : Measurable self.seed
+  Band.Motion.seed_law : MeasureTheory.Measure.map self.seed P = MeasureTheory.volume
+constructor:
+  Band.Motion.mk.{u_1} {Ω : Type u_1} [m : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+    (past : ℝ → MeasurableSpace Ω) (path : ℝ → Ω → ℝ) (seed : Ω → ↑unitInterval) (le : ∀ (t : ℝ), past t ≤ m)
+    (mono : Monotone past) (zero : ∀ (ω : Ω), path 0 ω = 0) (known : ∀ t ∈ Set.Icc 0 1, Measurable (path t))
+    (fresh :
+      ∀ (s t : ℝ),
+        0 ≤ s →
+          s ≤ t →
+            t ≤ 1 →
+              ProbabilityTheory.Indep (past s) (MeasurableSpace.comap (fun ω => path t ω - path s ω) inferInstance) P)
+    (step :
+      ∀ (s t : ℝ),
+        0 ≤ s →
+          s ≤ t →
+            t ≤ 1 →
+              MeasureTheory.Measure.map (fun ω => path t ω - path s ω) P =
+                ProbabilityTheory.gaussianReal 0 (t - s).toNNReal)
+    (seed_known : Measurable seed) (seed_law : MeasureTheory.Measure.map seed P = MeasureTheory.volume) : Band.Motion P
+'Band.Motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Price : Type
+number of parameters: 0
+fields:
+  Band.Price.val : ℝ → ℝ
+  Band.Price.cont : Continuous self.val
+  Band.Price.mono : Monotone self.val
+  Band.Price.pos : ∀ (t : ℝ), 0 < self.val t
+  Band.Price.conc : ConcaveOn ℝ (Set.Icc 0 1) fun t => (self.val t)⁻¹
+constructor:
+  Band.Price.mk (val : ℝ → ℝ) (cont : Continuous val) (mono : Monotone val) (pos : ∀ (t : ℝ), 0 < val t)
+    (conc : ConcaveOn ℝ (Set.Icc 0 1) fun t => (val t)⁻¹) : Band.Price
+'Band.Price' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.clock : Band.Price → StieltjesFunction ℝ :=
+fun k => { toFun := k.val, mono' := ⋯, right_continuous' := ⋯ }
+'Band.Price.clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.budget : Band.Price → ℝ :=
+fun k => ∫ (t : ℝ) in 0..1, k.val t
+'Band.Price.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.miss.{u_1} : {Ω : Type u_1} →
+  [m0 : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.Motion P → (Ω → ℝ) → ℝ → ℝ :=
+fun {Ω} [MeasurableSpace Ω] {P} M D t => ∫ (ω : Ω), (D ω - P[D | M.past t] ω) ^ 2 ∂P
+'Band.Motion.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.cost.{u_1} : {Ω : Type u_1} →
+  [m0 : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.Motion P → Band.Price → (Ω → ℝ) → ℝ :=
+fun {Ω} [MeasurableSpace Ω] {P} M k D =>
+  k.val 0 * ∫ (ω : Ω), D ω ^ 2 ∂P + ∫ (t : ℝ) in 0..1, M.miss D t ∂k.clock.measure
+'Band.Motion.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Motion.Admits.{u_1} {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  (M : Band.Motion P) (D : Ω → ℝ) : Prop
+number of parameters: 5
+fields:
+  Band.Motion.Admits.known : Measurable D
+  Band.Motion.Admits.sq : MeasureTheory.MemLp D 2 P
+constructor:
+  Band.Motion.Admits.mk.{u_1} {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {M : Band.Motion P}
+    {D : Ω → ℝ} (known : Measurable D) (sq : MeasureTheory.MemLp D 2 P) : M.Admits D
+'Band.Motion.Admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.sample.{u_1} : {Ω : Type u_1} →
+  [m0 : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} → Band.Motion P → (J : ℕ) → (ℕ → Matrix (Fin 1) (Fin 1) ℝ) → Ω → Access.Input 1 J :=
+fun {Ω} [MeasurableSpace Ω] {P} M J S ω => (M.seed ω, fun j x => M.path (S (↑j + 1) 0 0) ω - M.path (S (↑j) 0 0) ω)
+'Band.Motion.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.mark.{u_1} : {Ω : Type u_1} →
+  [m0 : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} → Band.Motion P → (ℕ → Matrix (Fin 1) (Fin 1) ℝ) → (Ω → ℝ) → ℕ → Ω → ℝ :=
+fun {Ω} [MeasurableSpace Ω] {P} M S D x =>
+  match (motive := ℕ → Ω → ℝ) x with
+  | 0 => P[D | M.past (S 0 0 0)]
+  | l.succ => fun ω => P[D | M.past (S (l + 1) 0 0)] ω - P[D | M.past (S l 0 0)] ω
+'Band.Motion.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.record.{u_1} : {Ω : Type u_1} →
+  [m0 : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} →
+      Band.Motion P → (J : ℕ) → (ℕ → Matrix (Fin 1) (Fin 1) ℝ) → (Ω → ℝ) → Ω → Access.Rows 1 J :=
+fun {Ω} [MeasurableSpace Ω] {P} M J S D ω => ((M.sample J S ω).2, fun l x => M.mark S D (↑l) ω)
+'Band.Motion.record' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.joint.{u_1} : {Ω : Type u_1} →
+  [m0 : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} →
+      [MeasureTheory.IsProbabilityMeasure P] →
+        (M : Band.Motion P) → (D : Ω → ℝ) → M.Admits D → MeasureTheory.ProbabilityMeasure (ℝ × ℝ) :=
+fun {Ω} [MeasurableSpace Ω] {P} [MeasureTheory.IsProbabilityMeasure P] M D hD =>
+  ⟨MeasureTheory.Measure.map (fun ω => (M.path 1 ω, D ω)) P, ⋯⟩
+'Band.Motion.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.grid_limit : ∀ {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [inst : MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {m : ℕ} {S : ℕ → Matrix (Fin 1) (Fin 1) ℝ},
+  Access.Schedule (m + 1) S →
+    S m = 1 →
+      ∀ {α : Type u_2} (l : Ultrafilter α) {D : α → Ω → ℝ} (hD : ∀ (i : α), M.Admits (D i)) {R : ℝ},
+        (∀ (i : α), ∫ (ω : Ω), D i ω ^ 2 ∂P ≤ R) →
+          ∃ Y,
+            Measurable Y ∧
+              MeasureTheory.MemLp Y 2 (Access.inputs (m + 1) S) ∧
+                (∃ ρ,
+                    ↑ρ = MeasureTheory.Measure.map (fun p => (Band.walk m p, Y p)) (Access.inputs (m + 1) S) ∧
+                      Filter.Tendsto (fun i => M.joint (D i) ⋯) (↑l) (nhds ρ)) ∧
+                  (∀ (r : ℝ),
+                      (∀ᶠ (i : α) in ↑l, ∫ (ω : Ω), D i ω ^ 2 ∂P ≤ r) →
+                        ∫ (p : Access.Input 1 (m + 1)), Y p ^ 2 ∂Access.inputs (m + 1) S ≤ r) ∧
+                    ∀ j ≤ m,
+                      ∃ G,
+                        Measurable G ∧
+                          MeasureTheory.MemLp G 2 (Access.inputs (m + 1) S) ∧
+                            ∀ (r : ℝ),
+                              (∀ᶠ (i : α) in ↑l, M.miss (D i) (S j 0 0) ≤ r) →
+                                ∫ (p : Access.Input 1 (m + 1)), (Y p - G p) ^ 2 ∂Access.inputs (m + 1) S ≤ r
+'Band.Motion.grid_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.tick : ℕ → ℕ → ℝ :=
+fun n j => ↑j / (↑n + 1)
+'Band.tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.rise : Band.Price → ℕ → ℕ → ℝ :=
+fun k n j => k.val (Band.tick n (j + 1)) - k.val (Band.tick n j)
+'Band.Price.rise' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.mix.{u_1} : {ι : Type u_1} →
+  [Fintype ι] → (w : ι → ℝ) → (ι → Band.Price) → (∀ (i : ι), 0 ≤ w i) → (∃ i, 0 < w i) → Band.Price :=
+fun {ι} [Fintype ι] w k hw h1 => { val := fun t => ∑ i, w i * (k i).val t, cont := ⋯, mono := ⋯, pos := ⋯, conc := ⋯ }
+'Band.Price.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.flat : (c : ℝ) → 0 < c → Band.Price :=
+fun c hc => { val := fun x => c, cont := ⋯, mono := ⋯, pos := ⋯, conc := ⋯ }
+'Band.Price.flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.many_prices : ∀ {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a c : ℝ},
+  0 ≤ c →
+    (∀ (k : Band.Price),
+        ∀ ε > 0, ∃ D, M.Admits D ∧ (∀ᵐ (ω : Ω) ∂P, a ≤ |M.path 1 ω + D ω|) ∧ M.cost k D ≤ c * k.budget + ε) →
+      ∀ {ι : Type u_2} [Fintype ι] [Nonempty ι] (k : ι → Band.Price) {ε : ℝ},
+        0 < ε → ∃ D, M.Admits D ∧ (∀ (ω : Ω), a ≤ |M.path 1 ω + D ω|) ∧ ∀ (i : ι), M.cost (k i) D ≤ c * (k i).budget + ε
+'Band.Motion.many_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.least.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} → Band.Motion P → Band.Price → ℝ → MeasureTheory.Measure ℝ → ENNReal :=
+fun {Ω} [MeasurableSpace Ω] {P} M k u ν =>
+  ⨅ D, ⨅ (_ : M.Admits D ∧ MeasureTheory.Measure.map (fun ω => M.path 1 ω + u * D ω) P = ν), ENNReal.ofReal (M.cost k D)
+'Band.Motion.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.free.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.Motion P → ℝ → Set (MeasureTheory.Measure ℝ) :=
+fun {Ω} [MeasurableSpace Ω] {P} M u => {ν | ∀ (k : Band.Price), M.least k u ν ≤ ENNReal.ofReal k.budget}
+'Band.Motion.free' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.height.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.Motion P → ℝ → ENNReal :=
+fun {Ω} [MeasurableSpace Ω] {P} M a =>
+  ⨆ k,
+    ⨆ (_ : k.budget = 1),
+      ⨅ Y, ⨅ (_ : M.Admits Y ∧ ∀ᵐ (ω : Ω) ∂P, a ≤ |Y ω|), ENNReal.ofReal (M.cost k fun ω => Y ω - M.path 1 ω)
+'Band.Motion.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.follow : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {Ω' : Type u_2} [inst_2 : MeasurableSpace Ω']
+  {P' : MeasureTheory.Measure Ω'} [MeasureTheory.IsProbabilityMeasure P'] (M' : Band.Motion P') {α : Type u_3}
+  (l : Ultrafilter α) {D : α → Ω → ℝ} (hD : ∀ (i : α), M.Admits (D i)) {R : ℝ},
+  (∀ (i : α), ∫ (ω : Ω), D i ω ^ 2 ∂P ≤ R) →
+    ∃ ρ,
+      Filter.Tendsto (fun i => M.joint (D i) ⋯) (↑l) (nhds ρ) ∧
+        ∀ (k : Band.Price) (c : ℝ),
+          (∀ᶠ (i : α) in ↑l, M.cost k (D i) ≤ c) →
+            ∀ ε > 0,
+              ∃ D',
+                M'.Admits D' ∧ MeasureTheory.Measure.map (fun ω => (M'.path 1 ω, D' ω)) P' = ↑ρ ∧ M'.cost k D' ≤ c + ε
+'Band.Motion.follow' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_attained : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a u : ℝ},
+  0 < u →
+    (∀ (k : Band.Price),
+        ∀ ε > 0, ∃ D, M.Admits D ∧ (∀ᵐ (ω : Ω) ∂P, a ≤ |M.path 1 ω + D ω|) ∧ M.cost k D ≤ u ^ 2 * k.budget + ε) →
+      ∃ ν ∈ M.free u, ∀ᵐ (x : ℝ) ∂ν, a ≤ |x|
+'Band.Motion.free_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_bound : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} (M : Band.Motion P)
+  {a u : ℝ},
+  0 < u →
+    ∀ {ν : MeasureTheory.Measure ℝ},
+      ν ∈ M.free u →
+        (∀ᵐ (x : ℝ) ∂ν, a ≤ |x|) →
+          ∀ (k : Band.Price) {ε : ℝ},
+            0 < ε → ∃ D, M.Admits D ∧ (∀ᵐ (ω : Ω) ∂P, a ≤ |M.path 1 ω + D ω|) ∧ M.cost k D ≤ u ^ 2 * k.budget + ε
+'Band.Motion.free_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_price : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a u : ℝ},
+  0 < u → ((∃ ν ∈ M.free u, ∀ᵐ (x : ℝ) ∂ν, a ≤ |x|) ↔ M.height a ≤ ENNReal.ofReal (u ^ 2))
+'Band.Motion.free_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.transport : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {Ω' : Type u_2} [inst_2 : MeasurableSpace Ω']
+  {P' : MeasureTheory.Measure Ω'} [MeasureTheory.IsProbabilityMeasure P'] (M' : Band.Motion P') {D : Ω → ℝ},
+  M.Admits D →
+    ∀ (k : Band.Price) {ε : ℝ},
+      0 < ε →
+        ∃ D',
+          M'.Admits D' ∧
+            MeasureTheory.Measure.map (fun ω => (M'.path 1 ω, D' ω)) P' =
+                MeasureTheory.Measure.map (fun ω => (M.path 1 ω, D ω)) P ∧
+              M'.cost k D' ≤ M.cost k D + ε
+'Band.Motion.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_eq : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {Ω' : Type u_2} [inst_2 : MeasurableSpace Ω']
+  {P' : MeasureTheory.Measure Ω'} [MeasureTheory.IsProbabilityMeasure P'] (M' : Band.Motion P') (u : ℝ),
+  M.free u = M'.free u
+'Band.Motion.free_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.height_eq : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {Ω' : Type u_2} [inst_2 : MeasurableSpace Ω']
+  {P' : MeasureTheory.Measure Ω'} [MeasureTheory.IsProbabilityMeasure P'] (M' : Band.Motion P') (a : ℝ),
+  M.height a = M'.height a
+'Band.Motion.height_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.height_le : ∀ {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) (a : ℝ), M.height a ≤ ENNReal.ofReal (1 + a ^ 2)
+'Band.Motion.height_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.height_pos : ∀ {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a : ℝ}, 0 < a → 0 < M.height a
+'Band.Motion.height_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_wider : ∀ {Ω : Type u_1} [m0 : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a u : ℝ},
+  0 < u → M.height a < ENNReal.ofReal (u ^ 2) → ∃ θ > 0, ∃ ν ∈ M.free u, ∀ᵐ (x : ℝ) ∂ν, (1 + θ) * a ≤ |x|
+'Band.Motion.free_wider' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.rowProb : {r n : ℕ} → 0 < n → Band.Mat n r → MeasureTheory.ProbabilityMeasure (Fin r → ℝ) :=
+fun {r n} hn Y => ⟨Access.rowLaw Y, ⋯⟩
+'Band.rowProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.search_apart : ∀ {r : ℕ} {𝓤 : Set (MeasureTheory.Measure (Fin r → ℝ))} {n d : ℕ → ℕ} (hn : ∀ (k : ℕ), 0 < n k),
+  (∀ (k : ℕ), r ≤ d k) →
+    ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {X : (k : ℕ) → Ω → Band.Mat (n k) (d k)},
+      (∀ᵐ (ω : Ω) ∂P,
+          ∀ (Q : (k : ℕ) → Band.Mat (d k) r),
+            (∀ (k : ℕ), Band.Frame (Q k)) →
+              ∀ (μ : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)),
+                (MapClusterPt μ Filter.atTop fun k => Band.rowProb ⋯ (X k ω * Q k)) → ↑μ ∈ 𝓤) →
+        ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+          {Y : (k : ℕ) → Band.Mat (n k) r},
+          Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+            ∀ {c : ℝ},
+              0 ≤ c →
+                ENNReal.ofReal c < ⨅ μ ∈ 𝓤, Band.Winf μ ν →
+                  ∀ᵐ (ω : Ω) ∂P,
+                    ∀ᶠ (k : ℕ) in Filter.atTop,
+                      ∀ (Q : Band.Mat (d k) r),
+                        Band.Frame Q → ¬Band.Winf (Access.rowLaw (X k ω * Q)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c
+'Band.search_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.search_fit : ∀ {r : ℕ} {𝓤 : Set (MeasureTheory.Measure (Fin r → ℝ))} {u : ℝ},
+  0 < u →
+    ∀ {n d : ℕ → ℕ},
+      Access.Growing n d u →
+        (∀ μ ∈ 𝓤,
+            ∀ ε > 0,
+              Filter.Tendsto
+                (fun k =>
+                  (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                    {X | ¬∃ Q, Band.Frame Q ∧ Access.W2 (Access.rowLaw (X * Q)) μ < ENNReal.ofReal ε})
+                Filter.atTop (nhds 0)) →
+          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
+            {Y : (k : ℕ) → Band.Mat (n k) r},
+            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
+              ∀ {c : ℝ},
+                ⨅ μ ∈ 𝓤, Band.Winf μ ν < ENNReal.ofReal c →
+                  Filter.Tendsto
+                    (fun k =>
+                      (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                        {X |
+                          ¬∃ Q,
+                              Band.Frame Q ∧
+                                Band.Winf (Access.rowLaw (X * Q)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
+                    Filter.atTop (nhds 0)
+'Band.search_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.search.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} → Band.Motion P → ℝ → Set (MeasureTheory.Measure (Fin 1 → ℝ)) :=
+fun {Ω} [MeasurableSpace Ω] {P} M u => {μ | MeasureTheory.Measure.map (fun x => x 0) μ ∈ M.free u}
+'Band.Motion.search' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Wins : ℝ → {n d : ℕ} → Band.Mat n d → Prop :=
+fun a {n d} X => ∃ Q, Band.Frame Q ∧ Band.Clears a (X * Q)
+'Band.Wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.rowsEquiv : (n d : ℕ) → Band.Mat n d ≃ᵐ (Fin n → EuclideanSpace ℝ (Fin d)) :=
+fun n d => MeasurableEquiv.piCongrRight fun x => MeasurableEquiv.toLp 2 (Fin d → ℝ)
+'Band.rowsEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.search_wins : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a u : ℝ},
+  0 < a →
+    0 < u →
+      M.height a < ENNReal.ofReal (u ^ 2) →
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
+            (∀ μ ∈ M.search u,
+                ∀ ε > 0,
+                  Filter.Tendsto
+                    (fun k =>
+                      (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                        {X | ¬∃ Q, Band.Frame Q ∧ Access.W2 (Access.rowLaw (X * Q)) μ < ENNReal.ofReal ε})
+                    Filter.atTop (nhds 0)) →
+              Filter.Tendsto (fun k => (Access.Exposure.gmat (Fin (n k)) (Fin (d k))) {X | ¬Band.Wins a X}) Filter.atTop
+                (nhds 0)
+'Band.Motion.search_wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.search_loses : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a u : ℝ},
+  0 < u →
+    ENNReal.ofReal (u ^ 2) < M.height a →
+      ∀ {n d : ℕ → ℕ} (h : Access.Growing n d u),
+        (∀ (k : ℕ), 0 < d k) →
+          ∀ {Ω' : Type u_2} [inst_2 : MeasurableSpace Ω'] {R : MeasureTheory.Measure Ω'}
+            [MeasureTheory.IsProbabilityMeasure R] {X : (k : ℕ) → Ω' → Band.Mat (n k) (d k)},
+            (∀ (k : ℕ), Measurable (X k)) →
+              (∀ (k : ℕ), MeasureTheory.Measure.map (X k) R = Access.Exposure.gmat (Fin (n k)) (Fin (d k))) →
+                (∀ᵐ (ω : Ω') ∂R,
+                    ∀ (Q : (k : ℕ) → Band.Mat (d k) 1),
+                      (∀ (k : ℕ), Band.Frame (Q k)) →
+                        ∀ (μ : MeasureTheory.ProbabilityMeasure (Fin 1 → ℝ)),
+                          (MapClusterPt μ Filter.atTop fun k => Band.rowProb ⋯ (X k ω * Q k)) → ↑μ ∈ M.search u) →
+                  Filter.Tendsto (fun k => (Access.Exposure.gmat (Fin (n k)) (Fin (d k))) {X | Band.Wins a X})
+                    Filter.atTop (nhds 0)
+'Band.Motion.search_loses' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.Reached.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.Motion P → Prop :=
+fun {Ω} [MeasurableSpace Ω] {P} M =>
+  ∀ (u : ℝ),
+    0 < u →
+      ∀ (n d : ℕ → ℕ),
+        Access.Growing n d u →
+          (∀ (k : ℕ), k ≤ n k) →
+            ∀ μ ∈ M.search u,
+              ∀ ε > 0,
+                Filter.Tendsto
+                  (fun k =>
+                    (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                      {X | ¬∃ Q, Band.Frame Q ∧ Access.W2 (Access.rowLaw (X * Q)) μ < ENNReal.ofReal ε})
+                  Filter.atTop (nhds 0)
+'Band.Motion.Reached' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.Trapped.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → Band.Motion P → Prop :=
+fun {Ω} [MeasurableSpace Ω] {P} M =>
+  ∀ (u : ℝ),
+    0 < u →
+      ∀ (n d : ℕ → ℕ) (h : Access.Growing n d u),
+        (∀ (k : ℕ), k ≤ n k) →
+          ∃ E x R,
+            ∃ (_ : MeasureTheory.IsProbabilityMeasure R),
+              ∃ X,
+                (∀ (k : ℕ), Measurable (X k)) ∧
+                  (∀ (k : ℕ), MeasureTheory.Measure.map (X k) R = Access.Exposure.gmat (Fin (n k)) (Fin (d k))) ∧
+                    ∀ᵐ (ω : E) ∂R,
+                      ∀ (Q : (k : ℕ) → Band.Mat (d k) 1),
+                        (∀ (k : ℕ), Band.Frame (Q k)) →
+                          ∀ (μ : MeasureTheory.ProbabilityMeasure (Fin 1 → ℝ)),
+                            (MapClusterPt μ Filter.atTop fun k => Band.rowProb ⋯ (X k ω * Q k)) → ↑μ ∈ M.search u
+'Band.Motion.Trapped' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_capacity : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {a : ℝ},
+  0 < a → M.Reached → M.Trapped → Band.IsSearchCapacity a (1 / (M.height a).toReal)
+'Band.Motion.free_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_expansion : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P),
+  M.Reached →
+    M.Trapped →
+      ∃ C,
+        ∀ᶠ (a : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+          |Band.band a * (1 / (M.height a).toReal) - (Real.log (1 / a) + Real.log (Real.log (1 / a)))| ≤ C
+'Band.Motion.free_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
 def Band.raise : ℝ → List (ℝ × ℝ) → List (ℝ × ℝ) :=
 fun a L => List.map (fun s => (s.1, s.2 + a)) L
 'Band.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2966,6 +3338,28 @@ fun S N u => sSup (Band.gridMasses S N u)
                         (1 + ε) * R * D * Band.gridMass S N (ζ / D) + 4 * H * (1 + ε⁻¹) * Band.upper (b ^ (-(1 / 4))) +
                           32 * (1 + T) / H ^ 2
 'Band.grid_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.wave.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {P : MeasureTheory.Measure Ω} → ↥(MeasureTheory.Lp ℝ 2 P) → ℝ → ℂ :=
+fun {Ω} [MeasurableSpace Ω] {P} f t => ∫ (ω : Ω), Complex.exp (Complex.I * ↑(t * ↑↑f ω)) ∂P
+'Band.wave' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.white.{u_2} : (ι : Type u_2) → MeasureTheory.Measure (ι → ℝ) :=
+fun ι => MeasureTheory.Measure.infinitePi fun x => ProbabilityTheory.gaussianReal 0 1
+'Band.white' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.axis.{u_1} : {ι : Type u_1} → ι → ↥(MeasureTheory.Lp ℝ 2 (Band.white ι)) :=
+fun {ι} i => MeasureTheory.MemLp.toLp (fun ω => ω i) ⋯
+'Band.axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.exists_isogauss : ∀ (H : Type) [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] [CompleteSpace H],
+  ∃ Ω x P,
+    ∃ (_ : MeasureTheory.IsProbabilityMeasure P),
+      ∃ Ψ, ∀ (h : H) (t : ℝ), Band.wave (Ψ h) t = Complex.exp (-↑(t ^ 2 * ‖h‖ ^ 2 / 2))
+'Band.exists_isogauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.stair : NNReal → ↥(MeasureTheory.Lp ℝ 2 MeasureTheory.volume) :=
+fun x => MeasureTheory.indicatorConstLp 2 ⋯ ⋯ 1
+'Band.stair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.exists_brownian : ∃ Ω x P,
+  ∃ (_ : MeasureTheory.IsProbabilityMeasure P),
+    ∃ B, (∀ (t : NNReal), Measurable (B t)) ∧ ProbabilityTheory.IsPreBrownianReal B P
+'Band.exists_brownian' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.exists_nearest : ∀ {r : ℕ} {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν] {u : ℝ},
   ∫⁻ (x : Fin r → ℝ), ENNReal.ofReal (x ⬝ᵥ x) ∂ν ≠ ⊤ →
     ⨅ μ ∈ Access.region r u, Band.Winf μ ν ≠ ⊤ →
@@ -3099,6 +3493,24 @@ fun S N u => sSup (Band.gridMasses S N u)
                               Filter.atTop (nhds 0) ∧
                             Band.Stable (fun x => MeasureTheory.Measure.dirac ()) fun k ω X => (P k).output (m k) ω X
 'Band.lists_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.history.{u_1} : {Ω : Type u_1} →
+  (NNReal → Ω → ℝ) → (t : ℝ) → ↑unitInterval × Ω → ↑unitInterval × (↑(Set.Iic t.toNNReal) → ℝ) :=
+fun {Ω} B t ω => (ω.1, fun s => B (↑s) ω.2)
+'Band.history' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Motion.ofBrownian.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] →
+    {P : MeasureTheory.Measure Ω} →
+      [MeasureTheory.IsProbabilityMeasure P] →
+        {B : NNReal → Ω → ℝ} →
+          (∀ (t : NNReal), Measurable (B t)) →
+            ProbabilityTheory.IsPreBrownianReal B P → Band.Motion (MeasureTheory.volume.prod P) :=
+fun {Ω} [MeasurableSpace Ω] {P} [MeasureTheory.IsProbabilityMeasure P] {B} hm hB =>
+  { past := fun t => MeasurableSpace.comap (Band.history B t) inferInstance,
+    path := fun t ω => B t.toNNReal ω.2 - B 0 ω.2, seed := Prod.fst, le := ⋯, mono := ⋯, zero := ⋯, known := ⋯,
+    fresh := ⋯, step := ⋯, seed_known := ⋯, seed_law := ⋯ }
+'Band.Motion.ofBrownian' depends on axioms: [propext, Classical.choice, Quot.sound]
+Band.motion_exists : ∃ Ω x P, ∃ (_ : MeasureTheory.IsProbabilityMeasure P), Nonempty (Band.Motion P)
+'Band.motion_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
 Band.small_margin : Filter.Tendsto (fun a => Band.band a * (1 / Band.peak (1 / a ^ 2))) (nhdsWithin 0 (Set.Ioi 0))
   (nhds (2 / Band.limitMass))
 'Band.small_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -3170,50 +3582,34 @@ fun a c =>
                         (S.law k) {x | Band.Winf (Access.rowLaw (S.rows k x)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
                       Filter.atTop (nhds 0)
 'Band.stable_lists_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
-def Band.rowProb : {r n : ℕ} → 0 < n → Band.Mat n r → MeasureTheory.ProbabilityMeasure (Fin r → ℝ) :=
-fun {r n} hn Y => ⟨Access.rowLaw Y, ⋯⟩
-'Band.rowProb' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.search_apart : ∀ {r : ℕ} {𝓤 : Set (MeasureTheory.Measure (Fin r → ℝ))} {n d : ℕ → ℕ} (hn : ∀ (k : ℕ), 0 < n k),
-  (∀ (k : ℕ), r ≤ d k) →
-    ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {X : (k : ℕ) → Ω → Band.Mat (n k) (d k)},
-      (∀ᵐ (ω : Ω) ∂P,
-          ∀ (Q : (k : ℕ) → Band.Mat (d k) r),
-            (∀ (k : ℕ), Band.Frame (Q k)) →
-              ∀ (μ : MeasureTheory.ProbabilityMeasure (Fin r → ℝ)),
-                (MapClusterPt μ Filter.atTop fun k => Band.rowProb ⋯ (X k ω * Q k)) → ↑μ ∈ 𝓤) →
-        ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
-          {Y : (k : ℕ) → Band.Mat (n k) r},
-          Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
-            ∀ {c : ℝ},
-              0 ≤ c →
-                ENNReal.ofReal c < ⨅ μ ∈ 𝓤, Band.Winf μ ν →
-                  ∀ᵐ (ω : Ω) ∂P,
-                    ∀ᶠ (k : ℕ) in Filter.atTop,
-                      ∀ (Q : Band.Mat (d k) r),
-                        Band.Frame Q → ¬Band.Winf (Access.rowLaw (X k ω * Q)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c
-'Band.search_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Band.search_fit : ∀ {r : ℕ} {𝓤 : Set (MeasureTheory.Measure (Fin r → ℝ))} {u : ℝ},
-  0 < u →
-    ∀ {n d : ℕ → ℕ},
-      Access.Growing n d u →
-        (∀ μ ∈ 𝓤,
-            ∀ ε > 0,
-              Filter.Tendsto
-                (fun k =>
-                  (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
-                    {X | ¬∃ Q, Band.Frame Q ∧ Access.W2 (Access.rowLaw (X * Q)) μ < ENNReal.ofReal ε})
-                Filter.atTop (nhds 0)) →
-          ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)} [MeasureTheory.IsProbabilityMeasure ν]
-            {Y : (k : ℕ) → Band.Mat (n k) r},
-            Filter.Tendsto (fun k => Access.W2 (Access.rowLaw (Y k)) ν) Filter.atTop (nhds 0) →
-              ∀ {c : ℝ},
-                ⨅ μ ∈ 𝓤, Band.Winf μ ν < ENNReal.ofReal c →
-                  Filter.Tendsto
-                    (fun k =>
-                      (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
-                        {X |
-                          ¬∃ Q,
-                              Band.Frame Q ∧
-                                Band.Winf (Access.rowLaw (X * Q)) (Access.rowLaw (Y k)) ≤ ENNReal.ofReal c})
-                    Filter.atTop (nhds 0)
-'Band.search_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.cost_mono : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {D : Ω → ℝ},
+  MeasureTheory.MemLp D 2 P →
+    ∀ {k p : Band.Price} {w : ℝ}, 0 ≤ w → (∀ t ∈ Set.Icc 0 1, k.val t ≤ w * p.val t) → M.cost k D ≤ w * M.cost p D
+'Band.Motion.cost_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.clamp : ℝ → ℝ :=
+fun t => max 0 (min t 1)
+'Band.clamp' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.ofRate : {C : ℝ} → 0 < C → {rate : ℝ → ℝ} → Monotone rate → (∀ (s : ℝ), 0 ≤ rate s) → Band.Price :=
+fun {C} hC {rate} hm h0 =>
+  { val := fun t => (C + ∫ (s : ℝ) in Band.clamp t..1, rate s)⁻¹, cont := ⋯, mono := ⋯, pos := ⋯, conc := ⋯ }
+'Band.Price.ofRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.cell : ℕ → ℝ → ℕ :=
+fun n s => min (⌈(↑n + 1) * s⌉₊ - 1) n
+'Band.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.drop : Band.Price → ℕ → ℕ → ℝ :=
+fun k n j => (k.val (Band.tick n j))⁻¹ - (k.val (Band.tick n (j + 1)))⁻¹
+'Band.Price.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.rates : Band.Price → ℕ → ℝ → ℝ :=
+fun k n s => (↑n + 1) * k.drop n (Band.cell n s)
+'Band.Price.rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Price.interp : Band.Price → ℕ → Band.Price :=
+fun k n => Band.Price.ofRate ⋯ ⋯ ⋯
+'Band.Price.interp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.Motion.free_iff_steps : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure P] (M : Band.Motion P) {u : ℝ} {ν : MeasureTheory.Measure ℝ},
+  ν ∈ M.free u ↔
+    ∀ (C : ℝ) (hC : 0 < C) (rate : ℝ → ℝ) (hm : Monotone rate) (h0 : ∀ (s : ℝ), 0 ≤ rate s),
+      (Set.range rate).Finite →
+        M.least (Band.Price.ofRate hC hm h0) u ν ≤ ENNReal.ofReal (Band.Price.ofRate hC hm h0).budget
+'Band.Motion.free_iff_steps' depends on axioms: [propext, Classical.choice, Quot.sound]

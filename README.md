@@ -8,7 +8,7 @@ Verification companion to Joshua Nunley's paper. A hyperplane through the origin
 
 | Claim in the paper | Lean | Status |
 |---|---|---|
-| Theorem 1, equation (3), unrestricted search | `search_lower`, `search_upper`, `search_capacity` | Proved for any number that is the capacity. That the capacity exists is an input from the projection pursuit paper. |
+| Theorem 1, equation (3), unrestricted search | `search_lower`, `search_upper`, `Motion.free_capacity`, `Motion.free_expansion` | The bounds on both sides of the threshold are proved. That the capacity exists, with the value in the price formula, is proved from two facts of the projection pursuit paper. The hypotheses `Motion.Reached` and `Motion.Trapped` state them. |
 | Theorem 1, equation (4), matrix products | `product_capacity`, `small_margin` | Proved for procedures that use matrix products with a total of $o(d)$ columns. |
 | Theorem 1, equation (4), stable procedures | `stable_capacity`, `stable_fail` | Success below the capacity is proved. Failure above it is proved from the theorem of the projection-access paper that confines the row laws of stable procedures. The hypothesis `StableConfined` states it. |
 | Theorem 1, one procedure for both restrictions | `both_restrictions` | Proved, by procedures without a seed. |
@@ -18,7 +18,7 @@ Verification companion to Joshua Nunley's paper. A hyperplane through the origin
 | Theorem 3, lower bounds | `lists_fail`, `lists_rounds`, `stable_lists_fail`, `exists_nearest` | Proved for matrix products, with the number of rounds for bounded lists. Proved for stable procedures from `StableConfined`. |
 | Theorem 3, unrestricted search | `search_fit`, `search_apart` | Proved from two facts of the projection pursuit paper that the statements display as hypotheses. |
 | Lemma 4, correction on the frame | `row_correction`, `stable_correction` | Proved, including noise stability. |
-| Proposition 5, price formula | `price_formula` | Proved for the restricted model. |
+| Proposition 5, price formula | `price_formula`, `Motion.free_price` | Proved for the restricted model and for unrestricted search. |
 | Section 5, the constant $\mathfrak m$ | `horizonMass_tendsto`, `limitMass_ge`, `peak_tendsto` | Proved, with $1/36\le\mathfrak m\le8$. |
 | Proposition 6, finite bounds | `horizon_error`, `grid_bounds` | Proved. |
 
@@ -39,4 +39,4 @@ The verifier compiles the projection-access modules and the modules of this pape
 
 No external calculation supplies a premise of a Lean theorem. Proposition 6 encloses the constant $\mathfrak m$ by a finite calculation, and Lean proves the enclosure. Neither the paper nor this tree carries out that calculation. The files in [records](records) are outputs from proof checking.
 
-Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics, Lean proofs, verification programs and documentation. Claude (Anthropic) formalized the results in Lean (87 of 93 modules), working from the written proofs by Codex, which also wrote the remaining modules.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics, Lean proofs, verification programs and documentation. Claude (Anthropic) formalized the results in Lean (100 of 106 modules), working from the written proofs by Codex, which also wrote the remaining modules.

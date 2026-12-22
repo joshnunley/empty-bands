@@ -14,7 +14,7 @@ import Prices
 import Dyadic
 import PositiveMass
 import Control
-import Mixture
+import SeedMix
 import Outside
 import Coarse
 import Necessity
@@ -83,14 +83,27 @@ import CalmStart
 import CalmRounds
 import BandRounds
 import Compact
+import Motion
+import Records
+import GridLimit
+import GridPrice
+import PriceMix
+import ManyPrices
+import FreePrice
+import FreeHeight
+import Wide
+import FreeSearch
+import FreeCapacity
 import Horizon
 import GridBound
+import Isogauss
 import ListFail
 import ListFit
+import MotionExists
 import SmallMargin
 import StableCapacity
 import StableLists
-import Wide
+import StepPrice
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
 projection-access modules and Mathlib, and list the axioms that are reached. -/
@@ -113,7 +126,7 @@ def wanted : List Name := [
   `Dyadic,
   `PositiveMass,
   `Control,
-  `Mixture,
+  `SeedMix,
   `Outside,
   `Coarse,
   `Necessity,
@@ -182,14 +195,27 @@ def wanted : List Name := [
   `CalmRounds,
   `BandRounds,
   `Compact,
+  `Motion,
+  `Records,
+  `GridLimit,
+  `GridPrice,
+  `PriceMix,
+  `ManyPrices,
+  `FreePrice,
+  `FreeHeight,
+  `Wide,
+  `FreeSearch,
+  `FreeCapacity,
   `Horizon,
   `GridBound,
+  `Isogauss,
   `ListFail,
   `ListFit,
+  `MotionExists,
   `SmallMargin,
   `StableCapacity,
   `StableLists,
-  `Wide]
+  `StepPrice]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
 

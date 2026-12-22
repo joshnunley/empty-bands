@@ -1,4 +1,4 @@
-import Mixture
+import SeedMix
 import Theorems
 
 /-! When `u²` is larger than the height of the recursion, the region contains laws arbitrarily close

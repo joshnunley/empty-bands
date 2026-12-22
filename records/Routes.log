@@ -155,6 +155,27 @@ Band.stable_lists_fail reaches 111 project constants including itself
     Band.stable_lists_fail -> Band.confined_lists -> Band.lists_apart -> Band.limit_matched -> Band.limit_coupling
     NO ROUTE to Band.row_correction
     NO ROUTE to Access.products_confined
+Band.Motion.free_price reaches 241 project constants including itself
+    Band.Motion.free_price -> Band.Motion.free_attained -> Band.Motion.many_prices
+    Band.Motion.free_price -> Band.Motion.free_attained -> Band.Motion.follow
+    Band.Motion.free_price -> Band.Motion.height_le_iff -> Band.Price.mix._proof_4 -> Band.harmonic_mean
+    Band.Motion.free_price -> Band.Motion.free_attained -> Band.Motion.many_prices -> Band.separated
+    NO ROUTE to Band.price_control
+    NO ROUTE to Band.row_correction
+Band.Motion.free_capacity reaches 531 project constants including itself
+    Band.Motion.free_capacity -> Band.Motion.search_loses -> Band.Motion.free_price
+    Band.Motion.free_capacity -> Band.Motion.search_wins -> Band.row_correction
+    Band.Motion.free_capacity -> Band.Motion.search_wins -> Band.Motion.free_wider -> Band.Motion.cost_combine
+    NO ROUTE to Band.first_moment
+    NO ROUTE to Access.products_confined
+Band.Motion.free_iff_steps reaches 96 project constants including itself
+    Band.Motion.free_iff_steps -> Band.Motion.cost_mono
+    Band.Motion.free_iff_steps -> Band.Price.ofRate -> Band.Price.ofRate._proof_4 -> Band.remaining_concave
+    NO ROUTE to Band.Motion.free_price
+Band.motion_exists reaches 45 project constants including itself
+    Band.motion_exists -> Band.exists_brownian -> Band.exists_isogauss
+    Band.motion_exists -> Band.exists_brownian -> Band.exists_isogauss -> Band.wave_sum
+    NO ROUTE to Band.Motion.free_price
 Band.fresh_frame reaches 6 project constants including itself
     Band.fresh_frame -> Band.stack_gram
     NO ROUTE to Band.product_capacity

@@ -14,7 +14,7 @@ import Prices
 import Dyadic
 import PositiveMass
 import Control
-import Mixture
+import SeedMix
 import Outside
 import Coarse
 import Necessity
@@ -83,14 +83,27 @@ import CalmStart
 import CalmRounds
 import BandRounds
 import Compact
+import Motion
+import Records
+import GridLimit
+import GridPrice
+import PriceMix
+import ManyPrices
+import FreePrice
+import FreeHeight
+import Wide
+import FreeSearch
+import FreeCapacity
 import Horizon
 import GridBound
+import Isogauss
 import ListFail
 import ListFit
+import MotionExists
 import SmallMargin
 import StableCapacity
 import StableLists
-import Wide
+import StepPrice
 
 /-! ### HeatDrop -/
 
@@ -284,7 +297,7 @@ import Wide
 #print axioms Band.shifts_pay
 #check @Band.price_control
 #print axioms Band.price_control
-/-! ### Mixture -/
+/-! ### SeedMix -/
 
 #print Band.mix
 #print axioms Band.mix
@@ -972,6 +985,112 @@ import Wide
 #print axioms Band.limit_coupling
 #check @Band.limit_matched
 #print axioms Band.limit_matched
+/-! ### Motion -/
+
+#print Band.Motion
+#print axioms Band.Motion
+#print Band.Price
+#print axioms Band.Price
+#print Band.Price.clock
+#print axioms Band.Price.clock
+#print Band.Price.budget
+#print axioms Band.Price.budget
+#print Band.Motion.miss
+#print axioms Band.Motion.miss
+#print Band.Motion.cost
+#print axioms Band.Motion.cost
+#print Band.Motion.Admits
+#print axioms Band.Motion.Admits
+#print Band.Motion.sample
+#print axioms Band.Motion.sample
+/-! ### Records -/
+
+#print Band.Motion.mark
+#print axioms Band.Motion.mark
+#print Band.Motion.record
+#print axioms Band.Motion.record
+/-! ### GridLimit -/
+
+#print Band.Motion.joint
+#print axioms Band.Motion.joint
+#check @Band.Motion.grid_limit
+#print axioms Band.Motion.grid_limit
+/-! ### GridPrice -/
+
+#print Band.tick
+#print axioms Band.tick
+#print Band.Price.rise
+#print axioms Band.Price.rise
+/-! ### PriceMix -/
+
+#print Band.Price.mix
+#print axioms Band.Price.mix
+#print Band.Price.flat
+#print axioms Band.Price.flat
+/-! ### ManyPrices -/
+
+#check @Band.Motion.many_prices
+#print axioms Band.Motion.many_prices
+/-! ### FreePrice -/
+
+#print Band.Motion.least
+#print axioms Band.Motion.least
+#print Band.Motion.free
+#print axioms Band.Motion.free
+#print Band.Motion.height
+#print axioms Band.Motion.height
+#check @Band.Motion.follow
+#print axioms Band.Motion.follow
+#check @Band.Motion.free_attained
+#print axioms Band.Motion.free_attained
+#check @Band.Motion.free_bound
+#print axioms Band.Motion.free_bound
+#check @Band.Motion.free_price
+#print axioms Band.Motion.free_price
+#check @Band.Motion.transport
+#print axioms Band.Motion.transport
+#check @Band.Motion.free_eq
+#print axioms Band.Motion.free_eq
+#check @Band.Motion.height_eq
+#print axioms Band.Motion.height_eq
+/-! ### FreeHeight -/
+
+#check @Band.Motion.height_le
+#print axioms Band.Motion.height_le
+#check @Band.Motion.height_pos
+#print axioms Band.Motion.height_pos
+#check @Band.Motion.free_wider
+#print axioms Band.Motion.free_wider
+/-! ### Wide -/
+
+#print Band.rowProb
+#print axioms Band.rowProb
+#check @Band.search_apart
+#print axioms Band.search_apart
+#check @Band.search_fit
+#print axioms Band.search_fit
+/-! ### FreeSearch -/
+
+#print Band.Motion.search
+#print axioms Band.Motion.search
+#print Band.Wins
+#print axioms Band.Wins
+#print Band.rowsEquiv
+#print axioms Band.rowsEquiv
+#check @Band.Motion.search_wins
+#print axioms Band.Motion.search_wins
+#check @Band.Motion.search_loses
+#print axioms Band.Motion.search_loses
+/-! ### FreeCapacity -/
+
+#print Band.Motion.Reached
+#print axioms Band.Motion.Reached
+#print Band.Motion.Trapped
+#print axioms Band.Motion.Trapped
+#check @Band.Motion.free_capacity
+#print axioms Band.Motion.free_capacity
+#check @Band.Motion.free_expansion
+#print axioms Band.Motion.free_expansion
 /-! ### Horizon -/
 
 #print Band.raise
@@ -996,6 +1115,20 @@ import Wide
 #print axioms Band.gridMass_greatest
 #check @Band.grid_bounds
 #print axioms Band.grid_bounds
+/-! ### Isogauss -/
+
+#print Band.wave
+#print axioms Band.wave
+#print Band.white
+#print axioms Band.white
+#print Band.axis
+#print axioms Band.axis
+#check @Band.exists_isogauss
+#print axioms Band.exists_isogauss
+#print Band.stair
+#print axioms Band.stair
+#check @Band.exists_brownian
+#print axioms Band.exists_brownian
 /-! ### ListFail -/
 
 #check @Band.exists_nearest
@@ -1016,6 +1149,14 @@ import Wide
 #print axioms Band.lists_fit
 #check @Band.lists_both
 #print axioms Band.lists_both
+/-! ### MotionExists -/
+
+#print Band.history
+#print axioms Band.history
+#print Band.Motion.ofBrownian
+#print axioms Band.Motion.ofBrownian
+#check @Band.motion_exists
+#print axioms Band.motion_exists
 /-! ### SmallMargin -/
 
 #check @Band.small_margin
@@ -1036,11 +1177,21 @@ import Wide
 #print axioms Band.stable_lists_fit
 #check @Band.stable_lists_fail
 #print axioms Band.stable_lists_fail
-/-! ### Wide -/
+/-! ### StepPrice -/
 
-#print Band.rowProb
-#print axioms Band.rowProb
-#check @Band.search_apart
-#print axioms Band.search_apart
-#check @Band.search_fit
-#print axioms Band.search_fit
+#check @Band.Motion.cost_mono
+#print axioms Band.Motion.cost_mono
+#print Band.clamp
+#print axioms Band.clamp
+#print Band.Price.ofRate
+#print axioms Band.Price.ofRate
+#print Band.cell
+#print axioms Band.cell
+#print Band.Price.drop
+#print axioms Band.Price.drop
+#print Band.Price.rates
+#print axioms Band.Price.rates
+#print Band.Price.interp
+#print axioms Band.Price.interp
+#check @Band.Motion.free_iff_steps
+#print axioms Band.Motion.free_iff_steps

@@ -14,7 +14,7 @@ import Prices
 import Dyadic
 import PositiveMass
 import Control
-import Mixture
+import SeedMix
 import Outside
 import Coarse
 import Necessity
@@ -48,6 +48,9 @@ import StableBand
 import StableCapacity
 import ListFit
 import StableLists
+import FreeCapacity
+import StepPrice
+import MotionExists
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
 bodies inside the namespaces Band and Access, including opaque theorem proofs.
@@ -126,6 +129,13 @@ def tests : List (Name × List Name × List Name) :=
       [`Access.products_confined, `Band.next_calm]),
    (`Band.stable_lists_fail, [`Band.confined_lists, `Band.limit_coupling],
       [`Band.row_correction, `Access.products_confined]),
+   (`Band.Motion.free_price, [`Band.Motion.many_prices, `Band.Motion.follow, `Band.harmonic_mean,
+      `Band.separated], [`Band.price_control, `Band.row_correction]),
+   (`Band.Motion.free_capacity, [`Band.Motion.free_price, `Band.row_correction,
+      `Band.Motion.cost_combine], [`Band.first_moment, `Access.products_confined]),
+   (`Band.Motion.free_iff_steps, [`Band.Motion.cost_mono, `Band.remaining_concave],
+      [`Band.Motion.free_price]),
+   (`Band.motion_exists, [`Band.exists_isogauss, `Band.wave_sum], [`Band.Motion.free_price]),
    (`Band.fresh_frame, [`Band.stack_gram], [`Band.product_capacity]),
    (`Band.survival_tower, [`Band.tower_mono], [`Band.product_capacity])]
 

@@ -64,8 +64,12 @@ Permute
 Lists
 Bounded
 Compact
+Smooth
+Stable
+Cut
 Horizon
 GridBound
 ListFail
 SmallMargin
+StableBand
 Wide

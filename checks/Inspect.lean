@@ -64,10 +64,14 @@ import Permute
 import Lists
 import Bounded
 import Compact
+import Smooth
+import Stable
+import Cut
 import Horizon
 import GridBound
 import ListFail
 import SmallMargin
+import StableBand
 import Wide
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
@@ -141,10 +145,14 @@ def wanted : List Name := [
   `Lists,
   `Bounded,
   `Compact,
+  `Smooth,
+  `Stable,
+  `Cut,
   `Horizon,
   `GridBound,
   `ListFail,
   `SmallMargin,
+  `StableBand,
   `Wide]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]

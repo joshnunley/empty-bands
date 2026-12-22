@@ -1156,6 +1156,55 @@ fun {n d} X r a η c₀ δ γ C K =>
                 (∀ (i : Fin n), ‖Band.row (X * Band.correct X Y a γ Q k - Y) i‖ ≤ 2 * a) ∧
                   ‖Band.correct X Y a γ Q k - Q‖ ≤ C * (‖X * Q - Y‖ / √↑n)
 'Band.Corrects' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Ready {n d r : ℕ} (A : Band.Mat n d) (y : Band.Mat n r) (Q : Band.Mat d r) (L c N τ s c₀ : ℝ) : Prop
+number of parameters: 12
+fields:
+  Band.Ready.tame : Band.Tame A L c N
+  Band.Ready.frame : Band.Frame Q
+  Band.Ready.small : ∀ (I : Finset (Fin n)), ↑I.card ≤ N → ∑ i ∈ I, ∑ j, y i j ^ 2 ≤ c₀ ^ 2
+  Band.Ready.start : (1 + 16 * L ^ 2 / c ^ 2) * ‖A * Q - y‖ ≤ s
+  Band.Ready.count : s ^ 2 ≤ N * τ ^ 2
+constructor:
+  Band.Ready.mk {n d r : ℕ} {A : Band.Mat n d} {y : Band.Mat n r} {Q : Band.Mat d r} {L c N τ s c₀ : ℝ}
+    (tame : Band.Tame A L c N) (frame : Band.Frame Q)
+    (small : ∀ (I : Finset (Fin n)), ↑I.card ≤ N → ∑ i ∈ I, ∑ j, y i j ^ 2 ≤ c₀ ^ 2)
+    (start : (1 + 16 * L ^ 2 / c ^ 2) * ‖A * Q - y‖ ≤ s) (count : s ^ 2 ≤ N * τ ^ 2) : Band.Ready A y Q L c N τ s c₀
+'Band.Ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Prepares : {n d : ℕ} → Band.Mat n d → ℕ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun {n d} X r a η δ L c N s =>
+  Band.Tame ((√↑n)⁻¹ • X) L c (N * ↑n) ∧
+    ∀ (Y : Band.Mat n r) (Q : Band.Mat d r),
+      Band.Frame Q →
+        (∀ (I : Finset (Fin n)), ↑I.card ≤ η * ↑n → ∑ i ∈ I, ∑ j, Y i j ^ 2 ≤ (c / 4) ^ 2 * ↑n) →
+          ‖X * Q - Y‖ ≤ δ * √↑n → Band.Ready ((√↑n)⁻¹ • X) ((√↑n)⁻¹ • Y) Q L c (N * ↑n) (a / √↑n) s (c / 4)
+'Band.Prepares' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.correction_ready : ∀ {u : ℝ},
+  0 < u →
+    ∃ L c κ,
+      0 < c ∧
+        c ≤ L ∧
+          0 < κ ∧
+            ∀ (a η : ℝ),
+              0 < a →
+                0 < η →
+                  ∃ δ γ K s N,
+                    0 < δ ∧
+                      0 < γ ∧
+                        0 < K ∧
+                          γ * (2 * L + 4 * L ^ 2) ≤ 1 ∧
+                            s ≤ 1 ∧
+                              c / 4 + s ≤ c / 2 ∧
+                                ∀ (n d : ℕ),
+                                  0 < n →
+                                    u ^ 2 / 2 * ↑n ≤ ↑d →
+                                      ↑d ≤ 2 * u ^ 2 * ↑n →
+                                        (Access.Exposure.gmat (Fin n) (Fin d))
+                                            {X |
+                                              ¬∀ (r : ℕ),
+                                                  Band.Corrects X r a η (c / 4) δ γ (16 * L / c ^ 2) K ∧
+                                                    Band.Prepares X r a η δ L c N s} ≤
+                                          ENNReal.ofReal (2 * Real.exp (-(κ * ↑n)))
+'Band.correction_ready' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Band.row_correction : ∀ {u : ℝ},
   0 < u →
     ∃ c₀ C κ,
@@ -2063,6 +2112,192 @@ fun {r} μ => (∫⁻ (x : Fin r → ℝ), Access.elen x ^ 2 ∂μ) ^ (1 / 2)
           (∀ (k : ℕ), ∀ᵐ (p : (Fin r → ℝ) × (Fin r → ℝ)) ∂↑(γ k), √((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ≤ c + 1 / (↑k + 1)) →
             ∃ μ ∈ Access.region r u, Band.Winf μ ↑ν ≤ ENNReal.ofReal c
 'Band.limit_matched' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.slope : ℝ → ℝ → ℕ → ℝ :=
+fun L γ r =>
+  1 + γ ^ 2 / 4 * L ^ 2 +
+    (γ + γ ^ 2 * √↑r * L) * (L * (L + √↑r + 1) + 1 + √↑r * (√↑r * (L * (L + √↑r + 1) + 1) + L) + √↑r * L)
+'Band.slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.fix_dist : ∀ {n d r : ℕ} {A A' : Band.Mat n d} {y y' : Band.Mat n r} {Q Q' : Band.Mat d r} {L β γ τ : ℝ},
+  0 ≤ L →
+    0 ≤ γ →
+      0 ≤ τ →
+        0 ≤ β →
+          (∀ (M : Band.Mat d r), ‖A * M‖ ≤ L * ‖M‖) →
+            (∀ (M : Band.Mat n r), ‖Matrix.transpose A * M‖ ≤ L * ‖M‖) →
+              (∀ (M : Band.Mat n r), ‖Matrix.transpose A' * M‖ ≤ L * ‖M‖) →
+                (∀ (M : Band.Mat d r), ‖(A - A') * M‖ ≤ β * ‖M‖) →
+                  (∀ (M : Band.Mat n r), ‖Matrix.transpose (A - A') * M‖ ≤ β * ‖M‖) →
+                    Band.Frame Q →
+                      Band.Frame Q' →
+                        ‖Band.resid τ (A * Q - y)‖ ≤ 1 →
+                          ‖Band.resid τ (A' * Q' - y')‖ ≤ 1 →
+                            ‖Band.fix γ Q (Matrix.transpose A * Band.ask τ y (A * Q)) -
+                                  Band.fix γ Q' (Matrix.transpose A' * Band.ask τ y' (A' * Q'))‖ ≤
+                              Band.slope L γ r * (β + ‖Q - Q'‖ + ‖y - y'‖)
+'Band.fix_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.runs_close : ∀ {n d r : ℕ} {A A' : Band.Mat n d} {L c N γ s c₀ τ β : ℝ} {y y' : Band.Mat n r}
+  {Q Q' : Band.Mat d r},
+  Band.Ready A y Q L c N τ s c₀ →
+    Band.Ready A' y' Q' L c N τ s c₀ →
+      0 < c →
+        c ≤ L →
+          0 < τ →
+            0 < γ →
+              γ * (2 * L + 4 * L ^ 2) ≤ 1 →
+                0 ≤ c₀ →
+                  s ≤ 1 →
+                    c₀ + s ≤ c / 2 →
+                      0 ≤ β →
+                        (∀ (M : Band.Mat d r), ‖(A - A') * M‖ ≤ β * ‖M‖) →
+                          (∀ (M : Band.Mat n r), ‖Matrix.transpose (A - A') * M‖ ≤ β * ‖M‖) →
+                            ∀ (j k : ℕ),
+                              ‖Band.patch A y τ γ Q k - Band.patch A' y' τ γ Q' k‖ ≤
+                                (Band.slope L γ r + 1) ^ j * (β + ‖Q - Q'‖ + ‖y - y'‖) +
+                                  32 * L / c ^ 2 * (1 - γ * c ^ 2 / 8) ^ j
+'Band.runs_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.blur : {n d : ℕ} → ℝ → Band.Mat n d → Band.Mat n d → Band.Mat n d :=
+fun {n d} ρ X X' => ρ • X + √(1 - ρ ^ 2) • X'
+'Band.blur' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.blur_law : ∀ {n d : ℕ} {ρ : ℝ},
+  ρ ^ 2 ≤ 1 →
+    MeasureTheory.MeasurePreserving (fun p => Band.blur ρ p.1 p.2)
+      ((Access.Exposure.gmat (Fin n) (Fin d)).prod (Access.Exposure.gmat (Fin n) (Fin d)))
+      (Access.Exposure.gmat (Fin n) (Fin d))
+'Band.blur_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.drift : ℝ → ℝ :=
+fun ρ => 1 - ρ + √(1 - ρ ^ 2)
+'Band.drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.trial.{u_1} : {Ω : ℕ → Type u_1} →
+  [inst : (k : ℕ) → MeasurableSpace (Ω k)] →
+    ((k : ℕ) → MeasureTheory.Measure (Ω k)) →
+      (n d : ℕ → ℕ) → (k : ℕ) → MeasureTheory.Measure (Ω k × Band.Mat (n k) (d k) × Band.Mat (n k) (d k)) :=
+fun {Ω} [(k : ℕ) → MeasurableSpace (Ω k)] μ n d k =>
+  (μ k).prod ((Access.Exposure.gmat (Fin (n k)) (Fin (d k))).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+'Band.trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.jolt.{u_1} : {n d : ℕ → ℕ} →
+  {Ω : ℕ → Type u_1} →
+    {p q : ℕ → ℕ} →
+      ((k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (p k) (q k)) →
+        ℝ → (k : ℕ) → Ω k × Band.Mat (n k) (d k) × Band.Mat (n k) (d k) → ℝ :=
+fun {n d} {Ω} {p q} F ρ k x => ‖F k x.1 x.2.1 - F k x.1 (Band.blur ρ x.2.1 x.2.2)‖
+'Band.jolt' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Stable.{u_1} : {n d : ℕ → ℕ} →
+  {Ω : ℕ → Type u_1} →
+    [inst : (k : ℕ) → MeasurableSpace (Ω k)] →
+      ((k : ℕ) → MeasureTheory.Measure (Ω k)) →
+        {p q : ℕ → ℕ} → ((k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (p k) (q k)) → Prop :=
+fun {n d} {Ω} [(k : ℕ) → MeasurableSpace (Ω k)] μ {p q} F =>
+  Filter.Tendsto
+    (fun ρ =>
+      Filter.limsup
+        (fun k =>
+          ∫⁻ (x : Ω k × Band.Mat (n k) (d k) × Band.Mat (n k) (d k)),
+            ENNReal.ofReal (Band.jolt F ρ k x ^ 2) ∂Band.trial μ n d k)
+        Filter.atTop)
+    (nhdsWithin 1 (Set.Iio 1)) (nhds 0)
+'Band.Stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Steady.{u_1} : {n d : ℕ → ℕ} →
+  {Ω : ℕ → Type u_1} →
+    [inst : (k : ℕ) → MeasurableSpace (Ω k)] →
+      ((k : ℕ) → MeasureTheory.Measure (Ω k)) →
+        {p q : ℕ → ℕ} → ((k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (p k) (q k)) → (ℕ → ℝ) → Prop :=
+fun {n d} {Ω} [(k : ℕ) → MeasurableSpace (Ω k)] μ {p q} F s =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ∀ (θ : ENNReal),
+        0 < θ →
+          ∀ᶠ (ρ : ℝ) in nhdsWithin 1 (Set.Iio 1),
+            ∀ᶠ (k : ℕ) in Filter.atTop, (Band.trial μ n d k) {x | ε * s k ≤ Band.jolt F ρ k x} ≤ θ
+'Band.Steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_of_steady : ∀ {n d : ℕ → ℕ} {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] {r : ℕ}
+  {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)} [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+  {F : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (d k) r},
+  (∀ (k : ℕ) (ω : Ω k) (X : Band.Mat (n k) (d k)), Band.Frame (F k ω X)) →
+    (Band.Steady μ F fun x => 1) → Band.Stable μ F
+'Band.stable_of_steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.steady_of_stable : ∀ {n d : ℕ → ℕ} {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] {p q : ℕ → ℕ}
+  {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)} [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+  {F : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (p k) (q k)},
+  (∀ (k : ℕ), Measurable fun x => F k x.1 x.2) → Band.Stable μ F → Band.Steady μ F fun x => 1
+'Band.steady_of_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Admits : {r n d : ℕ} → ℝ → ℝ → ℝ → Band.Mat n d → Band.Mat n r → Band.Mat d r → Prop :=
+fun {r n d} η c₀ δ X Y Q =>
+  (∀ (I : Finset (Fin n)), ↑I.card ≤ η * ↑n → ∑ i ∈ I, ∑ j, Y i j ^ 2 ≤ c₀ ^ 2 * ↑n) ∧ ‖X * Q - Y‖ ≤ δ * √↑n
+'Band.Admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.correct_steady : ∀ {r : ℕ} {n d : ℕ → ℕ} {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+  {a η δ L c γ N s : ℝ},
+  0 < a →
+    0 < c →
+      c ≤ L →
+        0 < γ →
+          γ * (2 * L + 4 * L ^ 2) ≤ 1 →
+            s ≤ 1 →
+              c / 4 + s ≤ c / 2 →
+                (∀ (k : ℕ), 0 < n k) →
+                  Filter.Tendsto
+                      (fun k => (Access.Exposure.gmat (Fin (n k)) (Fin (d k))) {X | ¬Band.Prepares X r a η δ L c N s})
+                      Filter.atTop (nhds 0) →
+                    ∀ {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)} [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                      {Q : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (d k) r}
+                      {Y : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (n k) r},
+                      (∀ (k : ℕ) (ω : Ω k) (X : Band.Mat (n k) (d k)), Band.Frame (Q k ω X)) →
+                        Filter.Tendsto
+                            (fun k =>
+                              ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                                {x | ¬Band.Admits η (c / 4) δ x.2 (Y k x.1 x.2) (Q k x.1 x.2)})
+                            Filter.atTop (nhds 0) →
+                          (Band.Steady μ Q fun x => 1) →
+                            (Band.Steady μ Y fun k => √↑(n k)) →
+                              ∀ (m : ℕ → ℕ),
+                                Band.Steady μ (fun k ω X => Band.correct X (Y k ω X) a γ (Q k ω X) (m k)) fun x => 1
+'Band.correct_steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_correction : ∀ {u : ℝ},
+  0 < u →
+    ∃ c₀ C κ,
+      0 < c₀ ∧
+        0 < C ∧
+          0 < κ ∧
+            ∀ (a η : ℝ),
+              0 < a →
+                0 < η →
+                  ∃ δ γ K,
+                    0 < δ ∧
+                      0 < γ ∧
+                        0 < K ∧
+                          (∀ (n d : ℕ),
+                              0 < n →
+                                u ^ 2 / 2 * ↑n ≤ ↑d →
+                                  ↑d ≤ 2 * u ^ 2 * ↑n →
+                                    (Access.Exposure.gmat (Fin n) (Fin d))
+                                        {X | ¬∀ (r : ℕ), Band.Corrects X r a η c₀ δ γ C K} ≤
+                                      ENNReal.ofReal (2 * Real.exp (-(κ * ↑n)))) ∧
+                            ∀ (r : ℕ) (n d : ℕ → ℕ),
+                              Access.Growing n d u →
+                                ∀ (Ω : ℕ → Type u_1) [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+                                  (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+                                  [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                                  (Q : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (d k) r)
+                                  (Y : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (n k) r),
+                                  (∀ (k : ℕ) (ω : Ω k) (X : Band.Mat (n k) (d k)), Band.Frame (Q k ω X)) →
+                                    Filter.Tendsto
+                                        (fun k =>
+                                          ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                                            {x | ¬Band.Admits η c₀ δ x.2 (Y k x.1 x.2) (Q k x.1 x.2)})
+                                        Filter.atTop (nhds 0) →
+                                      (Band.Steady μ Q fun x => 1) →
+                                        (Band.Steady μ Y fun k => √↑(n k)) →
+                                          ∀ (m : ℕ → ℕ),
+                                            Band.Stable μ fun k ω X => Band.correct X (Y k ω X) a γ (Q k ω X) (m k)
+'Band.stable_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.evade : ℝ → ℝ → ℝ → ℝ :=
+fun a t x => if t ≤ x then max x a else min x (-a)
+'Band.evade' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.evades : ℝ → ℝ → {n : ℕ} → Band.Mat n 1 → Band.Mat n 1 :=
+fun a t {n} M i j => Band.evade a t (M i j)
+'Band.evades' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.hits : ℝ → ℝ → {n : ℕ} → Band.Mat n 1 → ℝ :=
+fun t s {n} M => ∑ i, if |M i 0 - t| ≤ s then 1 else 0
+'Band.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
 def Band.raise : ℝ → List (ℝ × ℝ) → List (ℝ × ℝ) :=
 fun a L => List.map (fun s => (s.1, s.2 + a)) L
 'Band.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2188,6 +2423,160 @@ fun S N u => sSup (Band.gridMasses S N u)
 Band.small_margin : Filter.Tendsto (fun a => Band.band a * (1 / Band.peak (1 / a ^ 2))) (nhdsWithin 0 (Set.Ioi 0))
   (nhds (2 / Band.limitMass))
 'Band.small_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.Search (n d : ℕ → ℕ) (r : ℕ) : Type 1
+number of parameters: 3
+fields:
+  Band.Search.Ω : ℕ → Type
+  Band.Search.space : (k : ℕ) → MeasurableSpace (self.Ω k)
+  Band.Search.μ : (k : ℕ) → MeasureTheory.Measure (self.Ω k)
+  Band.Search.prob : ∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (self.μ k)
+  Band.Search.run : (k : ℕ) → self.Ω k → Band.Mat (n k) (d k) → Band.Mat (d k) r
+  Band.Search.meas : ∀ (k : ℕ), Measurable fun x => self.run k x.1 x.2
+  Band.Search.frame : ∀ (k : ℕ) (ω : self.Ω k) (X : Band.Mat (n k) (d k)), Band.Frame (self.run k ω X)
+constructor:
+  Band.Search.mk {n d : ℕ → ℕ} {r : ℕ} (Ω : ℕ → Type) [space : (k : ℕ) → MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → MeasureTheory.Measure (Ω k)) [prob : ∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+    (run : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (d k) r)
+    (meas : ∀ (k : ℕ), Measurable fun x => run k x.1 x.2)
+    (frame : ∀ (k : ℕ) (ω : Ω k) (X : Band.Mat (n k) (d k)), Band.Frame (run k ω X)) : Band.Search n d r
+'Band.Search' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Search.law : {n d : ℕ → ℕ} →
+  {r : ℕ} → (S : Band.Search n d r) → (k : ℕ) → MeasureTheory.Measure (S.Ω k × Band.Mat (n k) (d k)) :=
+fun {n d} {r} S k => (S.μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+'Band.Search.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Search.rows : {n d : ℕ → ℕ} →
+  {r : ℕ} → (S : Band.Search n d r) → (k : ℕ) → S.Ω k × Band.Mat (n k) (d k) → Band.Mat (n k) r :=
+fun {n d} {r} S k x => x.2 * S.run k x.1 x.2
+'Band.Search.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Search.Approaches : {n d : ℕ → ℕ} → {r : ℕ} → Band.Search n d r → MeasureTheory.Measure (Fin r → ℝ) → Prop :=
+fun {n d} {r} S ν =>
+  ∀ ε > 0,
+    Filter.Tendsto (fun k => (S.law k) {x | ENNReal.ofReal ε ≤ Access.W2 (Access.rowLaw (S.rows k x)) ν}) Filter.atTop
+      (nhds 0)
+'Band.Search.Approaches' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.rows_steady : ∀ {r : ℕ} {n d : ℕ → ℕ} {u : ℝ} {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+  {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)} [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)],
+  0 < u →
+    Access.Growing n d u →
+      ∀ {Q : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (d k) r},
+        (∀ (k : ℕ) (ω : Ω k) (X : Band.Mat (n k) (d k)), Band.Frame (Q k ω X)) →
+          (Band.Steady μ Q fun x => 1) → Band.Steady μ (fun k ω X => X * Q k ω X) fun k => √↑(n k)
+'Band.rows_steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.evades_steady : ∀ {n d : ℕ → ℕ} {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+  {μ : (k : ℕ) → MeasureTheory.Measure (Ω k)} [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)] {a t : ℝ},
+  0 < a →
+    0 ≤ t →
+      t ≤ a / 2 →
+        (∀ (k : ℕ), 0 < n k) →
+          ∀ {M : (k : ℕ) → Ω k → Band.Mat (n k) (d k) → Band.Mat (n k) 1},
+            (Band.Steady μ M fun k => √↑(n k)) →
+              ∀ {ν : MeasureTheory.Measure (Fin 1 → ℝ)} [MeasureTheory.IsFiniteMeasure ν],
+                ν {x | x 0 = t} = 0 →
+                  (∀ ε > 0,
+                      Filter.Tendsto
+                        (fun k =>
+                          ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                            {x | ENNReal.ofReal ε ≤ Access.W2 (Access.rowLaw (M k x.1 x.2)) ν})
+                        Filter.atTop (nhds 0)) →
+                    Band.Steady μ (fun k ω X => Band.evades a t (M k ω X)) fun k => √↑(n k)
+'Band.evades_steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Band.StableRegion (n d : ℕ → ℕ) (r : ℕ) (u : ℝ) : Prop
+number of parameters: 4
+fields:
+  Band.StableRegion.fits : ∀ ν ∈ Access.region r u,
+      ∀ ε > 0,
+        ∃ ν',
+          MeasureTheory.IsProbabilityMeasure ν' ∧
+            Access.W2 ν' ν < ENNReal.ofReal ε ∧ ∃ S, Band.Stable S.μ S.run ∧ S.Approaches ν'
+  Band.StableRegion.confined : ∀ (S : Band.Search n d r), Band.Stable S.μ S.run → Band.Confined S.law S.rows u
+constructor:
+  Band.StableRegion.mk {n d : ℕ → ℕ} {r : ℕ} {u : ℝ}
+    (fits :
+      ∀ ν ∈ Access.region r u,
+        ∀ ε > 0,
+          ∃ ν',
+            MeasureTheory.IsProbabilityMeasure ν' ∧
+              Access.W2 ν' ν < ENNReal.ofReal ε ∧ ∃ S, Band.Stable S.μ S.run ∧ S.Approaches ν')
+    (confined : ∀ (S : Band.Search n d r), Band.Stable S.μ S.run → Band.Confined S.law S.rows u) :
+    Band.StableRegion n d r u
+'Band.StableRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.Search.corrected : {n d : ℕ → ℕ} →
+  {r : ℕ} →
+    Band.Search n d r →
+      {T : (k : ℕ) → Band.Mat (n k) r → Band.Mat (n k) r} →
+        (∀ (k : ℕ), Measurable (T k)) → ℝ → ℝ → (ℕ → ℕ) → Band.Search n d r :=
+fun {n d} {r} S {T} hT b γ m =>
+  { Ω := S.Ω, space := S.space, μ := S.μ, prob := ⋯,
+    run := fun k ω X => Band.correct X (T k (X * S.run k ω X)) b γ (S.run k ω X) (m k), meas := ⋯, frame := ⋯ }
+'Band.Search.corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_rows : ∀ {r : ℕ} {u b : ℝ},
+  0 < u →
+    ∀ {ν : MeasureTheory.Measure (Fin r → ℝ)},
+      ν ∈ Access.region r u →
+        0 < b →
+          ∃ ε > 0,
+            ∀ (n d : ℕ → ℕ),
+              Access.Growing n d u →
+                ∀ (S : Band.Search n d r) (T : (k : ℕ) → Band.Mat (n k) r → Band.Mat (n k) r),
+                  (∀ (k : ℕ), Measurable (T k)) →
+                    Band.Stable S.μ S.run →
+                      (Band.Steady S.μ (fun k ω X => T k (X * S.run k ω X)) fun k => √↑(n k)) →
+                        Filter.Tendsto
+                            (fun k =>
+                              (S.law k)
+                                {x |
+                                  ¬(Access.W2 (Access.rowLaw (S.rows k x)) ν < ENNReal.ofReal ε ∧
+                                      ‖S.rows k x - T k (S.rows k x)‖ ≤ ε * √↑(n k))})
+                            Filter.atTop (nhds 0) →
+                          ∃ S',
+                            Band.Stable S'.μ S'.run ∧
+                              Filter.Tendsto
+                                (fun k =>
+                                  (S'.law k) {x | ¬∃ M, ∀ (i : Fin (n k)), ‖Band.row (S'.rows k x - T k M) i‖ ≤ 2 * b})
+                                Filter.atTop (nhds 0)
+'Band.stable_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_succeed : ∀ {a u : ℝ},
+  0 < a →
+    0 < u →
+      Band.peak (1 / a ^ 2) < u ^ 2 →
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
+            Band.StableRegion n d 1 u →
+              ∃ S,
+                Band.Stable S.μ S.run ∧
+                  Filter.Tendsto (fun k => (S.law k) {x | ¬Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)
+'Band.stable_succeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_fail : ∀ {a u : ℝ},
+  0 < a →
+    u ^ 2 < Band.peak (1 / a ^ 2) →
+      ∀ {n d : ℕ → ℕ},
+        Access.Growing n d u →
+          Band.StableRegion n d 1 u →
+            ∀ (S : Band.Search n d 1),
+              Band.Stable S.μ S.run →
+                Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)
+'Band.stable_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Band.IsStableCapacity : ℝ → ℝ → Prop :=
+fun a c =>
+  ∀ (α : ℝ),
+    0 < α →
+      ∀ (n d : ℕ → ℕ),
+        (∀ (k : ℕ), 0 < n k ∧ 0 < d k) →
+          Band.Proportional Filter.atTop n d α →
+            (α < c →
+                ∃ S,
+                  Band.Stable S.μ S.run ∧
+                    Filter.Tendsto (fun k => (S.law k) {x | ¬Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0)) ∧
+              (c < α →
+                ∀ (S : Band.Search n d 1),
+                  Band.Stable S.μ S.run →
+                    Filter.Tendsto (fun k => (S.law k) {x | Band.Clears a (S.rows k x)}) Filter.atTop (nhds 0))
+'Band.IsStableCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Band.stable_capacity : ∀ {a : ℝ},
+  0 < a →
+    (∀ (n d : ℕ → ℕ) (u : ℝ), 0 < u → Access.Growing n d u → Band.StableRegion n d 1 u) →
+      Band.IsStableCapacity a (1 / Band.peak (1 / a ^ 2))
+'Band.stable_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
 def Band.rowProb : {r n : ℕ} → 0 < n → Band.Mat n r → MeasureTheory.ProbabilityMeasure (Fin r → ℝ) :=
 fun {r n} hn Y => ⟨Access.rowLaw Y, ⋯⟩
 'Band.rowProb' depends on axioms: [propext, Classical.choice, Quot.sound]

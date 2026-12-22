@@ -64,10 +64,14 @@ import Permute
 import Lists
 import Bounded
 import Compact
+import Smooth
+import Stable
+import Cut
 import Horizon
 import GridBound
 import ListFail
 import SmallMargin
+import StableBand
 import Wide
 
 /-! ### HeatDrop -/
@@ -574,6 +578,12 @@ import Wide
 #print axioms Band.correct
 #print Band.Corrects
 #print axioms Band.Corrects
+#print Band.Ready
+#print axioms Band.Ready
+#print Band.Prepares
+#print axioms Band.Prepares
+#check @Band.correction_ready
+#print axioms Band.correction_ready
 #check @Band.row_correction
 #print axioms Band.row_correction
 /-! ### Pursue -/
@@ -780,6 +790,48 @@ import Wide
 #print axioms Band.limit_coupling
 #check @Band.limit_matched
 #print axioms Band.limit_matched
+/-! ### Smooth -/
+
+#print Band.slope
+#print axioms Band.slope
+#check @Band.fix_dist
+#print axioms Band.fix_dist
+#check @Band.runs_close
+#print axioms Band.runs_close
+/-! ### Stable -/
+
+#print Band.blur
+#print axioms Band.blur
+#check @Band.blur_law
+#print axioms Band.blur_law
+#print Band.drift
+#print axioms Band.drift
+#print Band.trial
+#print axioms Band.trial
+#print Band.jolt
+#print axioms Band.jolt
+#print Band.Stable
+#print axioms Band.Stable
+#print Band.Steady
+#print axioms Band.Steady
+#check @Band.stable_of_steady
+#print axioms Band.stable_of_steady
+#check @Band.steady_of_stable
+#print axioms Band.steady_of_stable
+#print Band.Admits
+#print axioms Band.Admits
+#check @Band.correct_steady
+#print axioms Band.correct_steady
+#check @Band.stable_correction
+#print axioms Band.stable_correction
+/-! ### Cut -/
+
+#print Band.evade
+#print axioms Band.evade
+#print Band.evades
+#print axioms Band.evades
+#print Band.hits
+#print axioms Band.hits
 /-! ### Horizon -/
 
 #print Band.raise
@@ -820,6 +872,34 @@ import Wide
 
 #check @Band.small_margin
 #print axioms Band.small_margin
+/-! ### StableBand -/
+
+#print Band.Search
+#print axioms Band.Search
+#print Band.Search.law
+#print axioms Band.Search.law
+#print Band.Search.rows
+#print axioms Band.Search.rows
+#print Band.Search.Approaches
+#print axioms Band.Search.Approaches
+#check @Band.rows_steady
+#print axioms Band.rows_steady
+#check @Band.evades_steady
+#print axioms Band.evades_steady
+#print Band.StableRegion
+#print axioms Band.StableRegion
+#print Band.Search.corrected
+#print axioms Band.Search.corrected
+#check @Band.stable_rows
+#print axioms Band.stable_rows
+#check @Band.stable_succeed
+#print axioms Band.stable_succeed
+#check @Band.stable_fail
+#print axioms Band.stable_fail
+#print Band.IsStableCapacity
+#print axioms Band.IsStableCapacity
+#check @Band.stable_capacity
+#print axioms Band.stable_capacity
 /-! ### Wide -/
 
 #print Band.rowProb

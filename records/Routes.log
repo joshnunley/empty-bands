@@ -25,11 +25,11 @@ Band.search_capacity reaches 171 project constants including itself
     Band.search_capacity -> Band.search_lower -> Band.ratio_bound -> Band.away -> Band.both_parallel
     NO ROUTE to Band.product_capacity
     NO ROUTE to Band.row_correction
-Band.row_correction reaches 158 project constants including itself
-    Band.row_correction -> Band.tame_event
-    Band.row_correction -> Band.patch_all -> Band.fix_step
-    Band.row_correction -> Band.patch_all -> Band.fix_step -> Band.move_frame
-    Band.row_correction -> Band.patch_all -> Band.fix_step -> Band.move_error
+Band.row_correction reaches 166 project constants including itself
+    Band.row_correction -> Band.correction_ready -> Band.tame_event
+    Band.row_correction -> Band.correction_ready -> Band.patch_all -> Band.fix_step
+    Band.row_correction -> Band.correction_ready -> Band.patch_all -> Band.fix_step -> Band.move_frame
+    Band.row_correction -> Band.correction_ready -> Band.patch_all -> Band.fix_step -> Band.move_error
     NO ROUTE to Band.answer_le
     NO ROUTE to Band.attained
 Band.products_fail reaches 889 project constants including itself
@@ -45,7 +45,7 @@ Band.attained reaches 541 project constants including itself
     Band.attained -> Band.limit_near -> Access.limit_loose
     Band.attained -> Band.limit_near -> Access.tighten
     NO ROUTE to Band.row_correction
-Band.product_capacity reaches 1813 project constants including itself
+Band.product_capacity reaches 1821 project constants including itself
     Band.product_capacity -> Band.products_fail
     Band.product_capacity -> Band.products_succeed -> Band.attained
     Band.product_capacity -> Band.products_succeed -> Band.rows_attained -> Band.row_correction
@@ -99,7 +99,7 @@ Band.lists_rounds reaches 451 project constants including itself
     Band.lists_rounds -> Band.Winf_rows_iff
     NO ROUTE to Band.row_correction
     NO ROUTE to Band.lists_fit
-Band.search_fit reaches 271 project constants including itself
+Band.search_fit reaches 279 project constants including itself
     Band.search_fit -> Band.row_correction
     Band.search_fit -> Band.exists_lists
     Band.search_fit -> Band.exists_lists -> Band.exists_perm -> Band.perm_cost
@@ -108,6 +108,21 @@ Band.search_fit reaches 271 project constants including itself
 Band.search_apart reaches 70 project constants including itself
     Band.search_apart -> Band.limit_coupling
     NO ROUTE to Band.row_correction
+    NO ROUTE to Access.products_confined
+Band.stable_correction reaches 225 project constants including itself
+    Band.stable_correction -> Band.correct_steady -> Band.runs_close
+    Band.stable_correction -> Band.correct_steady -> Band.runs_close -> Band.fix_dist
+    Band.stable_correction -> Band.correct_steady -> Band.blur_law
+    Band.stable_correction -> Band.correction_ready -> Band.tame_event
+    NO ROUTE to Band.attained
+    NO ROUTE to Access.products_attained
+Band.stable_capacity reaches 939 project constants including itself
+    Band.stable_capacity -> Band.stable_succeed -> Band.stable_rows -> Band.stable_correction
+    Band.stable_capacity -> Band.stable_succeed -> Band.larger_band -> Band.attained
+    Band.stable_capacity -> Band.stable_fail -> Band.confined_fail
+    Band.stable_capacity -> Band.stable_succeed -> Band.evades_steady -> Band.few_hits
+    Band.stable_capacity -> Band.stable_succeed -> Band.rows_steady
+    NO ROUTE to Access.products_attained
     NO ROUTE to Access.products_confined
 Band.fresh_frame reaches 6 project constants including itself
     Band.fresh_frame -> Band.stack_gram

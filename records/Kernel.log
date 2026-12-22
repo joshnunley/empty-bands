@@ -64,8 +64,12 @@ replaying Permute
 replaying Lists
 replaying Bounded
 replaying Compact
+replaying Smooth
+replaying Stable
+replaying Cut
 replaying Horizon
 replaying GridBound
 replaying ListFail
 replaying SmallMargin
+replaying StableBand
 replaying Wide

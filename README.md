@@ -9,11 +9,13 @@ Verification companion to Joshua Nunley's paper. A hyperplane through the origin
 | Claim in the paper | Lean | Status |
 |---|---|---|
 | Theorem 1, equation (3), unrestricted search | `search_lower`, `search_upper`, `search_capacity` | Proved for any number that is the capacity. That the capacity exists is an input from the projection pursuit paper. |
-| Theorem 1, equation (4), restricted search | `product_capacity`, `small_margin`, `confined_fail` | Proved for procedures that use matrix products with a total of $o(d)$ columns. For stable procedures and adaptive scalar queries, `confined_fail` derives failure above the capacity from the confinement theorem of the projection-access paper, which is a hypothesis there. |
+| Theorem 1, equation (4), matrix products | `product_capacity`, `small_margin` | Proved for procedures that use matrix products with a total of $o(d)$ columns. |
+| Theorem 1, equation (4), stable procedures | `stable_capacity`, `stable_fail`, `stable_succeed` | Proved from the two facts about stable procedures that the paper takes from the projection-access paper. The hypothesis `StableRegion` states them. |
+| Theorem 1, equation (4), scalar queries | `confined_fail`, `product_capacity` | Success below the capacity is proved, by matrix products. Failure above it follows from the confinement theorem of the projection-access paper, which is a hypothesis of `confined_fail`. |
 | Theorem 2, number of rounds | `rounds_suffice`, `rounds_fail` | Proved for the band, with rounds of width $w=o(n)$. The noise stability of the procedures is not proved. |
 | Theorem 3, matrix products | `lists_fit`, `lists_fail`, `lists_rounds`, `exists_nearest` | Proved, with $\log^*(n/w)+O(1)$ rounds and the converse. The noise stability of the procedures is not proved. |
 | Theorem 3, unrestricted search | `search_fit`, `search_apart` | Proved from two facts of the projection pursuit paper that the statements display as hypotheses. |
-| Lemma 4, correction on the frame | `row_correction`, `tame_event` | Proved, except for the last assertion about noise stability. |
+| Lemma 4, correction on the frame | `row_correction`, `stable_correction` | Proved, including noise stability. |
 | Proposition 5, price formula | `price_formula` | Proved for the restricted model. |
 | Section 5, the constant $\mathfrak m$ | `horizonMass_tendsto`, `limitMass_ge`, `peak_tendsto` | Proved, with $1/36\le\mathfrak m\le8$. |
 | Proposition 6, finite bounds | `horizon_error`, `grid_bounds` | Proved. |

@@ -51,16 +51,18 @@ import StableLists
 import FreeCapacity
 import StepPrice
 import MotionExists
+import WideCompact
 import Lean
 /-! Supplementary dependency diagnostic. Traverse references in declaration
-bodies inside the namespaces Band and Access, including opaque theorem proofs.
+bodies inside the namespaces Band, Access and Projection, including opaque theorem proofs.
 Type signatures alone are not traversed as separate dependencies. -/
 open Lean
 namespace Routes
 
 def localName (n : Name) : Bool :=
-  (`Band).isPrefixOf n || (`Access).isPrefixOf n ||
-    (n.toString.startsWith "_private." && (n.toString.contains "Band." || n.toString.contains "Access."))
+  (`Band).isPrefixOf n || (`Access).isPrefixOf n || (`Projection).isPrefixOf n ||
+    (n.toString.startsWith "_private." && (n.toString.contains "Band." || n.toString.contains "Access." ||
+      n.toString.contains "Projection."))
 
 partial def routes (env : Environment) (root : Name) :
     Std.HashMap Name (List Name) := Id.run do
@@ -132,7 +134,16 @@ def tests : List (Name × List Name × List Name) :=
    (`Band.Motion.free_price, [`Band.Motion.many_prices, `Band.Motion.follow, `Band.harmonic_mean,
       `Band.separated], [`Band.price_control, `Band.row_correction]),
    (`Band.Motion.free_capacity, [`Band.Motion.free_price, `Band.row_correction,
-      `Band.Motion.cost_combine], [`Band.first_moment, `Access.products_confined]),
+      `Band.Motion.cost_combine, `Band.Motion.trapped, `Band.approached, `Band.Motion.search_sched],
+      [`Band.first_moment, `Access.products_confined]),
+   (`Band.Motion.trapped, [`Band.caught, `Band.Motion.search_iff_scheds, `Projection.Law.possible_laws_sure,
+      `Projection.Gibbs.pressure_sure], [`Band.row_correction]),
+   (`Band.approached, [`Projection.Law.trimming_frames, `Projection.Law.possible_laws_sure],
+      [`Band.row_correction, `Band.caught]),
+   (`Band.wide_fail, [`Band.search_apart, `Band.caught], [`Band.row_correction]),
+   (`Band.wide_fit, [`Band.approached, `Band.search_fit], [`Access.products_attained]),
+   (`Band.wide_nearest, [`Band.wide_closed, `Band.limit_coupling], [`Band.caught]),
+   (`Band.wide_compact, [`Band.wide_closed, `Band.wide_moment], [`Band.caught]),
    (`Band.Motion.free_iff_steps, [`Band.Motion.cost_mono, `Band.remaining_concave],
       [`Band.Motion.free_price]),
    (`Band.motion_exists, [`Band.exists_isogauss, `Band.wave_sum], [`Band.Motion.free_price]),

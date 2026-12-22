@@ -2,9 +2,9 @@ import Compact
 import RowCorrection
 import Learn
 
-/-! Theorem 3 for unrestricted search. Two facts about the set `𝓤` of limiting laws are taken from
-the projection pursuit paper: every weak limit point of projections belongs to `𝓤` almost surely,
-and every law in `𝓤` is approached in quadratic distance. They enter as hypotheses. -/
+/-! The steps of Theorem 3 for unrestricted search that hold for any set `𝓤` of laws with two
+properties: every weak limit point of projections belongs to `𝓤` almost surely, and every law in
+`𝓤` is approached in quadratic distance. `WideLists` applies them to the region of the paper. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology Matrix

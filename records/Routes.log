@@ -164,14 +164,44 @@ Band.Motion.free_price reaches 241 project constants including itself
     Band.Motion.free_price -> Band.Motion.free_attained -> Band.Motion.many_prices -> Band.separated
     NO ROUTE to Band.price_control
     NO ROUTE to Band.row_correction
-Band.Motion.free_capacity reaches 531 project constants including itself
+Band.Motion.free_capacity reaches 6846 project constants including itself
     Band.Motion.free_capacity -> Band.Motion.search_loses -> Band.Motion.free_price
     Band.Motion.free_capacity -> Band.Motion.search_wins -> Band.row_correction
     Band.Motion.free_capacity -> Band.Motion.search_wins -> Band.Motion.free_wider -> Band.Motion.cost_combine
+    Band.Motion.free_capacity -> Band.Motion.trapped
+    Band.Motion.free_capacity -> Band.Motion.reached -> Band.approached
+    Band.Motion.free_capacity -> Band.Motion.reached -> Band.Motion.search_sched
     NO ROUTE to Band.first_moment
     NO ROUTE to Access.products_confined
-Band.Motion.free_iff_steps reaches 96 project constants including itself
-    Band.Motion.free_iff_steps -> Band.Motion.cost_mono
+Band.Motion.trapped reaches 6397 project constants including itself
+    Band.Motion.trapped -> Band.Motion.limits_mem -> Band.caught
+    Band.Motion.trapped -> Band.Motion.limits_mem -> Band.Motion.search_iff_scheds
+    Band.Motion.trapped -> Band.Motion.limits_mem -> Band.caught -> Band.laws_sure -> Projection.Law.possible_laws_sure
+    Band.Motion.trapped -> Band.Motion.limits_mem -> Band.caught -> Band.laws_sure -> Projection.Law.possible_laws_sure -> Projection.Law.formula_sure -> Projection.Gibbs.pressure_sure
+    NO ROUTE to Band.row_correction
+Band.approached reaches 6154 project constants including itself
+    Band.approached -> Projection.Law.trimming_frames
+    Band.approached -> Band.laws_sure -> Projection.Law.possible_laws_sure
+    NO ROUTE to Band.row_correction
+    NO ROUTE to Band.caught
+Band.wide_fail reaches 6115 project constants including itself
+    Band.wide_fail -> Band.wide_apart -> Band.search_apart
+    Band.wide_fail -> Band.wide_apart -> Band.caught
+    NO ROUTE to Band.row_correction
+Band.wide_fit reaches 6398 project constants including itself
+    Band.wide_fit -> Band.approached
+    Band.wide_fit -> Band.search_fit
+    NO ROUTE to Access.products_attained
+Band.wide_nearest reaches 415 project constants including itself
+    Band.wide_nearest -> Band.wide_closed
+    Band.wide_nearest -> Band.limit_coupling
+    NO ROUTE to Band.caught
+Band.wide_compact reaches 374 project constants including itself
+    Band.wide_compact -> Band.wide_closed
+    Band.wide_compact -> Band.wide_moment
+    NO ROUTE to Band.caught
+Band.Motion.free_iff_steps reaches 97 project constants including itself
+    Band.Motion.free_iff_steps -> Band.Motion.free_of_interp -> Band.Motion.cost_mono
     Band.Motion.free_iff_steps -> Band.Price.ofRate -> Band.Price.ofRate._proof_4 -> Band.remaining_concave
     NO ROUTE to Band.Motion.free_price
 Band.motion_exists reaches 45 project constants including itself

@@ -4,7 +4,7 @@ import Wide
 
 /-! Unrestricted search on both sides of the height, from two facts about the projections of
 Gaussian data: every law in the region is approached in quadratic distance, and every weak limit
-point of projections belongs to the region. -/
+point of projections belongs to the region. `FreeCapacity` applies this with proofs of both. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology Matrix

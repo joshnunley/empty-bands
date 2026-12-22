@@ -1,3 +1,13 @@
+import Prices
+import Geometry
+import Descent
+import Shrink
+import Patch
+import TameEvent
+import RowCorrection
+import Pursue
+import Learn
+import ScoreLaw
 import HeatDrop
 import HeatShape
 import PriceList
@@ -10,79 +20,73 @@ import Envelope
 import CoverMass
 import MassLimit
 import HeightLimit
-import Prices
-import Dyadic
-import PositiveMass
-import Control
-import SeedMix
-import Outside
-import Coarse
 import Necessity
-import Attained
-import Geometry
-import Descent
-import Shrink
-import Patch
-import TameEvent
-import RowCorrection
-import SmoothStep
-import Pursue
 import Moments
 import RowEnergy
-import Dims
-import NoiseStable
-import Nudge
-import NearPlan
-import FirmPlan
-import PlanSeeds
+import Permute
+import Lists
 import Counting
+import Survival
+import Thinning
+import Survivors
+import RoundFit
+import RoundBound
+import RoundCount
 import FirstMoment
 import DirectionLaw
 import PairBand
 import SecondMoment
 import SearchCapacity
 import SearchLimit
-import Success
-import Cut
-import StableBand
-import Sway
+import RoundFail
 import Excess
 import Columns
 import Renew
 import Stage
-import FullNear
 import Chain
 import CostBound
 import Blocks
-import Survival
 import Phase
-import Calm
-import Thinning
-import Survivors
-import RoundFit
-import RoundBound
-import RoundCount
-import RoundFail
 import Growth
-import Learn
 import LearnChain
+import SmoothStep
+import Dims
+import NoiseStable
+import Nudge
+import FullNear
 import Move
 import Reserve
 import Settle
 import Start
 import RowRounds
+import Bounded
+import Compact
+import Wide
+import Caught
+import Approached
+import Dyadic
+import PositiveMass
+import Control
+import SeedMix
+import Outside
+import Coarse
+import Attained
+import NearPlan
+import FirmPlan
+import PlanSeeds
+import Success
+import Cut
+import StableBand
+import Sway
+import Calm
 import Stages
-import Permute
-import Lists
 import Partner
 import Guide
-import Bounded
 import Seeded
 import Tags
 import CalmStart
 import CalmRounds
 import BandRounds
-import Compact
 import Motion
 import Records
 import GridLimit
@@ -90,26 +94,40 @@ import GridPrice
 import PriceMix
 import ManyPrices
 import FreePrice
+import StepPrice
 import FreeHeight
-import Wide
 import FreeSearch
+import RateClock
+import TimeChange
+import Isogauss
+import MotionExists
+import Caged
 import FreeCapacity
 import Horizon
 import GridBound
-import Isogauss
 import ListFail
 import ListFit
-import MotionExists
 import SmallMargin
 import StableCapacity
 import StableLists
-import StepPrice
+import WideLists
+import WideCompact
 import Lean
 /-! Every constant of every project module. Follow all references from them, through the
 projection-access modules and Mathlib, and list the axioms that are reached. -/
 open Lean
 
 def wanted : List Name := [
+  `Prices,
+  `Geometry,
+  `Descent,
+  `Shrink,
+  `Patch,
+  `TameEvent,
+  `RowCorrection,
+  `Pursue,
+  `Learn,
+  `ScoreLaw,
   `HeatDrop,
   `HeatShape,
   `PriceList,
@@ -122,79 +140,73 @@ def wanted : List Name := [
   `CoverMass,
   `MassLimit,
   `HeightLimit,
-  `Prices,
-  `Dyadic,
-  `PositiveMass,
-  `Control,
-  `SeedMix,
-  `Outside,
-  `Coarse,
   `Necessity,
-  `Attained,
-  `Geometry,
-  `Descent,
-  `Shrink,
-  `Patch,
-  `TameEvent,
-  `RowCorrection,
-  `SmoothStep,
-  `Pursue,
   `Moments,
   `RowEnergy,
-  `Dims,
-  `NoiseStable,
-  `Nudge,
-  `NearPlan,
-  `FirmPlan,
-  `PlanSeeds,
+  `Permute,
+  `Lists,
   `Counting,
+  `Survival,
+  `Thinning,
+  `Survivors,
+  `RoundFit,
+  `RoundBound,
+  `RoundCount,
   `FirstMoment,
   `DirectionLaw,
   `PairBand,
   `SecondMoment,
   `SearchCapacity,
   `SearchLimit,
-  `Success,
-  `Cut,
-  `StableBand,
-  `Sway,
+  `RoundFail,
   `Excess,
   `Columns,
   `Renew,
   `Stage,
-  `FullNear,
   `Chain,
   `CostBound,
   `Blocks,
-  `Survival,
   `Phase,
-  `Calm,
-  `Thinning,
-  `Survivors,
-  `RoundFit,
-  `RoundBound,
-  `RoundCount,
-  `RoundFail,
   `Growth,
-  `Learn,
   `LearnChain,
+  `SmoothStep,
+  `Dims,
+  `NoiseStable,
+  `Nudge,
+  `FullNear,
   `Move,
   `Reserve,
   `Settle,
   `Start,
   `RowRounds,
+  `Bounded,
+  `Compact,
+  `Wide,
+  `Caught,
+  `Approached,
+  `Dyadic,
+  `PositiveMass,
+  `Control,
+  `SeedMix,
+  `Outside,
+  `Coarse,
+  `Attained,
+  `NearPlan,
+  `FirmPlan,
+  `PlanSeeds,
+  `Success,
+  `Cut,
+  `StableBand,
+  `Sway,
+  `Calm,
   `Stages,
-  `Permute,
-  `Lists,
   `Partner,
   `Guide,
-  `Bounded,
   `Seeded,
   `Tags,
   `CalmStart,
   `CalmRounds,
   `BandRounds,
-  `Compact,
   `Motion,
   `Records,
   `GridLimit,
@@ -202,20 +214,24 @@ def wanted : List Name := [
   `PriceMix,
   `ManyPrices,
   `FreePrice,
+  `StepPrice,
   `FreeHeight,
-  `Wide,
   `FreeSearch,
+  `RateClock,
+  `TimeChange,
+  `Isogauss,
+  `MotionExists,
+  `Caged,
   `FreeCapacity,
   `Horizon,
   `GridBound,
-  `Isogauss,
   `ListFail,
   `ListFit,
-  `MotionExists,
   `SmallMargin,
   `StableCapacity,
   `StableLists,
-  `StepPrice]
+  `WideLists,
+  `WideCompact]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
 

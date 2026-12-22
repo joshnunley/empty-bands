@@ -291,15 +291,12 @@ lemma Price.interp_close (k : Price) {ε : ℝ} (hε : 0 < ε) : ∃ n : ℕ, �
   exact ⟨key _ _ (k.interp_tick n (by omega)) rfl rfl,
     key _ _ rfl (k.interp_tick n (by omega)) hlast⟩
 
-/-- **Step rates suffice.** A law belongs to the region exactly when it passes the tests of all
-prices with reciprocal `C + ∫ λ` over the remaining time, where `C` is positive and `λ` is a
-nonnegative nondecreasing step function. -/
-theorem Motion.free_iff_steps {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (M : Motion P) {u : ℝ} {ν : Measure ℝ} :
-    ν ∈ M.free u ↔ ∀ (C : ℝ) (hC : 0 < C) (rate : ℝ → ℝ) (hm : Monotone rate)
-      (h0 : ∀ s, 0 ≤ rate s), (range rate).Finite →
-        M.least (Price.ofRate hC hm h0) u ν ≤ ENNReal.ofReal (Price.ofRate hC hm h0).budget := by
-  refine ⟨fun h C hC rate hm h0 _ => h _, fun h => Motion.mem_free.2 fun k ε hε => ?_⟩
+/-- A law belongs to the region if it passes the tests of all interpolations on grids. -/
+theorem Motion.free_of_interp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (M : Motion P) {u : ℝ} {ν : Measure ℝ}
+    (h : ∀ (k : Price) (n : ℕ),
+      M.least (k.interp n) u ν ≤ ENNReal.ofReal (k.interp n).budget) : ν ∈ M.free u := by
+  refine Motion.mem_free.2 fun k ε hε => ?_
   set b := k.budget with hb
   have hb0 : 0 < b := k.budget_pos
   -- a small relative error
@@ -308,8 +305,7 @@ theorem Motion.free_iff_steps {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)).trans
         (le_of_eq (div_mul_cancel₀ _ (by positivity)))⟩
   obtain ⟨n, hn⟩ := k.interp_close hδ
-  have h1 := h _ (inv_pos.2 (k.pos 1)) _ (k.rates_mono n) (k.rates_nonneg n) (k.rates_finite n)
-  change M.least (k.interp n) u ν ≤ ENNReal.ofReal (k.interp n).budget at h1
+  have h1 := h k n
   have hp0 := (k.interp n).budget_pos
   have h2 : (k.interp n).budget ≤ (1 + δ) * b := by
     rw [hb, Price.budget, Price.budget, ← intervalIntegral.integral_const_mul]
@@ -325,5 +321,16 @@ theorem Motion.free_iff_steps {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (by linarith : 0 ≤ 1 + δ)
   nlinarith [mul_nonneg hδ.le (sub_nonneg.2 hδ1), mul_pos hδ hb0,
     mul_nonneg (mul_nonneg hδ.le (sub_nonneg.2 hδ1)) hb0.le]
+
+/-- **Step rates suffice.** A law belongs to the region exactly when it passes the tests of all
+prices with reciprocal `C + ∫ λ` over the remaining time, where `C` is positive and `λ` is a
+nonnegative nondecreasing step function. -/
+theorem Motion.free_iff_steps {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (M : Motion P) {u : ℝ} {ν : Measure ℝ} :
+    ν ∈ M.free u ↔ ∀ (C : ℝ) (hC : 0 < C) (rate : ℝ → ℝ) (hm : Monotone rate)
+      (h0 : ∀ s, 0 ≤ rate s), (range rate).Finite →
+        M.least (Price.ofRate hC hm h0) u ν ≤ ENNReal.ofReal (Price.ofRate hC hm h0).budget :=
+  ⟨fun h _ _ _ _ _ _ => h _, fun h => M.free_of_interp fun k n =>
+    h _ (inv_pos.2 (k.pos 1)) _ (k.rates_mono n) (k.rates_nonneg n) (k.rates_finite n)⟩
 
 end Band

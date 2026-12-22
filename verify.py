@@ -15,14 +15,16 @@ LEAN = ROOT / "lean"
 AUDIT = ROOT / "checks"
 RECORDS = ROOT / "records"
 PIN = "0df444a360eaa60ab8c11dca51a86af692955474"
-ACCESS = "56cf4b7"
+COMMITS = {"ProjectionAccess": "56cf4b7", "ProjectionPursuit": "4e9fbd6"}
 VERSION = "819816b2e0a3bf405af45ae5c7af2491d8f5bee6"
 BINARY = {"mathlib", "Qq", "aesop", "batteries", "plausible", "proofwidgets",
           "LeanSearchClient", "importGraph", "Cli"}
-SOURCE = "ProjectionAccess"
+# Some module names of the two companion libraries agree. The modules of the second one are therefore
+# copied with this prefix, and only their import lines change.
+PREFIX = "Pursuit"
 TRUST = {"propext", "Classical.choice", "Quot.sound"}
 LOGS = ["Statements", "Routes", "Inspect", "Kernel"]
-ROUTES = 31
+ROUTES = 37
 
 
 def need(test, reason):
@@ -61,11 +63,12 @@ def check_files():
 
 def pins():
     data = json.loads((ROOT/"lake-manifest.json").read_text())["packages"]
-    need(len(data) == 10 and {p["name"] for p in data} == BINARY | {SOURCE}, "Wrong dependency set")
+    need(len(data) == 11 and {p["name"] for p in data} == BINARY | set(COMMITS), "Wrong dependency set")
     need((ROOT/"lean-toolchain").read_text().strip() == "leanprover/lean4:v4.33.1", "Lean pin")
     deps = {p["name"]: p["rev"] for p in data if p["type"] == "git"}
-    need(len(deps) == 10 and deps["mathlib"] == PIN, "Unexpected Mathlib pin")
-    need(deps[SOURCE].startswith(ACCESS), "Unexpected pin for the projection theorems")
+    need(len(deps) == 11 and deps["mathlib"] == PIN, "Unexpected Mathlib pin")
+    for name, commit in COMMITS.items():
+        need(deps[name].startswith(commit), "Unexpected pin for " + name)
     return deps
 
 
@@ -151,7 +154,7 @@ def environment(packages, out, binary):
         root = packages/name
         git = ["git", "--no-optional-locks"]
         need(command(git+["rev-parse", "HEAD"], cwd=root).strip() == pin, "Wrong revision for "+name)
-        if name == SOURCE:
+        if name in COMMITS:
             need(not command(git+["status", "--porcelain", "--", "lean"], cwd=root).strip(),
                  "Changed files in " + name)
             continue
@@ -164,12 +167,12 @@ def environment(packages, out, binary):
     need(any((Path(p)/"Mathlib").is_dir() for p in paths), "Mathlib cache missing")
     env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out)] + paths))
     env["ELAN_TOOLCHAIN"] = "leanprover/lean4:v4.33.1"
-    print("Ten dependency HEADs match. Prebuilt Mathlib imports are trusted.", flush=True)
+    print("Eleven dependency HEADs match. Prebuilt Mathlib imports are trusted.", flush=True)
     return env
 
 
 def closure(folder, roots):
-    """The modules of the projection theorems that are needed, with their imports."""
+    """The modules of a companion library that are needed, with their imports."""
     deps, todo = {}, sorted(roots)
     while todo:
         name = todo.pop()
@@ -181,9 +184,19 @@ def closure(folder, roots):
     return deps
 
 
+def copied(folder, roots, out):
+    """Copy the needed modules of the projection pursuit library under their new names."""
+    deps = closure(folder, [n[len(PREFIX):] for n in roots])
+    for name in deps:
+        text = re.sub(r"^import (\S+)", lambda m: "import " + (PREFIX if m[1] in deps else "") + m[1],
+                      (folder/(name+".lean")).read_text(), flags=re.M)
+        (out/(PREFIX+name+".lean")).write_text(text)
+    return {PREFIX+name: [PREFIX+m for m in more] for name, more in deps.items()}
+
+
 def compile_all(folder, deps, out, env, jobs):
     """Compile modules in parallel, each after its imports. Every diagnostic is an error, except the
-    axiom reports printed by the projection theorems."""
+    axiom reports printed by the companion libraries."""
     done, running, waiting = set(), {}, dict(deps)
     known = set(deps)
 
@@ -244,11 +257,17 @@ def rebuild(args, order, main, outside):
         out = Path(tmp)
         packages = args.packages.resolve()
         env = environment(packages, out, args.binary_mirror)
-        folder = packages/SOURCE/"lean"
-        deps = closure(folder, outside)
-        need(not set(deps) & set(order), "Module name used twice")
-        print("Building", len(deps), "modules of the projection theorems", flush=True)
+        pursuit = {n for n in outside if re.match(PREFIX+"[A-Z]", n)}
+        folder, copies = packages/"ProjectionAccess"/"lean", out/"copies"
+        copies.mkdir()
+        deps = closure(folder, outside-pursuit)
+        more = copied(packages/"ProjectionPursuit"/"lean", pursuit, copies)
+        need(not set(deps) & set(order) and not set(more) & (set(deps) | set(order)),
+             "Module name used twice")
+        print("Building", len(deps), "modules of projection-access", flush=True)
         compile_all(folder, deps, out, env, args.jobs)
+        print("Building", len(more), "modules of gaussian-projection-pursuit", flush=True)
+        compile_all(copies, more, out, env, args.jobs)
         print("Building", len(order), "modules of this paper", flush=True)
         compile_all(LEAN, {n: imports((LEAN/(n+".lean")).read_text()) for n in order}, out, env,
                     args.jobs)

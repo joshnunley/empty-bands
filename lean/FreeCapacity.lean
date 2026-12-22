@@ -1,37 +1,15 @@
-import FreeSearch
+import Approached
+import Caged
 
-/-! The capacity of unrestricted search is the reciprocal of the height. Two facts about the
-projections of Gaussian data enter as hypotheses, for sequences of sizes with at least linear
-growth. Both are results of the projection pursuit paper. -/
+/-! The capacity of unrestricted search is the reciprocal of the height. The two facts
+about projections of the data that the proof needs come from the projection pursuit paper, see
+`Caged` and `Approached`. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology Matrix
 open scoped ENNReal Matrix.Norms.Frobenius
 namespace Band
 open Access Access.Exposure
-
-section
-variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-
-/-- **First fact.** Every law in the region is approached in quadratic distance by projections of
-the data, with probability tending to one. -/
-def Motion.Reached (M : Motion P) : Prop :=
-  ∀ u : ℝ, 0 < u → ∀ n d : ℕ → ℕ, Growing n d u → (∀ k, k ≤ n k) → ∀ μ ∈ M.search u, ∀ ε > 0,
-    Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ¬ ∃ Q : Mat (d k) 1,
-      Frame Q ∧ W2 (rowLaw (X * Q)) μ < ENNReal.ofReal ε}) atTop (𝓝 0)
-
-/-- **Second fact.** For Gaussian data of all sizes on a common probability space, almost surely
-every weak limit point of projections belongs to the region. -/
-def Motion.Trapped (M : Motion P) : Prop :=
-  ∀ u : ℝ, 0 < u → ∀ (n d : ℕ → ℕ) (h : Growing n d u), (∀ k, k ≤ n k) →
-    ∃ (E : Type) (_ : MeasurableSpace E) (R : Measure E) (_ : IsProbabilityMeasure R)
-      (X : ∀ k, E → Mat (n k) (d k)), (∀ k, Measurable (X k)) ∧
-      (∀ k, R.map (X k) = gmat (Fin (n k)) (Fin (d k))) ∧
-      ∀ᵐ ω ∂R, ∀ Q : ∀ k, Mat (d k) 1, (∀ k, Frame (Q k)) →
-        ∀ μ : ProbabilityMeasure (Fin 1 → ℝ),
-          MapClusterPt μ atTop (fun k => rowProb (h.pos k) (X k ω * Q k)) →
-            (μ : Measure _) ∈ M.search u
-end
 
 /-- Limits along proportional sizes can be checked for sizes with linear growth. -/
 lemma along_sizes {α : ℝ} (hα : 0 < α) {f : ℕ → ℕ → ℝ} {y : ℝ}
@@ -56,9 +34,19 @@ lemma along_sizes {α : ℝ} (hα : 0 < α) {f : ℕ → ℕ → ℝ} {y : ℝ}
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (M : Motion P)
 
+/-- **Every law in the region is approached** in quadratic distance by projections of the data, with
+probability tending to one. -/
+theorem Motion.reached {u : ℝ} (hu : 0 < u) {n d : ℕ → ℕ} (h : Growing n d u)
+    (hk : ∀ k, k ≤ n k) {μ : Measure (Fin 1 → ℝ)} (hμ : μ ∈ M.search u) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ¬ ∃ Q : Mat (d k) 1,
+      Frame Q ∧ W2 (rowLaw (X * Q)) μ < ENNReal.ofReal ε}) atTop (𝓝 0) := by
+  obtain ⟨Ω₀, _, P₀, _, ⟨M₀⟩⟩ := motion_exists
+  rw [M.search_eq M₀] at hμ
+  exact approached M₀.systems hu h hk (fun S => M₀.search_sched S hμ) hε
+
 /-- **Capacity of unrestricted search.** It is the reciprocal of the height, the supremum over
 normalized prices of the least cost of leaving the band. -/
-theorem Motion.free_capacity {a : ℝ} (ha : 0 < a) (hr : M.Reached) (ht : M.Trapped) :
+theorem Motion.free_capacity {a : ℝ} (ha : 0 < a) :
     IsSearchCapacity a (1 / (M.height a).toReal) := by
   have hfin : M.height a ≠ ⊤ := ((M.height_le a).trans_lt ENNReal.ofReal_lt_top).ne
   have hpos : 0 < (M.height a).toReal := ENNReal.toReal_pos (M.height_pos ha).ne' hfin
@@ -71,7 +59,7 @@ theorem Motion.free_capacity {a : ℝ} (ha : 0 < a) (hr : M.Reached) (ht : M.Tra
     have hh : M.height a < ENNReal.ofReal (√(1 / α) ^ 2) := by
       rw [hu2, ENNReal.lt_ofReal_iff_toReal_lt hfin, lt_one_div hpos hα]; exact hlt
     have h1 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
-      (M.search_wins ha hu0 hh hg (hr _ hu0 n d hg hk))
+      (M.search_wins ha hu0 hh hg fun μ hμ ε hε => M.reached hu0 hg hk hμ hε)
     have h2 := (tendsto_const_nhds (x := (1 : ℝ))).sub h1
     rw [ENNReal.toReal_zero, sub_zero] at h2
     refine h2.congr fun k => ?_
@@ -84,7 +72,7 @@ theorem Motion.free_capacity {a : ℝ} (ha : 0 < a) (hr : M.Reached) (ht : M.Tra
     have hh : ENNReal.ofReal (√(1 / α) ^ 2) < M.height a := by
       rw [hu2, ENNReal.ofReal_lt_iff_lt_toReal (by positivity) hfin, one_div_lt hα hpos]
       exact hlt
-    obtain ⟨E, _, R, _, X, h1, h2, h3⟩ := ht _ hu0 n d hg hk
+    obtain ⟨E, _, R, _, X, h1, h2, h3⟩ := M.trapped hu0 hg hk
     have h4 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
       (M.search_loses hu0 hh hg (fun k => (hp k).2) h1 h2 h3)
     rw [ENNReal.toReal_zero] at h4
@@ -92,7 +80,7 @@ theorem Motion.free_capacity {a : ℝ} (ha : 0 < a) (hr : M.Reached) (ht : M.Tra
 
 /-- **Equation (3) for the capacity of unrestricted search.** The capacity satisfies
 `p α = log (1 / a) + log (log (1 / a)) + O(1)`, where `p` is the Gaussian mass of the band. -/
-theorem Motion.free_expansion (hr : M.Reached) (ht : M.Trapped) :
+theorem Motion.free_expansion :
     ∃ C : ℝ, ∀ᶠ a in 𝓝[>] (0 : ℝ), |band a * (1 / (M.height a).toReal) -
       (Real.log (1 / a) + Real.log (Real.log (1 / a)))| ≤ C := by
   obtain ⟨C, h⟩ := search_capacity
@@ -100,6 +88,6 @@ theorem Motion.free_expansion (hr : M.Reached) (ht : M.Trapped) :
   filter_upwards [h, self_mem_nhdsWithin] with a h1 ha
   have hfin : M.height a ≠ ⊤ := ((M.height_le a).trans_lt ENNReal.ofReal_lt_top).ne
   exact h1 _ (one_div_pos.2 (ENNReal.toReal_pos (M.height_pos ha).ne' hfin))
-    (M.free_capacity ha hr ht)
+    (M.free_capacity ha)
 
 end Band

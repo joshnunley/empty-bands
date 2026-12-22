@@ -11,3 +11,9 @@ name = "ProjectionAccess"
 git = "https://github.com/joshnunley/projection-access"
 rev = "56cf4b77c06987b555c1e49f4ae91bbf41c8214b"
 subDir = "lean"
+
+[[require]]
+name = "ProjectionPursuit"
+git = "https://github.com/joshnunley/gaussian-projection-pursuit"
+rev = "4e9fbd6a5333d70ee69004bbc27b1afa21323611"
+subDir = "lean"

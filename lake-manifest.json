@@ -3,6 +3,18 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "url": "https://github.com/joshnunley/gaussian-projection-pursuit",
+      "type": "git",
+      "subDir": "lean",
+      "scope": "",
+      "rev": "4e9fbd6a5333d70ee69004bbc27b1afa21323611",
+      "name": "ProjectionPursuit",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "4e9fbd6a5333d70ee69004bbc27b1afa21323611",
+      "inherited": false,
+      "configFile": "lakefile.toml"
+    },
+    {
       "url": "https://github.com/joshnunley/projection-access",
       "type": "git",
       "subDir": "lean",
